@@ -9,18 +9,18 @@ compiled: false
 # Flink SQL DML
 
 ???- Info "Updates"
+    Updated: 11/23: Add streaming bootstrap, update snapshot query part. Fix typos, grammar. Cleaned up inline code formatting.
+    Added new examples 06/15/2026
     Created 10/24
-    Revised 4/07/26
-    Add new examples 06/15/2026
 
 This chapter continues the discussion of best practices for implementing Flink SQL Data Manipulation Language (DML) queries. DML defines statements that modify data without changing metadata.
 
 ## Sources of information
 
-* [Confluent SQL documentation for DML samples](https://docs.confluent.io/cloud/current/flink/reference/queries/overview.html#flink-sql-queries) 
+* [Confluent SQL documentation for DML samples](https://docs.confluent.io/cloud/current/flink/reference/queries/overview.html#flink-sql-queries)
 * [Apache Flink SQL](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/insert/)
 * [Confluent Developer Flink tutorials](https://developer.confluent.io/tutorials/)
-* [The Flink built-in system functions.](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/table/functions/systemfunctions/)
+* [Flink built-in system functions](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/table/functions/systemfunctions/)
 
 ## Common Patterns
 
@@ -39,17 +39,17 @@ select * from `examples`.`marketplace`.`orders` order by $rowtime limit 10;
     select count(*) AS `count` from pageviews;
     ```
 
-    and we get different behavior depending on the execution mode:
+    We get different behavior depending on the execution mode:
 
     ```sql
     set 'execution.runtime-mode' = 'batch';
-    # default one
+    -- default mode
     set 'execution.runtime-mode' = 'streaming';
 
     set 'sql-client.execution.result-mode' = 'table';
     ```
 
-    In changelog mode, the SQL Client doesn't just update the count in place, but instead displays each message in the stream of updates it's receiving from the Flink SQL runtime.
+    In changelog mode, the SQL Client doesn't just update the count in place, but instead displays each message in the stream of updates it receives from the Flink SQL runtime:
     
     ```sql
     set 'sql-client.execution.result-mode' = 'changelog';
@@ -57,17 +57,17 @@ select * from `examples`.`marketplace`.`orders` order by $rowtime limit 10;
 
     ![](./images/changelog-exec-mode.png)
 
-[See this lab in changelog mode](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/05-changelog) and [this section in SQL concepts chapter](../concepts/flink-sql.md#changelog-mode).
+[See this lab in changelog mode](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/05-changelog) and [this section in the SQL concepts chapter](../concepts/flink-sql.md#changelog-mode).
 
 ### Playing with Inserts
 
-* Add a NULL to a string column:  `insert into sl_raw_groups values('grp_001','tenant-01','gp_n1', 'g_typ_1', CAST(NULL AS STRING), false)`
-* Specifying the columns to use: `insert into sl_raw_groups(group_id,tenant_id) VALUES('grp_001','tenant-01')`, this will populate the missing columns with null.
+* Adding a NULL to a string column: `insert into sl_raw_groups values('grp_001','tenant-01','gp_n1', 'g_typ_1', CAST(NULL AS STRING), false)`
+* Specifying columns explicitly: `insert into sl_raw_groups(group_id,tenant_id) VALUES('grp_001','tenant-01')`; this populates omitted columns with NULL.
 
-???+ question "How to propagate NULL value in a src table column to sink table?"
-    A src table may have null value in the testresult column. Does Flink propagate those values?
+???+ question "How to propagate NULL values from a source table column to a sink table?"
+    A source table may have NULL values in the `testresults` column. Does Flink propagate those values?
 
-    * create a raw_tickets (See [Example in flink-sql/01-process-null](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/01-process-null))
+    Create a `raw_tickets` table (see [Example in flink-sql/01-process-null](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/01-process-null)):
     ```sql
     CREATE TABLE raw_tickets (
         case_id STRING,
@@ -81,15 +81,15 @@ select * from `examples`.`marketplace`.`orders` order by $rowtime limit 10;
         'value.format' = 'json-registry'
     )
     ```
-    Add some values:
+    Add some test values:
     ```sql
     INSERT INTO raw_tickets (case_id, description, priority, owner, testresults, creation_ts)
     VALUES
      ('case_001', 'Login failure on checkout',        1,              'alice',  'PASS',              TO_TIMESTAMP_LTZ(1700000000, 3)),
-     ('case_002', CAST(NULL AS STRING),               2,              'bob',    CAST(NULL AS STRING), TO_TIMESTAMP_LTZ(1700001000, 3)),
+     ('case_002', CAST(NULL AS STRING),               2,              'bob',    CAST(NULL AS STRING), TO_TIMESTAMP_LTZ(1700001000, 3));
     ```
 
-    Now create a sink_table as:
+    Now create a sink table (`src_tickets`):
     ```sql
     CREATE TABLE src_tickets (
         case_id STRING NOT NULL,
@@ -104,7 +104,7 @@ select * from `examples`.`marketplace`.`orders` order by $rowtime limit 10;
         'value.format' = 'json-registry'
     )
     ```
-    Add some DML to apply business logic:
+    Add DML to apply business logic:
     ```sql
     insert into src_tickets select
         case_id,
@@ -113,24 +113,24 @@ select * from `examples`.`marketplace`.`orders` order by $rowtime limit 10;
         owner,
         testresults,
         creation_ts,
-        `$rowtime` as first_ts 
-    from raw_tickets
+        `$rowtime` as first_ts
+    from raw_tickets;
     ```
-    Validate the null are propagated:
+    Validate that NULL values are propagated:
     ![](./images/null_propagated.png)
 
-    As another example, use a [Kafka Producer](https://github.com/jbcodeforce/flink-studies/blob/master/code/flink-sql/01-process-null/python/produce_raw_events.py) and schema registry + [SQL query](https://github.com/jbcodeforce/flink-studies/blob/master/code/flink-sql/01-process-null/cc-flink/dml.src_tickets.sql): the producer sends some records with missing column. RawTicket cycling through three testresults states.
+    As another example, using a [Kafka Producer](https://github.com/jbcodeforce/flink-studies/blob/master/code/flink-sql/01-process-null/python/produce_raw_events.py) with Schema Registry and a [SQL query](https://github.com/jbcodeforce/flink-studies/blob/master/code/flink-sql/01-process-null/cc-flink/dml.src_tickets.sql), the producer sends records with missing columns, cycling `RawTicket` through three `testresults` states:
 
     * Cycle (1-based index mod 3):
-        1. testresults populated
-        2. testresults explicitly None  (null in JSON)
-        3. testresults omitted entirely (field not present in JSON)
+        1. `testresults` populated
+        2. `testresults` explicitly `None` (NULL in JSON)
+        3. `testresults` omitted entirely (field not present in JSON)
 
     The query on the source topic returns:
 
     ![](./images/null_propagated_2.png)
 
-    Adding the src_tickets as sink table and the transformation dml, to read from raw_tickets and insert into src_tickets we can see records too.
+    Adding `src_tickets` as the sink table and running the transformation DML to read from `raw_tickets` and insert into `src_tickets`, we can see records as well.
 
 ### Filtering
 
@@ -140,35 +140,35 @@ select * from `examples`.`marketplace`.`orders` order by $rowtime limit 10;
 
 ???+ question "How to filter out records?"
 
-    using the [WHERE clause](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/queries/select/)
+    Use the [WHERE clause](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/queries/select/):
 
     ```sql
     select * from flight_events where status = 'cancelled';
     ```
 
-    Count the number of events related to a cancelled flight (need to use one of the selected field as grouping key):
+    Count the number of events related to a cancelled flight (using one of the selected fields as a grouping key):
 
     ```sql
-    select flight_id, count(*) as cancelled_fl from FlightEvents where status = 'cancelled' group by flight_id;
+    select flight_id, count(*) as cancelled_fl from flight_events where status = 'cancelled' group by flight_id;
     ```
 
     Recall that this query produces a dynamic table.
 
-???+ question "HAVING to filter after aggregation"
-    The `HAVING` clause is used to filter results after the aggregation (i.e., like `GROUP BY`). It is similar to the `WHERE` clause, but while `WHERE` filters rows before aggregation, `HAVING` filters rows after aggregation.
+???+ question "How to use HAVING to filter after aggregation?"
+    The `HAVING` clause is used to filter results after aggregation (such as after a `GROUP BY`). It is similar to the `WHERE` clause, but while `WHERE` filters rows before aggregation, `HAVING` filters rows after aggregation:
     ```sql
-    SELECT url as product_page, 
-        COUNT(click_id) as num_of_times_viewed, 
+    SELECT url as product_page,
+        COUNT(click_id) as num_of_times_viewed,
         COUNT(DISTINCT user_id) as num_of_users,
         AVG(view_time) as avg_view_time,
         MAX(view_time) as max_view_time
     FROM clicks
     GROUP BY url
-    HAVING COUNT(click_id)  > 2;
+    HAVING COUNT(click_id) > 2;
     ```
 
 ???+ question "How to combine records from multiple tables (UNION)?"
-    When the two tables have the same number of columns of compatible types, we can combine them:
+    When two tables have the same number of columns with compatible types, combine them using `UNION` or `UNION ALL`:
 
     ```sql
     SELECT * FROM T1
@@ -176,7 +176,7 @@ select * from `examples`.`marketplace`.`orders` order by $rowtime limit 10;
     SELECT * FROM T2;
     ```
 
-    [See product documentation on UNION](https://docs.confluent.io/cloud/current/flink/reference/queries/set-logic.html#flink-sql-set-logic-union). Remember that `UNION` applies `DISTINCT` and removes duplicates, while `UNION ALL` keeps all rows, including duplicates. 
+    [See product documentation on UNION](https://docs.confluent.io/cloud/current/flink/reference/queries/set-logic.html#flink-sql-set-logic-union). Remember that `UNION` applies `DISTINCT` and removes duplicates, while `UNION ALL` keeps all rows, including duplicates.
 
 
 
@@ -224,13 +224,13 @@ select * from `examples`.`marketplace`.`orders` order by $rowtime limit 10;
     'id_5', 'id_1', 'id_2', 'id_3', 'id_5', 'phase_step 2'
     ```
     
-    if the depth is 3, then the response should have all ids populated, if 0 only the top level is returned.
+    If the depth is 3, then the response should have all IDs populated; if 0, only the top level is returned:
     
     ```sql
     with `procedures` as (
-        select 'id_1' as id, array[''] as parentIds, 0 as `depth` , 'procedure 1' as info
+        select 'id_1' as id, array[''] as parentIds, 0 as `depth`, 'procedure 1' as info
         UNION ALL
-        select 'id_2' as id, array['id_1'] as parentIds, 1 as `depth` , 'operation 1' as info
+        select 'id_2' as id, array['id_1'] as parentIds, 1 as `depth`, 'operation 1' as info
         UNION ALL
         select 'id_3' as id, array['id_1','id_2'] as parentIds, 2 as `depth`, 'phase 1' as info
         UNION ALL
@@ -238,45 +238,44 @@ select * from `examples`.`marketplace`.`orders` order by $rowtime limit 10;
         UNION ALL
         select 'id_5' as id, array['id_1','id_2','id_3'] as parentIds, 3 as `depth`, 'phase_step 2' as info
         )
-    select 
-        id, 
-        parent_id, 
+    select
+        id,
+        parent_id,
         case when `depth` = 3 then id end as phase_step_id,
         case when `depth` = 2 then id end as phase_id,
         case when `depth` = 1 then id end as operation_id,
         case when `depth` = 0 then id end as procedure_id,
-        info from `procedures` cross join unnest(parentIds) as ids(parent_id)
+        info from `procedures` cross join unnest(parentIds) as ids(parent_id);
     ```
 
 ### [Snapshot queries](https://docs.confluent.io/cloud/current/flink/concepts/snapshot-queries.html)
 
-Enabling [snapshot query](https://docs.confluent.io/cloud/current/flink/concepts/snapshot-queries.html) forces Flink to process data in a topic as a bounded set, from the earliest available record to the latest offset when the query is submitted. On Confluent cloud, when Tableflow is enabled on the topic, the query will also read the historical data from the Iceberg table and then read only the latest records from the Kafka topic.
+Enabling [snapshot queries](https://docs.confluent.io/cloud/current/flink/concepts/snapshot-queries.html) forces Flink to process data in a topic as a bounded set, from the earliest available record to the latest offset when the query is submitted. On Confluent Cloud, when Tableflow is enabled on the topic, the query will **also read historical data** from the Iceberg table and then read only the latest records from the Kafka topic.
 
-It is used for reporting, assessing historical data, investigating issues on past data.
+Snapshot queries are used for reporting, assessing historical data, and investigating issues on past records:
 
 ```sql
-SET 'sql.snapshot.mode' = 'now';.
+SET 'sql.snapshot.mode' = 'now';
 SELECT ...
 ```
 
 ![](./images/snapshot_q.png)
 
-When submitting statement via the REST API, the mode is set via spec properties. 
+When submitting statements via the REST API, the mode is set via spec properties.
 
-Flink automatically switches to batch mode processing. Snapshot queries use read-committed as the default isolation level, which aligns with Kafka’s exactly-once semantics (EOS).
+Flink automatically switches to batch mode processing. Snapshot queries use `read-committed` as the default isolation level, which aligns with Kafka’s exactly-once semantics (EOS).
 
-Confluent cli supports [snapshot query directly](https://docs.confluent.io/cloud/current/flink/reference/flink-sql-cli.html#run-a-query)
+* The Confluent CLI supports [snapshot queries directly](https://docs.confluent.io/cloud/current/flink/reference/flink-sql-cli.html#run-a-query):
+    ```sh
+    confluent flink query --sql "SELECT * FROM driver_rides LIMIT 10;"
+    ```
 
-```sh
-confluent flink query --sql "SELECT * FROM driver_rides LIMIT 10;"
-```
-
-Here is an example of using [Confluent sql module](https://pypi.org/project/confluent-sql/) to perform a snapshot query from code: 
-
-```python
-def query(self, sql: str) -> list[dict]:
-# try and catch removed
-    conn = confluent_sql.connect(
+* Use a dedicated compute pool to run batch queries because Flink scales up the required resources.
+* Here is an example of using the [confluent-sql Python module](https://pypi.org/project/confluent-sql/) to perform a snapshot query programmatically:
+    ```python
+    def query(self, sql: str) -> list[dict]:
+        # error handling omitted for brevity
+        conn = confluent_sql.connect(
             organization_id=s.FLINK_ORG_ID,
             environment_id=s.FLINK_ENV_ID,
             cloud_provider=s.CLOUD_PROVIDER,
@@ -287,69 +286,78 @@ def query(self, sql: str) -> list[dict]:
             database=s.FLINK_DATABASE,
             database_kafka_cluster_id=s.KAFKA_CLUSTER_ID,
         )
-    cur = conn.cursor()  # snapshot mode is the default
-    cur.execute(sql)
-    columns = [d[0] for d in (cur.description or [])]
-    return [dict(zip(columns, row)) for row in cur.fetchall()]
-```
+        cur = conn.cursor()  # snapshot mode is the default
+        cur.execute(sql)
+        columns = [d[0] for d in (cur.description or [])]
+        return [dict(zip(columns, row)) for row in cur.fetchall()]
+    ```
+    [See also confluent_sql_client.py](https://github.com/jbcodeforce/streamhouse_c360_demo/blob/main/apps/backend/analytics/confluent_sql_client.py) from the Streamhouse demo.
 
-[See also confluent_sql_client.py](https://github.com/jbcodeforce/streamhouse_c360_demo/blob/main/apps/backend/analytics/confluent_sql_client.py)) from streamhouse demo.
+* Snapshot queries guarantee exactly-once delivery when writing results to a sink. This can be configured to use `at-least-once` delivery instead:
+    ```sql
+    SET 'sql.snapshot.write-mode' = 'fast-write';
+    ```
+
+
 
 ### Confluent [Streaming bootstrap](https://docs.confluent.io/cloud/current/flink/concepts/batch-and-stream-processing.html#streaming-bootstrap)
 
-Flink has the [HybridSource](https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/hybridsource/) capability to sequentially read input from heterogeneous sources to produce a single input stream. A typical use case is to read days of data from S3 bucket and then continue to consume streaming data from Kafka. The historical records source needs to be bounded. 
+Streaming Bootstrap lets a streaming query build its state from historical data before it starts processing live data.
 
-If Tableflow is enabled on a source topic, Flink reads historical records from the Tableflow/Iceberg table and then switches to reading recent records directly from Kafka.  Once the historical batch catch-up finishes, the query automatically shifts to continuous stream processing mode without duplicating state.
+Flink has the [HybridSource](https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/hybridsource/) capability to sequentially read input from heterogeneous sources to produce a single input stream. A typical use case is to read days of data from an S3 bucket and then continue to consume streaming data from Kafka. The historical records source needs to be bounded.
 
-* This should be set in a with property
+[Confluent Cloud](https://docs.confluent.io/cloud/current/flink/concepts/batch-and-stream-processing.html#streaming-bootstrap) supports Streaming Bootstrap via Tableflow when enabled on a source topic. Flink reads historical records from the Tableflow/Iceberg table and then switches to reading recent records directly from Kafka. When Tableflow is not enabled, it reads directly from the Kafka topic.
+
+Once the historical batch catch-up finishes, the query automatically shifts to continuous stream processing mode without duplicating state, as it starts streaming from the state that the catch-up phase produced:
+
 ```sql
-
+SET 'sql.state-catch-up.mode' = 'batch';
+INSERT INTO ...
 ```
 
 ### Deduplication
 
-Deduplication will occur on `upsert` table with primary key: the last records per `$rowtime` or other timestamp will be kept. When the source table is in `append` mode, the approach is to use the [ROW_NUMBER()](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/functions/systemfunctions/#aggregate-functions) combined with [OVER()](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/queries/over-agg/):
-
+Deduplication occurs automatically on an `upsert` table with a primary key: the latest record per `$rowtime` or other timestamp is kept. When the source table is in `append` mode, the approach is to use [ROW_NUMBER()](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/functions/systemfunctions/#aggregate-functions) combined with [OVER()](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/queries/over-agg/):
 
 ```sql
 CREATE TABLE unique_clicks
 AS SELECT ip_address, url, TO_TIMESTAMP(FROM_UNIXTIME(click_ts_raw)) as click_timestamp
     FROM (
         SELECT *,
-        ROW_NUMBER() OVER ( PARTITION BY ip_address ORDER BY TO_TIMESTAMP(FROM_UNIXTIME(click_ts_raw)) ASC) as rownum 
+        ROW_NUMBER() OVER (PARTITION BY ip_address ORDER BY TO_TIMESTAMP(FROM_UNIXTIME(click_ts_raw)) ASC) as rownum
         FROM clicks
         )
     WHERE rownum = 1;
 ```
 
-* The query is designed to identify and persist only the earliest record. Once the record is written to the table_deduped any subsequent events pertaining to the same `ip_address` are effectively discarded by the `WHERE rownum = 1` filter.
+* The query is designed to identify and persist only the earliest record. Once the record is written to the deduplicated table, any subsequent events pertaining to the same `ip_address` are effectively discarded by the `WHERE rownum = 1` filter.
 * `ROW_NUMBER()` assigns a unique, sequential number to each row. It is part of the Top-N query pattern.
-* Use `OVER` aggregation to compute aggregate values for each input row under a window specification and a filter condition to express a Top-N query. Combined with `PARTITION BY`, Flink supports per-group Top-N. The ORDER BY does not need to be a timestamp in the context of deduplication.
-* The inner query adds a `row_num` for each row in each partition.
+* Use `OVER` aggregation to compute aggregate values for each input row under a window specification and a filter condition to express a Top-N query. Combined with `PARTITION BY`, Flink supports per-group Top-N. The `ORDER BY` does not need to be a timestamp in the context of deduplication.
+* The inner query adds a `rownum` for each row in each partition.
 * The subsequent `WHERE rownum = 1` clause filters the results to retain only the very first event observed for each unique `ip_address` based on its timestamp.
 * The created table is an append table. There is no mechanism within this query to generate update or delete operations for records that have already been processed. Even if the underlying `clicks` table has a primary key defined, the transformation applied here dictates that the `unique_clicks` table will only ever grow by appending new, unique `ip_address` entries.
-* If the sort order is `DESC`, when a new record arrives a retraction or update may be emitted.
+* If the sort order is `DESC`, a retraction or update may be emitted when a new record arrives.
 * After deduplication, the upsert sink primary key should align with the partition keys used in the deduplication logic.
 
 [See this example](https://docs.confluent.io/cloud/current/flink/how-to-guides/deduplicate-rows.html#flink-sql-deduplicate-topic-action) in the Confluent product documentation: `select * from dedup_table;` returns eight messages with no duplicates, and the Kafka topic also contains eight messages.
 
-That walkthrough does not show that the *last* message per key is kept. The [deduplication sample](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql#deduplication-example) shows how an upsert table removes duplicates and retains the last record per key. 
+That walkthrough does not show that the *last* message per key is kept. The [deduplication sample](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql#deduplication-example) shows how an upsert table removes duplicates and retains the last record per key.
 
 * Confluent Cloud has limitations: `ORDER BY` in this pattern may be restricted to a timestamp column in ascending order.
-* Example of deduplication on OSS Flink where `ORDER BY` can use columns of other types (where supported).
+* Example of deduplication on OSS Flink where `ORDER BY` can use columns of other types (where supported):
 ```sql
-select *  FROM (
-    SELECT 
+select * FROM (
+    SELECT
         *,
         ROW_NUMBER() OVER (
-            PARTITION BY emp_id 
+            PARTITION BY emp_id
             ORDER BY emp_id DESC
         ) AS row_num
     FROM employees
-) WHERE row_num = 1
+) WHERE row_num = 1;
 ```
 
-* It is important to note that developers should not assume if deduplication is done in CTE, follow up operation may not introduce duplicates. For example, a `CROSS JOIN UNNEST` (or any fan-out) multiplies rows. If the fan-out logic or join keys are not unique, you can create multiple identical final records per primary key. Using `GROUP BY` may help but it has to be done on the same key. It may be relevant to add a second dedup close to the final sink, on the final primary key for that sink. So try to dedup early to make upstream analytics sane. And after any fan-out / UNNEST / joins that can introduce duplicates, dedup again immediately before writing the final table.
+* Developers should not assume that deduplication in a CTE prevents downstream operations from introducing duplicates. For example, a `CROSS JOIN UNNEST` (or any fan-out) multiplies rows. If the fan-out logic or join keys are not unique, multiple identical records per primary key can be created. Using `GROUP BY` on the same key may help, but it may also be necessary to add a second deduplication step immediately before writing to the final sink on the target primary key. As a best practice: deduplicate early to simplify upstream processing, and deduplicate again after any fan-out, `UNNEST`, or joins that can reintroduce duplicate keys before writing to the final table.
 
 ???- info "The Frankenstein rows"
     The dimension deduplication pattern above may produce "Frankenstein rows" — output rows whose column values are silently blended from different source rows, violating row integrity.
@@ -361,59 +369,58 @@ Some **important resources:**
 
 * [Transform a Topic with Confluent Cloud for Apache Flink (product doc)](https://docs.confluent.io/cloud/current/flink/how-to-guides/transform-topic.html#transform-a-topic-with-af-long) covers topic transformation from the Data Portal: Actions → Transform Topic, which creates a CTAS Flink SQL statement and deploys it to the configured compute pool. This is efficient for Avro-to-JSON conversion, field renames, and primary-key changes.
 
-???+ question "How to transform a field representing epoch to a timestamp?"
+???+ question "How to transform an epoch timestamp field to a TIMESTAMP?"
     
-    epoch is a BIGINT.
+    Where the epoch value is a `BIGINT`:
     
     ```sql
-     TO_TIMESTAMP(FROM_UNIXTIME(click_ts_epoch)) as click_ts
+    TO_TIMESTAMP(FROM_UNIXTIME(click_ts_epoch)) as click_ts
     ```
 
 ???+ question "How to change a date string to a timestamp?"
 
     ```sql
-    TO_TIMESTAMP('2024-11-20 12:34:56Z'),
+    TO_TIMESTAMP('2024-11-20 12:34:56Z');
     ```
 
     ```sql
-    to_timestamp(transaction_date, 'yyyy-MM-dd HH:mm:ss') as tx_date, -- bigint
+    to_timestamp(transaction_date, 'yyyy-MM-dd HH:mm:ss') as tx_date;
     ```
 
-    See all the [date and time functions](https://docs.confluent.io/cloud/current/flink/reference/functions/datetime-functions.html).
+    See all [date and time functions](https://docs.confluent.io/cloud/current/flink/reference/functions/datetime-functions.html).
 
-???+ trick "Use the kafka timestamp for a null timestamp"
-    If `created_date` is NULL then use the $rowtime.
+???+ trick "Use the Kafka timestamp as a fallback for NULL timestamps"
+    If `created_date` is NULL, fall back to `$rowtime`:
     ```sql
-    coalesce(to_timestamp_ltz(created_date), $rowtime) as ts
+    coalesce(to_timestamp_ltz(created_date), `$rowtime`) as ts
     ```
 
 ???+ question "How to compare a date field with current system time?"
 
     ```sql
-    WHEN TIMESTAMPDIFF(day, event.event_launch_date, now()) > 120 THEN ...
+    WHEN TIMESTAMPDIFF(DAY, event.event_launch_date, now()) > 120 THEN ...
     ```
 
-    If the target table uses `changelog-mode` = `upsert`, using `now()` is problematic because the execution time is not deterministic per row. The statement above is appropriate mainly for `append` mode.
-
+    If the target table uses `'changelog.mode' = 'upsert'`, using `now()` is problematic because the execution time is not deterministic per row. The statement above is appropriate mainly for `append` mode.
 
 ???+ question "How to extract the number of days between a date field and now?"
-    The difference is in timestamp types. First cast the `DATE` column to a timestamp, then use `CURRENT_DATE` and the `DAY` unit. [See supported units (SECOND, MINUTE, HOUR, DAY, MONTH, or YEAR)](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/functions/systemfunctions/#temporal-functions).
+    To calculate the difference between date/timestamp types, first cast the `DATE` column to a timestamp, then use `CURRENT_DATE` and the `DAY` unit. [See supported units (SECOND, MINUTE, HOUR, DAY, MONTH, or YEAR)](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/functions/systemfunctions/#temporal-functions):
     ```sql
-     TIMESTAMPDIFF(DAY, CAST(created_date AS TIMESTAMP_LTZ(3)), CURRENT_DATE) as days_since_launch,
+    TIMESTAMPDIFF(DAY, CAST(created_date AS TIMESTAMP_LTZ(3)), CURRENT_DATE) as days_since_launch,
     ```
 
 ???+ question "How to access elements of an array of rows?"
-    The table has a column that is an array of rows. 
+    Suppose the table has a column that is an array of rows:
     ```sql
-     CREATE TABLE my_table (
+    CREATE TABLE my_table (
         key_col INT,
         nested_data ARRAY<ROW<id INT, name STRING>>
-    ) WITH (...)
+    ) WITH (...);
     ```
 
-    To create one record per row within the array, so exploding the array, use CROSS JOIN UNNEST:
+    To create one record per row within the array (exploding the array), use `CROSS JOIN UNNEST`:
     ```sql
-     SELECT
+    SELECT
         t.key_col,
         unnested_row.id,
         unnested_row.name
@@ -422,109 +429,106 @@ Some **important resources:**
     CROSS JOIN UNNEST(t.nested_data) AS unnested_row;
     ```
 
-    Each row in the nested_data array will be a row in the output table with the matching key_col. 
-
-
+    Each element in the `nested_data` array becomes a row in the output table alongside the matching `key_col`.
 
 ???+ question "How to use conditional functions?"
-    [Flink has built-in conditional functions](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/functions/systemfunctions/#conditional-functions) (see also [Confluent](https://docs.confluent.io/cloud/current/flink/reference/functions/conditional-functions.html)), especially `CASE WHEN`:
+    [Flink has built-in conditional functions](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/functions/systemfunctions/#conditional-functions) (see also [Confluent conditional functions](https://docs.confluent.io/cloud/current/flink/reference/functions/conditional-functions.html)), especially `CASE WHEN`:
 
     ```sql
-    SELECT 
+    SELECT
         *
-        FROM `stocks`
-        WHERE  
-        CASE 
-            WHEN price > 200 THEN 'high'
-            WHEN price <=200 AND price > 150 THEN 'medium'
-            ELSE 'low'
+    FROM `stocks`
+    WHERE
+        CASE
+            WHEN price > 200 THEN TRUE
+            WHEN price <= 200 AND price > 150 THEN TRUE
+            ELSE FALSE
         END;
     ```
 
 ???+ question "How to mask a field?"
-    Create a new table from the existing one, and then use REGEXP_REPLACE to mask an existing attribute
+    Create a new table from the existing one, and then use `REGEXP_REPLACE` to mask an existing attribute:
 
     ```sql
     create table users_msk like users;
-    INSERT INTO users_msk SELECT ..., REGEXP_REPLACE(credit_card,'(\w)','*') as credit_card FROM users;
+    INSERT INTO users_msk SELECT ..., REGEXP_REPLACE(credit_card, '(\\w)', '*') as credit_card FROM users;
     ```
 
 ### JSON Transformation
 
-Flink provides JSON [built-in functions](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/table/functions/systemfunctions/#json-functions) to extract information from json string. `'$'` denotes the root node in a JSON path.
+Flink provides [built-in JSON functions](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/table/functions/systemfunctions/#json-functions) to extract information from JSON strings. `'$'` denotes the root node in a JSON path.
 
-Paths can access properties ($.a), array elements ($.a[0].b), or branch over all elements in an array ($.a[*].b).
+Paths can access properties (`$.a`), array elements (`$.a[0].b`), or branch over all elements in an array (`$.a[*].b`).
 
-There are really two groups of function: extracting value from a JSON string:
+There are two main groups of functions for extracting values from a JSON string:
 
-* Return scalar value with JSON_VALUE
+* Return a scalar value with `JSON_VALUE`:
     ```sql
-    JSON_VALUE('{"a.b": [0.1,0.2]}','$.["a.b"][0]' RETURNING DOUBLE)
+    JSON_VALUE('{"a.b": [0.1,0.2]}', '$.["a.b"][0]' RETURNING DOUBLE)
     -- 0.1 is returned as a double type
     -- default returned value is a string
     ```
-* Return a string or array of strings- lax is to suppress errors and returns NULL or empty results if the path does not match the JSON schema.
+* Return a string or array of strings with `JSON_QUERY` (`lax` suppresses errors and returns NULL or empty results if the path does not match the JSON schema):
     ```sql
     JSON_QUERY('{"a":[{"c":"c1"},{"c":"c2"}]}', 'lax $.a[*].c' RETURNING ARRAY<STRING>)
     -- ['c1','c2']
     -- or
     select JSON_QUERY('[1, 2]', '$' WITH UNCONDITIONAL ARRAY WRAPPER) as U, JSON_QUERY('[1, 2]', '$' WITH CONDITIONAL ARRAY WRAPPER) as C;
-    -- [[1,2]]  and [1,2]
+    -- [[1,2]] and [1,2]
     ```
 
-* Build JSON_OBJECT as string from a list of key-value pairs, 
+* Build a `JSON_OBJECT` string from a list of key-value pairs:
     ```sql
     -- '{"K1":"V1","K2":"V2"}'
     JSON_OBJECT('K1' VALUE 'V1', 'K2' VALUE 'V2')
     ```
 
-    Suppose that data is a <ROW<`version` DOUBLE, `transactionId` VARCHAR(2147483647)>>. To create a json object as a string like '{"version": 1.1}'
+    Suppose `data` is a `ROW<version DOUBLE, transactionId VARCHAR(2147483647)>`. To create a JSON object string such as `'{"version": 1.1}'`:
     ```sql
-    select JSON_OBJECT('version' VALUE data[1]) as v from t
+    select JSON_OBJECT('version' VALUE data[1]) as v from t;
     ```
 
 ???+ question "How to access JSON data from a string column that contains a JSON object?"
     
-    Use json_query function in the select.
+    Use the `JSON_QUERY` function in the `SELECT` clause:
 
     ```sql
-     json_query(task.object_state, '$.dueDate') AS due_date,
+    JSON_QUERY(task.object_state, '$.dueDate') AS due_date,
     ```
 
-    Use `json_value()` when you need a scalar extracted from JSON object content.
+    Use `JSON_VALUE()` when extracting a scalar value from JSON object content:
     ```sql
-    select before, after, json_value(after, '$.patient_id') as patient_id from `hc_raw_patients`
+    select before, after, JSON_VALUE(after, '$.patient_id') as patient_id from `hc_raw_patients`;
     ```
 
-
-???+ question "How to transform a JSON array column (named data) into an array and then generate n rows?"
-    Returning an array from a json string:
+???+ question "How to transform a JSON array column into an array and generate N rows?"
+    Extract an array from a JSON string:
     ```sql
-    json_query(`data`, '$' RETURNING ARRAY<STRING>) as anewcolumn
+    JSON_QUERY(`data`, '$' RETURNING ARRAY<STRING>) as anewcolumn
     ```
 
     To create as many rows as there are elements in the nested array:
     ```sql
     SELECT existing_column, anewcolumn from table_name
-    cross join unnest (json_query(`data`, '$' RETURNING ARRAY<STRING>)) as t(anewcolumn)
+    cross join unnest (JSON_QUERY(`data`, '$' RETURNING ARRAY<STRING>)) as t(anewcolumn);
     ```
 
-    UNNEST returns a new row for each element in the array
-    [See multiset expansion doc](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/queries/joins/#array-multiset-and-map-expansion)
+    `UNNEST` returns a new row for each element in the array.
+    [See multiset expansion documentation](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/queries/joins/#array-multiset-and-map-expansion).
 
 ???+ question "Extract content from a JSON array as strings and explode to multiple rows?"
-    The input record has a `parameters` column with an array of objects (key-value fields), like:
+    Suppose the input record has a `parameters` column with an array of objects (key-value fields), like:
     ```json
     [{"parameter_name": "Pressure", "parameter_value": 10.0, "parameter_type": "float", "parameter_tolerance": 1.0}, {"parameter_name": "FlowRate", "parameter_value": 2.5, "parameter_type": "float", "parameter_tolerance": 0.5}, {"parameter_name": "MotorSpeed", "parameter_value": 3200.0, "parameter_type": "float", "parameter_tolerance": 150.0}]
     ```
-    The first step is to explode the array using `CROSS JOIN UNNEST` on an array. Then extract each JSON object. Guard with conditions on the `parameters` string so `JSON_QUERY` receives valid input.
+    The first step is to explode the array using `CROSS JOIN UNNEST` on the array. Then extract each JSON object field. Guard with conditions on the `parameters` string so `JSON_QUERY` receives valid input:
     ```sql
     SELECT
         prescription_id,
         patient_id,
         device_id,
         medication_or_therapy,
-        JSON_VALUE(param_obj, 'lax $.parameter_name')     AS metric_name,
+        JSON_VALUE(param_obj, 'lax $.parameter_name') AS metric_name,
         CAST(JSON_VALUE(param_obj, 'lax $.parameter_value' RETURNING DOUBLE) AS DOUBLE) AS target_value,
         CAST(JSON_VALUE(param_obj, 'lax $.parameter_tolerance' RETURNING DOUBLE) AS DOUBLE) AS tolerance_range,
         start_date,
@@ -536,37 +540,30 @@ There are really two groups of function: extracting value from a JSON string:
     WHERE parameters IS NOT NULL AND TRIM(parameters) <> '' AND TRIM(parameters) <> '[]';
     ```
 
-???+ question "How to implement the equivalent of SQL explode?"
-    In classical SQL, `EXPLODE` creates a row for each element in the array or map and ignores null or empty entries in the array.
+???+ question "How to implement the equivalent of SQL EXPLODE?"
+    In classical SQL, `EXPLODE` creates a row for each element in the array or map and ignores null or empty entries in the array:
     ```sql
-    SELECT explode(col1) from values (array(10,20)), (null)
+    SELECT explode(col1) from values (array(10,20)), (null);
     ```
 
     SQL also defines `EXPLODE_OUTER`, which returns all values in the array, including null or empty entries.
 
-    To translate this to Flink SQL you can use `MAP_ENTRIES` and `MAP_FROM_ARRAYS`. `MAP_ENTRIES` returns an array of all entries in the given map. `MAP_FROM_ARRAYS` returns a map created from parallel arrays of keys and values.
-    ```sql
-    select map_entries(map_from_arrays())
-    ```
-
-    As presented in previous question, `CROSS JOIN UNNEST(array)` is also the recommended solution.
+    To translate this to Flink SQL, you can use `MAP_ENTRIES` and `MAP_FROM_ARRAYS`. `MAP_ENTRIES` returns an array of all entries in the given map. `MAP_FROM_ARRAYS` returns a map created from parallel arrays of keys and values.
     
+    As presented in the previous question, `CROSS JOIN UNNEST(array)` is the recommended and standard solution in Flink SQL.
 
 ### Statement Set
 
-Bundling statements in a single set reduces repeated reads from the source for each `INSERT`: one read from the source is executed and shared across downstream inserts.
+Bundling statements into a single statement set reduces repeated reads from the source for each `INSERT`: one read from the source is executed and shared across downstream inserts.
 
 Do not use a statement set when the sources differ for each statement inside the set. If one statement in the set fails, all queries in the set fail. State is shared across statements in the set, so one stateful query can affect the others.
 
 ???+ question "How to route late messages to a business DLQ using a statement set?"
-    First, create a DLQ table like `late_orders` based on the order table:
+    First, create a DLQ table such as `late_orders` based on the `orders` table:
     
     ```sql
-        create table late_orders
-        with (
-            'connector'= ''
-        ) 
-        LIKE orders (EXCLUDING OPTIONS)
+    create table late_orders
+    LIKE orders (EXCLUDING OPTIONS);
     ```
 
     Group the main stream processing and late-arrival handling in one statement set:
@@ -578,8 +575,8 @@ Do not use a statement set when the sources differ for each statement inside the
         INSERT INTO order_counts -- the sink table
             SELECT window_time, COUNT(*) as cnt
             FROM TABLE(TUMBLE(TABLE orders DESCRIPTOR(`$rowtime`), INTERVAL '1' MINUTE))
-            GROUP BY window_start, window_end, window_time
-    END
+            GROUP BY window_start, window_end, window_time;
+    END;
     ```
 
 ## Stateful aggregations
@@ -588,22 +585,22 @@ An aggregate function computes a single result from multiple input rows.
 
 ### GROUP BY
 
-Classical SQL grouping of records, but with streaming the state may grow without bound. The size depends on the number of groups and how much data must be retained per group.
-`group by` generates upsert events as it manages key-value and repartitions data.
+This provides classical SQL grouping of records, but in streaming the state may grow without bound. The state size depends on the number of groups and how much data must be retained per group.
+`GROUP BY` generates upsert events as it manages key-value state and repartitions data:
 
 ```sql
-EXPLAIN 
-SELECT 
+EXPLAIN
+SELECT
   account_number,
   transaction_type,
-  SUM(amount) 
-  FROM `transactions` 
-  where transaction_type = 'withdrawal' 
-  GROUP BY account_number,  transaction_type
-HAVING SUM(amount) > 5000
+  SUM(amount)
+  FROM `transactions`
+  where transaction_type = 'withdrawal'
+  GROUP BY account_number, transaction_type
+HAVING SUM(amount) > 5000;
 ```
 
-The physical plan looks like
+The physical plan looks like:
 ```
 == Physical Plan ==
 
@@ -684,13 +681,13 @@ SELECT v.window_time, v.user_id, u.url FROM visited_pages_per_minute AS v
 CROSS JOIN UNNEST(v.urls) AS u(url)
 ```
 
-Important: new clicks for the same `user_id` with a new URL produce a new output row with the updated aggregated array. See [cc-array-agg study](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/03-nested-row/cc-array-agg).
+Important: new clicks for the same `user_id` with a new URL produce a new output row with the updated aggregated array. See the [cc-array-agg study](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/03-nested-row/cc-array-agg).
 
-To optimize processing, deduplicate and/or filter before aggregating; a Flink view is a typical pattern:
+To optimize processing, deduplicate and/or filter before aggregating; using a Flink view is a typical pattern:
 
 ```sql
-create view suites_versioned as 
-select  suite_id, suite_name, asset_id, asset_name, asset_price_min, asset_price_max, ts_ltz
+create view suites_versioned as
+select suite_id, suite_name, asset_id, asset_name, asset_price_min, asset_price_max, ts_ltz
 from (
     select *,
        ROW_NUMBER() OVER (PARTITION BY suite_id, asset_id ORDER BY ts_ltz DESC) as rn
@@ -698,12 +695,12 @@ from (
     ) where rn = 1;
 ```
 
-Then the array aggregation:
+Then perform the array aggregation:
 
 ```sql
-select 
+select
     suite_id,
-    ARRAY_AGG(ROW (asset_id, asset_name,  ROW(asset_price_min, asset_price_max))) as asset_data, 
+    ARRAY_AGG(ROW(asset_id, asset_name, ROW(asset_price_min, asset_price_max))) as asset_data,
     max(ts_ltz) as ts_ltz
 from suites_versioned group by suite_id;
 ```
@@ -711,44 +708,44 @@ from suites_versioned group by suite_id;
 As in the example above, the array element type can be a row containing nested rows. [See SQL examples](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/03-nested-row/cc-array-agg/cc_array_agg_on_row.sql).
 
 ???- info "Flink Views"
-    Views in Flink are not materialized. They are logical constructs that represent saved queries and do not store or maintain state themselves. It is like an alias to a query. In ksqlDB, a materialized view is a precomputed, incrementally updated result of a query that is stored for fast access and can be queried directly. Flink SQL Views are executed when referenced.
+    Views in Flink are not materialized. They are logical constructs that represent saved queries and do not store or maintain state themselves; they act like an alias for a query. In ksqlDB, a materialized view is a precomputed, incrementally updated query result stored for fast access and direct querying. In contrast, Flink SQL views are executed when referenced in queries.
 
-### OVER 
+### OVER
 
-[OVER aggregations](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/table/sql/queries/over-agg/) compute an aggregated value for every input row **over a range** of ordered rows. They do not reduce row count the way `GROUP BY` does; they emit one result per input row. 
+[OVER aggregations](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/table/sql/queries/over-agg/) compute an aggregated value for every input row **over a range** of ordered rows. They do not reduce the row count the way `GROUP BY` does; they emit one result per input row.
 
-OVER specifies the **time window** over which the aggregation is performed. A classical example is to get a moving sum or average: the number of orders in the last 10 seconds: 
+`OVER` specifies the **time or row window** over which the aggregation is performed. A classic example is computing a moving sum or average, such as the number of orders in the last 10 seconds:
 
 ```sql
-SELECT 
+SELECT
     order_id,
     customer_id,
     `$rowtime`,
-    SUM(price) OVER w AS total_price_ten_secs, 
+    SUM(price) OVER w AS total_price_ten_secs,
     COUNT(*) OVER w AS total_orders_ten_secs
 FROM `examples`.`marketplace`.`orders`
 WINDOW w AS (
     PARTITION BY customer_id
     ORDER BY `$rowtime`
     RANGE BETWEEN INTERVAL '10' SECONDS PRECEDING AND CURRENT ROW
-)
+);
 ```
 
-The window definition is externalized and can be used for multiple aggregates, like the SUM() and the COUNT() example, above.
+The window definition is externalized and can be shared across multiple aggregates, like the `SUM()` and `COUNT()` examples above.
 
-The source topic should be in append mode because over-window aggregation does not support retraction/update semantics. `OVER` is useful when each input row must be evaluated against a time or row interval. 
+The source topic should be in append mode because over-window aggregation does not support retraction/update semantics. `OVER` is useful when each input row must be evaluated against a time or row interval.
 
 ???- info "LAG and OVER"
-    To detect when orders exceed limits for the first time and when aggregates later fall below other limits, use [LAG](https://docs.confluent.io/cloud/current/flink/reference/functions/aggregate-functions.html#lag).
+    To detect when metrics exceed limits for the first time or when aggregates fall below thresholds, use [LAG](https://docs.confluent.io/cloud/current/flink/reference/functions/aggregate-functions.html#lag):
 
-    * Compute the total price and # of orders for a period of 10s for each customer
+    * Compute the total price and order count over a 10-second period for each customer:
     ```sql
-    WITH orders_ten_secs AS ( 
-    SELECT 
+    WITH orders_ten_secs AS (
+    SELECT
         order_id,
         customer_id,
         `$rowtime`,
-        SUM(price) OVER w AS total_price_ten_secs, 
+        SUM(price) OVER w AS total_price_ten_secs,
         COUNT(*) OVER w AS total_orders_ten_secs
     FROM `examples`.`marketplace`.`orders`
     WINDOW w AS (
@@ -759,12 +756,12 @@ The source topic should be in append mode because over-window aggregation does n
     ),
     ```
 
-    * Get previous orders and current order per customer
+    * Get previous and current order aggregates per customer using `LAG`:
     ```sql
     orders_ten_secs_with_lag AS (
-    SELECT 
+    SELECT
         *,
-        LAG(total_price_ten_secs, 1) OVER w AS total_price_ten_secs_lag, 
+        LAG(total_price_ten_secs, 1) OVER w AS total_price_ten_secs_lag,
         LAG(total_orders_ten_secs, 1) OVER w AS total_orders_ten_secs_lag
     FROM orders_ten_secs
     WINDOW w AS (
@@ -774,25 +771,25 @@ The source topic should be in append mode because over-window aggregation does n
     )
     ```
 
-    * Filter orders when the order price and number of orders were above some limits for previous or current order aggregates
+    * Filter orders when the order price or order count crossed thresholds between previous and current window evaluations:
     ```sql
-    SELECT customer_id, 'BLOCK' AS action, `$rowtime` AS updated_at 
-    FROM orders_ten_secs_with_lag 
-    WHERE 
+    SELECT customer_id, 'BLOCK' AS action, `$rowtime` AS updated_at
+    FROM orders_ten_secs_with_lag
+    WHERE
         (total_price_ten_secs > 300 AND total_price_ten_secs_lag <= 300) OR
         (total_orders_ten_secs > 5 AND total_orders_ten_secs_lag <= 5)
-    UNION ALL 
-    SELECT customer_id, 'UNBLOCK' AS action, `$rowtime` AS updated_at 
-    FROM orders_ten_secs_with_lag 
-    WHERE 
+    UNION ALL
+    SELECT customer_id, 'UNBLOCK' AS action, `$rowtime` AS updated_at
+    FROM orders_ten_secs_with_lag
+    WHERE
         (total_price_ten_secs <= 300 AND total_price_ten_secs_lag > 300) OR
         (total_orders_ten_secs <= 5 AND total_orders_ten_secs_lag > 5);
     ```
 
 
-???+ question "Aggregation over the last n preceding elements"
-    The OVER window ends at the current row and stretches backward through the stream for a bounded interval, either in time or by row count.
-    For example counting the number of flight_schedule events of the same key over the last 100 events:
+???+ question "How to perform aggregation over the last N preceding elements?"
+    The `OVER` window ends at the current row and stretches backward through the stream for a bounded interval, either in time or by row count.
+    For example, counting the number of `flight_events` of the same key over the last 100 events:
 
     ```sql
     select
@@ -800,63 +797,63 @@ The source topic should be in append mode because over-window aggregation does n
         evt_type,
         count(evt_type) OVER w as number_evt
     from flight_events
-    window w as (partition by flight_id order by $rowtime rows between 100 preceding and current row);
+    window w as (partition by flight_id order by `$rowtime` rows between 100 preceding and current row);
     ```
 
-    The results are updated for every input row. The partition is by flight_id. Order by $rowtime is necessary.
+    Results are updated for every input row. Partitioning is by `flight_id`, and `ORDER BY $rowtime` is required.
 
-???+ question "When and how to use custom watermark?"
+???+ question "When and how to use a custom watermark?"
     Developers should define a custom [watermark strategy](https://docs.confluent.io/cloud/current/flink/reference/statements/create-table.html#watermark-clause) when there are few records per topic or partition, a large watermark delay is required, or a non-default event-time column is used.
     The default uses `SOURCE_WATERMARK()`, a watermark supplied by the source. A common explicit choice is `maximum-out-of-orderness` so late-arriving events can still fall in the correct window, trading latency for accuracy. Example:
 
     ```sql
-    ALTER TABLE <table_name> MODIFY WATERMARK for `$rowtime` as `$rowtime` - INTERVAL '20' SECONDS
+    ALTER TABLE <table_name> MODIFY WATERMARK FOR `$rowtime` AS `$rowtime` - INTERVAL '20' SECONDS;
     ```
 
-    The minimum out-of-orderness is 50ms and can be set up to 7 days. See [Confluent documentation.](https://docs.confluent.io/cloud/current/flink/reference/functions/datetime-functions.html#flink-sql-source-watermark-function) 
+    The minimum out-of-orderness is 50ms and can be set up to 7 days. See [Confluent documentation](https://docs.confluent.io/cloud/current/flink/reference/functions/datetime-functions.html#flink-sql-source-watermark-function).
 
 
 ### Late Events
 
-[Late Events](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/#allowed-lateness) are relevant only when you have event-time based operators, like window aggregations. These operators drop late events, silently with Flink SQL, while in DataStream API developer can handle them using [side output](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/#getting-late-data-as-a-side-output). Remember that when a late event arrive but not dropped, it could trigger another firing for the window. 
+[Late events](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/#allowed-lateness) are relevant only when you have event-time-based operators, such as window aggregations. These operators drop late events silently in Flink SQL, whereas in the DataStream API developers can handle them using [side outputs](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/#getting-late-data-as-a-side-output). Remember that when a late event arrives and is not dropped, it can trigger another window firing.
 
-When statements do not have any event-time operation, it can safely  be ignored late. Nothing will be dropped.
+When statements do not include any event-time operations, late events are not an issue and no records are dropped.
 
 The task/operator metric `numLateRecordsDropped` counts the records dropped for being late by these operators.
 
-[Confluent Cloud for Flink](https://docs.confluent.io/cloud/current/flink/how-to-guides/handle-late-arriving-data.html) offers a setting: [`'late-handling.mode' = 'filter'`](https://docs.confluent.io/cloud/current/flink/how-to-guides/handle-late-arriving-data.html#configure-late-data-filtering), to drop or filter out events that fall behind the defined watermark. Two modes supported: pass-through, filter. With path-through the Flink operators will apply thei own semantic to manage late events, which may lead to drop.
+[Confluent Cloud for Flink](https://docs.confluent.io/cloud/current/flink/how-to-guides/handle-late-arriving-data.html) provides a setting, [`'late-handling.mode' = 'filter'`](https://docs.confluent.io/cloud/current/flink/how-to-guides/handle-late-arriving-data.html#configure-late-data-filtering), to drop or filter out events that fall behind the defined watermark. Two modes are supported: `pass-through` and `filter`. With `pass-through`, Flink operators apply their own semantics to manage late events, which may lead to drops.
 
-Filter allows developers to filter late event immediately, at the source operator level, and decide how to handle them explicitly regardless of the type of downstream operators. Events with timestamp <=  watermark are send to this "side output". 
+`filter` allows developers to filter late events immediately at the source operator level and handle them explicitly regardless of downstream operator types. Events with timestamp <= watermark are sent to this side output.
 
-Filtered events remain in a System Table (<table_name>$late) for inspection or [reprocessing](https://docs.confluent.io/cloud/current/flink/how-to-guides/handle-late-arriving-data.html#reprocessing-patterns) (an union of non-late and late records).
+Filtered events remain in a system table (`<table_name>$late`) for inspection or [reprocessing](https://docs.confluent.io/cloud/current/flink/how-to-guides/handle-late-arriving-data.html#reprocessing-patterns) (a union of non-late and late records).
 
-Retention of late event in the `$late` is the same as the source table.
+Retention of late events in the `$late` table is the same as the source table.
 
 ## Joins
 
-When you run a join in a database, the result reflects the join state at execution time. In streaming, as both sides of a join receive new rows, both sides keep evolving. This is a **continuous query on dynamic tables**, and the engine must retain substantial state—effectively rows from each input. 
+When you run a join in a database, the result reflects the join state at execution time. In streaming, as both sides of a join receive new rows, both sides keep evolving. This is a **continuous query on dynamic tables**, and the engine must retain substantial state—effectively rows from each input.
 
-Below is a common join we do between two tables: 
+Below is a common join between two tables:
 
 ```sql
 SELECT t.amount, t.order_type, s.name, s.opening_value FROM transactions t
 LEFT JOIN stocks s
-ON t.stockid = s.id
+ON t.stockid = s.id;
 ```
 
 On the left, the fact table changes at high velocity; events are typically append-only or immutable. On the right, the dimension table receives new records more slowly.
 
-When doing a join, Flink needs to fully materialize both the right and left of the join tables in state, which may cost a lot of memory, because if a row in the left-hand table (LHT), also named the **probe side**, is updated, the operator needs to emit an updated match for all matching rows in the right-hand table (RHT) or **build side**. The cardinality of right side will be mostly bounded at a given point of time, but the left side may vary a lot. A join emits matching rows to downstream operator.
+When doing a join, Flink needs to fully materialize both the right and left sides of the join tables in state, which can require significant memory. If a row in the left-hand table (LHT, also named the **probe side**) is updated, the operator must emit updated matches for all matching rows in the right-hand table (RHT, or **build side**). The cardinality of the right side is typically bounded at a given point in time, but the left side may vary significantly. The join operator emits matching rows to downstream operators.
 
 The key points to keep in mind are:
 
-* Regular joins typically produce a full cross-product of all matching records. However, in streaming scenarios, this behavior is often undesirable, for example if you want to enrich an event with additional information, because the state to keep in distributed memory may become too big. 
-* When the RHS is an upsert table, the join output is often upsert-shaped as well: results may be re-emitted when the RHS changes. To pin dimension values to event time, use a temporal join so the RHS is as of the LHS event time (time-versioned enrichment).
-* See [basic joins examples](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/04-joins)
-* Flink must handle the scenario where left-side events do not have corresponding right-side events at the time of processing. The Upsert table allows Flink to store unmatched left records and update them when matching right records arrive later, ensuring all left records are included in the result, thus supporting the LEFT JOIN semantics effectively in a streaming context
-* To avoid state growth, it is interesting to set time to live constraint (` /*+ STATE_TTL(o='2h', p='30d') */`) on both tables like:
+* Regular joins typically produce a full cross-product of all matching records. However, in streaming scenarios, this behavior is often undesirable—for example, when enriching an event with reference data—because retaining full state in distributed memory can become excessively large.
+* When the RHS is an upsert table, the join output is often upsert-shaped as well: results may be re-emitted when the RHS changes. To pin dimension values to event time, use a temporal join so the RHS is evaluated as of the LHS event time (time-versioned enrichment).
+* See [basic joins examples](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/04-joins).
+* Flink must handle scenarios where left-side events do not have corresponding right-side events at the time of processing. Upsert tables allow Flink to store unmatched left records and update them when matching right records arrive later, ensuring all left records are included in the result and supporting `LEFT JOIN` semantics effectively in a streaming context.
+* To avoid unbounded state growth, define a State Time-to-Live (TTL) hint (`/*+ STATE_TTL(o='2h', p='30d') */`) on both tables:
     ```sql
-    as select  /*+ STATE_TTL(o='2h', p='30d') */ 
+    as select /*+ STATE_TTL(o='2h', p='30d') */
         o.id as order_id,
         o.total_amount,
         o.customer_name,
@@ -867,71 +864,72 @@ The key points to keep in mind are:
     left join d04_products p on o.product_id = p.id;
     ```
 
-* Join order matters: prefer joining the slowest-changing dimension first when you can.
+* Join order matters: prefer joining the slowest-changing dimension first when possible.
 * A cross join without selective predicates can explode cardinality or hit resource limits.
-Watermarks set on both tables do not impact join results. Watermarks matter only for time-based joins, not regular equi-joins. Simple JOIN / LEFT JOIN without event-time conditions do not use watermarks to decide when to emit results.
-* For interval joins and temporal (time-versioned) joins, watermarks directly affect output timing and completeness. Flink uses watermarks to know when enough event-time has passed to safely produce results; without watermarks, these operators do not produce output.
-* For temporal joins, the join may wait until the watermark on the versioned/enrichment side reaches the probe record’s timestamp before emitting, which introduces latency. 
-If one side is idle or lagging, the join can appear stalled because two-input operators generally wait on the relevant watermarks from both sides
-* For interval joins, watermarks are also propagated with an additional delay equal to the maximum join interval bound, so larger time ranges increase buffering and downstream latency.
+* Watermarks set on both tables do not impact regular join results. Watermarks matter only for time-based joins, not regular equi-joins. Simple `JOIN` / `LEFT JOIN` queries without event-time conditions do not use watermarks to decide when to emit results.
+* For interval joins and temporal (time-versioned) joins, watermarks directly affect output timing and completeness. Flink uses watermarks to know when enough event time has passed to safely produce results; without watermarks, these operators do not produce output.
+* For temporal joins, the join may wait until the watermark on the versioned/enrichment side reaches the probe record’s timestamp before emitting, which introduces latency.
+* If one side is idle or lagging, the join can appear stalled because two-input operators generally wait on the relevant watermarks from both sides.
+* For interval joins, watermarks are propagated with an additional delay equal to the maximum join interval bound, so larger time ranges increase buffering and downstream latency.
 
 ### Temporal Join
 
-A [temporal join](https://docs.confluent.io/cloud/current/flink/reference/queries/joins.html#temporal-joins) joins one table with another table that is updated over time. This join is made possible by linking both tables using a time attribute, which allows the join to consider the historical changes in the table. 
+A [temporal join](https://docs.confluent.io/cloud/current/flink/reference/queries/joins.html#temporal-joins) joins one table with another table that is updated over time. This join is made possible by linking both tables using a time attribute, which allows the join to evaluate historical changes in the table.
 
 ```sql
 insert into enriched_transactions
 SELECT t.amount, t.order_type, s.name, s.opening_value FROM transactions t
 LEFT JOIN stocks s FOR SYSTEM_TIME AS OF t.purchase_ts
-ON t.stockid = s.id
+ON t.stockid = s.id;
 ```
 
-* Temporal joins reduce state because only time-relevant versions of the RHS are needed. Progress is tied to watermarks. If `opening_value` changes over time, earlier enriched rows are not retroactively updated.  
-* When the event time used comes from the LHS, this event time needs to have a watermark strategy sets, if not it is not considered as a time attribute. By default on Confluent Cloud `$rowtime` can be used. To ensure completeness, the join operator only joins and emits data when the watermark advances. The join won't emit data if if one input is not sending any new watermarks because no new data is being received that pushes the watermark forward. This can cause very high latencies. Latency is also directly affected by the WM strategy: for example if the WM strategy of ts - INTERVAL '1' MINUTE, there will be at least a 1 minute latency. Recall that setting `scan.idle-timeout` to x seconds, adds latency as it will take at least x seconds before something is considered idle.
-* Temporal JOINs must include all of the PRIMARY KEY columns of the versioned (right-side) table: the ON conditions need to include exactly the same primary key columns:
+* Temporal joins reduce state because only time-relevant versions of the RHS are needed. Progress is tied to watermarks. If `opening_value` changes over time, earlier enriched rows are not retroactively updated.
+* When the event time comes from the LHS, it needs to have a watermark strategy defined; otherwise, it is not considered a valid time attribute. By default on Confluent Cloud, `$rowtime` can be used. To ensure completeness, the join operator only joins and emits data when the watermark advances. The join will not emit data if one input stops sending new watermarks because no new data is being received. This can cause significant latency. Latency is also directly affected by the watermark strategy: for example, if the watermark strategy is `ts - INTERVAL '1' MINUTE`, there will be at least 1 minute of latency. Setting `scan.idle-timeout` to *x* seconds adds latency because it takes at least *x* seconds before an idle partition is recognized.
+* Temporal `JOIN`s must include all `PRIMARY KEY` columns of the versioned (right-side) table: the `ON` conditions must match the exact primary key columns:
     ```sql
-    create table dim_rule_config(
+    create table dim_rule_config (
        tenant_id STRING NOT NULL,
        rule_id BIGINT NOT NULL,
        rule_name STRING NOT NULL,
        parameter_id BIGINT NOT NULL,
        parameter_value BIGINT,
        primary key (tenant_id, rule_id, parameter_id) not enforced
-    )
-    # joining in a separate DML
+    );
+
+    -- Joining in a separate DML statement:
     ...
     from extended_sensors s
     left join dim_rule_config for system_time as of s.event_ts as rule
-    ON  s.tenant_id = rule.tenant_id
-       AND s.rule_id = rule.rule_id 
-       AND s.parameter_id = rule.parameter_id
+    ON s.tenant_id = rule.tenant_id
+       AND s.rule_id = rule.rule_id
+       AND s.parameter_id = rule.parameter_id;
     ```
 
-    `extended_sensors` is a CTE that adds constant columns so the `ON` conditions reference columns on the LHS. To look up a specific rule and parameter, define those constants in the CTE:
+    `extended_sensors` is a CTE that adds constant columns so the `ON` conditions can reference columns on the LHS. To look up a specific rule and parameter, define those constants in the CTE:
     ```sql
-    with extended_sensors (
+    with extended_sensors as (
         select
-        ... all sensors attributes
+        -- sensor attributes
         10 as rule_id,
         1 as parameter_id
         from sensors
-    ) select ... 
+    ) select ...;
     ```
 
-    [See also this sample for rule-based control](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/04-joins/rule-match-on-sensors/README.md) with temporal joins and constant columns. And the [price value at exchange rate time](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/04-joins/currency-temporal-join)
+    [See also this sample for rule-based control](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/04-joins/rule-match-on-sensors/README.md) with temporal joins and constant columns, and the [price value at exchange rate time](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/04-joins/currency-temporal-join) study.
 
-* When the LHS of a temporal join is upsert, the sink often needs retract changelog mode; while with an append LHS, an append sink is typical.
+* When the LHS of a temporal join is in upsert mode, the sink often requires retract changelog mode; with an append LHS, an append sink is typical.
 * An inner join with only equality predicates is not a full Cartesian product; unconstrained joins can behave like one.
 * Outer joins (left, right, full) may emit rows with nulls for non-matching sides.
-* In upsert mode, a Kafka **tombstone** (<key,value> pair with NULL value) is interpreted as a DELETE (-D) for that key in the table. The temporal join semantics apply the following logic: 
-    * For each new row on A: look up the matching version in B “as of” that event time and emit a joined row.
-    * Deletes/retractions from A are treated as “remove previously emitted results”, not as new join inputs.
-    * The tombstones from A → become -D (retractions) for the corresponding key in A’s logical table.  
-    * The temporal join does not treat tombstone as a new “row” to be joined, so there is no new output row for the tombstone itself.
+* In upsert mode, a Kafka **tombstone** (`<key, value>` pair with a NULL value) is interpreted as a DELETE (-D) for that key in the table. The temporal join semantics apply the following logic:
+    * For each new row on A: look up the matching version in B "as of" that event time and emit a joined row.
+    * Deletes/retractions from A are treated as "remove previously emitted results", not as new join inputs.
+    * Tombstones from A become -D (retractions) for the corresponding key in A's logical table.
+    * The temporal join does not treat a tombstone as a new row to be joined, so there is no new output row for the tombstone itself.
 
-### Interval Join 
+### Interval Join
 
-* Interval joins are particularly useful when working with unbounded data streams. Here is an example for orders and payments, where 
+* Interval joins are particularly useful when working with unbounded data streams. Here is an example for orders and payments:
     ```sql
     CREATE TABLE valid_orders (
         order_id STRING,
@@ -948,15 +946,15 @@ ON t.stockid = s.id
         WHERE unique_orders.`$rowtime` BETWEEN payment_time - INTERVAL '10' MINUTES AND payment_time;
     ```
     
-* INTERVAL JOIN requires at least one equi-join predicate and a join condition that bounds the time on both sides.
+* An `INTERVAL JOIN` requires at least one equi-join predicate and a join condition that bounds the time on both sides:
     ```sql
     SELECT t.amount, t.order_type, s.name, s.opening_value FROM transactions t, stocks s
-    WHERE t.stockid = s.id AND t.ts BETWEEN s.ts - INTERVAL '6' HOURS AND s.ts
+    WHERE t.stockid = s.id AND t.ts BETWEEN s.ts - INTERVAL '6' HOURS AND s.ts;
     ```
 
 ### Lateral Joins
 
-LATERAL TABLE clause is used to invoke a Table-Valued Function (TVF) or a [User-Defined Table Function](./udf_sql.md) (UDTF) for every row of a base (outer) table. The Lateral Join evaluates a subquery or a function for each row of the first table, and the result of that evaluation is then joined back to the original row. The UDTF/TVF on the right side of the join can reference columns from the table on the left side.
+The `LATERAL TABLE` clause is used to invoke a Table-Valued Function (TVF) or a [User-Defined Table Function](./udf_sql.md) (UDTF) for every row of a base (outer) table. The Lateral Join evaluates a subquery or function for each row of the first table, and the result is joined back to the original row. The UDTF/TVF on the right side of the join can reference columns from the table on the left side:
 
 ```sql
 SELECT
@@ -964,15 +962,15 @@ SELECT
     tf.*
 FROM
     input_table AS t,
-    LATERAL TABLE(udtf_function(t.column_a, t.column_b)) AS tf(output_column_1, output_column_2)
+    LATERAL TABLE(udtf_function(t.column_a, t.column_b)) AS tf(output_column_1, output_column_2);
 ```
 
-You can combine `LATERAL TABLE` with different join types to control which rows are preserved.
+You can combine `LATERAL TABLE` with different join types to control which rows are preserved:
 
 | Joins | Behavior |
 | --- | --- |
-| CROSS JOIN LATERAL TABLE(...) | If the UDTF returns zero rows for a given input row, the original row from the outer table is discarded. |
-| LEFT JOIN LATERAL | Returns all rows from the outer table, even if the UDTF produces zero rows.|
+| `CROSS JOIN LATERAL TABLE(...)` | If the UDTF returns zero rows for a given input row, the original row from the outer table is discarded. |
+| `LEFT JOIN LATERAL` | Returns all rows from the outer table, even if the UDTF produces zero rows. |
 
 `LATERAL TABLE` lets you transform stream records row by row, which is awkward with standard joins alone.
 
@@ -980,31 +978,31 @@ You can combine `LATERAL TABLE` with different join types to control which rows 
 
 [See Confluent Flink SQL documentation](https://docs.confluent.io/cloud/current/flink/reference/queries/joins.html#enabling-multi-way-joins) for multi-way joins and Flink state optimization. Add hints such as:
     ```sql
-    SELECT /*+ MULTI_JOIN(o, c, a) */ 
+    SELECT /*+ MULTI_JOIN(o, c, a) */
     * FROM orders o
     JOIN customers c ON o.customer_id = c.id
     JOIN addresses a ON c.id = a.customer_id;
     ```
 
-As the state can grow and the number of many-to-many row created, it is important to reduce the number of records for each side of the joins, to reach one row per join key. The reduction of those number of rows can be deduplication on the latest, but can also be from a business requiremnents. 
+Because state can grow rapidly when many-to-many joined rows are created, it is important to reduce the number of records on each side of the joins toward one row per join key. This reduction can be achieved by deduplicating to the latest record or by applying domain-specific business filtering.
 
 ### Heartbeat pattern
 
-Flink SQL streaming queries depend upon a continuous flow of new events to advance event time in order for event-time based operations to emit results. With event-time based operations like, temporal JOINs, interval JOINs, Windows ( TUMBLE, HOP, CUMULATE, SESSION) and OVER aggregations, it may be possible that no events are emitted as result. To avoid this problem, we can inject dummy events (heartbeats) into the stream that is slow, so the watermark progresses.
+Flink SQL streaming queries depend upon a continuous flow of new events to advance event time so that event-time-based operations can emit results. With event-time-based operations like temporal joins, interval joins, window TVFs (`TUMBLE`, `HOP`, `CUMULATE`, `SESSION`), and `OVER` aggregations, sparse input streams can prevent results from being emitted. To avoid this problem, dummy events (heartbeats) can be injected into the slow stream to advance the watermark.
 
-The pattern is better implemented in a separate topic, to avoid having records to filter out by any consumers of the topic. The Flink statement uses the UNION operator on the heartbeat  topic with the slow streaming records, and have Flink filter out the heartbeat records from the output so they don't affect downstream consumers.
+The pattern is best implemented with a separate topic to avoid requiring other consumers to filter out heartbeat records. The Flink statement uses `UNION ALL` to combine the heartbeat topic with the slow stream, and then filters out heartbeat records before producing downstream results:
 
-* Create the topic via SQL
+* Create the topic via SQL:
     ```sql
     CREATE TABLE heartbeat
     (
-    id int,
-    ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp',
-    WATERMARK FOR ts AS ts
+        id int,
+        ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp',
+        WATERMARK FOR ts AS ts
     );
     ```
 
-* Create a CTE to union from both tables:
+* Create a CTE to union records from both tables:
     ```sql
     with customers_cte as (
         SELECT
@@ -1013,7 +1011,7 @@ The pattern is better implemented in a separate topic, to avoid having records t
             age,
             created_at,
             `$rowtime` as ts
-        FROM  customers
+        FROM customers
         UNION ALL
         SELECT
            CAST(NULL AS STRING) as customer_id,
@@ -1024,33 +1022,33 @@ The pattern is better implemented in a separate topic, to avoid having records t
         FROM heartbeat
     )
     ```
-* Implement the windowing or other temporal operations on the CTE, and remove the heartbeat record.
+* Implement the windowing or other temporal operations on the CTE, and filter out the heartbeat records:
     ```sql
-    SELECT * 
+    SELECT *
     FROM (
         SELECT
         *
-        FROM TUMBLE(
+        FROM TABLE(TUMBLE(
             TABLE customers_cte,
             DESCRIPTOR(ts),
             INTERVAL '5' MINUTE
-        )
-    ) WHERE customer_id IS NOT NULL
+        ))
+    ) WHERE customer_id IS NOT NULL;
     ```
 
 ### References
 
-Here is a list of important tutorials on Joins:
+Here is a list of important tutorials on joins:
 
 * [Confluent Cloud: joins documentation](https://docs.confluent.io/cloud/current/flink/reference/queries/joins.html) explains how joins behave in Flink SQL.
 * [Confluent Developer: How to join streams](https://developer.confluent.io/tutorials/join-a-stream-to-a-stream/flinksql.html). Related exercises live in the [flink-sql/04-joins folder](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/04-joins) for Confluent Cloud or Confluent Platform for Flink.
-* [Confluent temporal join documentation.](https://docs.confluent.io/cloud/current/flink/reference/queries/joins.html#temporal-joins)
+* [Confluent temporal join documentation](https://docs.confluent.io/cloud/current/flink/reference/queries/joins.html#temporal-joins)
 * [Window Join Queries in Confluent Cloud for Apache Flink](https://docs.confluent.io/cloud/current/flink/reference/queries/window-join.html)
-* [Temporal Join Study in this repo.](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/09-temporal-joins)
+* [Temporal Join Study in this repo](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/09-temporal-joins)
 
 
 ### FAQs
-???+ info "Inner knowledge on temporal join"
+???+ info "Deep dive on temporal joins"
     Event-time temporal joins align two or more tables on a **common** event time (from a business timestamp column or the Kafka record timestamp in `$rowtime`). With event time, the operator can read a key as it was at a past instant. The versioned RHS retains rows keyed by time up to the watermark horizon.
 
     Temporal Flink SQL looks like:
@@ -1059,58 +1057,58 @@ Here is a list of important tutorials on Joins:
     SELECT [column_list]
     FROM table1 [AS <alias1>]
     [LEFT] JOIN table2 FOR SYSTEM_TIME AS OF table1.{ rowtime } [AS <alias2>]
-    ON table1.column-name1 = table2.column-name1
+    ON table1.column-name1 = table2.column-name1;
     ```
 
     When enriching `table1`, an event-time temporal join waits until the watermark on `table2` reaches that `table1` row's timestamp, so the join uses a complete snapshot of relevant `table2` rows as of that time. `table2` rows may be older if that side's watermark lags.
 
-???+ info "How to join two tables on a key within a time window using event column as timestamp and store results in a target table?"
+???+ info "How to join two tables on a key within a time window using an event column as timestamp and store results in a target table?"
     Full example:
 
     ```sql
-    -- use separate statements to create the tables
+    -- Use separate statements to create the tables
     create table Transactions (ts TIMESTAMP(3), tid BIGINT, amount INT);
     create table Payments (ts TIMESTAMP(3), tid BIGINT, type STRING);
     create table Matched (tid BIGINT, amount INT, type STRING);
 
     execute statement set
     begin
-    insert into Transactions values(now(), 10,20),(now(),11,25),(now(),12,34);
-    insert into Payments values(now(), 10, 'debit'),(now(),11,'debit'),(now(),12,'credit');
+    insert into Transactions values(now(), 10, 20), (now(), 11, 25), (now(), 12, 34);
+    insert into Payments values(now(), 10, 'debit'), (now(), 11, 'debit'), (now(), 12, 'credit');
     insert into Matched
         select T.tid, T.amount, P.type
         from Transactions T join Payments P ON T.tid = P.tid
-        where P.ts between T.ts and T.ts + interval '1' minutes;
-    end
+        where P.ts between T.ts and T.ts + interval '1' minute;
+    end;
     ```
 
 ???+ question "How does primary key selection impact joins?"
     Primary keys on source tables do not constrain which columns you join on. What matters for sinks is that the sink primary key aligns with the effective key produced by the final join shape.
 
 ???+ info "Understand left-side velocity and update strategy"
-    If the left table has a high velocity and there is no new event for the defined primary key, then it is important to set a TTL on the left side that is short so the state will stay under control. Use the aliases set on the tables and set the retention time.
+    If the left table has high event velocity and keys do not repeat often, setting a short TTL on the left side keeps state size under control. Use table aliases to configure retention times:
     ```sql
-    select /* STATE_TTL('tx'='120s', 'c'='4d') */
-        tx_id, account_id, amount, merchant_id, tx_type 
+    select /*+ STATE_TTL('tx'='120s', 'c'='4d') */
+        tx_id, account_id, amount, merchant_id, tx_type
     from transaction tx
     LEFT JOIN account c
-    on tx.account_id = c.id
+    on tx.account_id = c.id;
     ```
 
     **Remark**: Running `EXPLAIN` on the statement above shows the configured TTL.
 
 ???+ warning "Join on 1x1 relationship"
-    In current Flink SQL it is not possible to *efficiently* join elements from two tables when we know the relation is 1 to 1: one transaction to one account, one shipment to one order. As soon as there is a match, normally we want to emit the result and clear the state. This is possible to do so with the DataStream API, not SQL.
+    In Flink SQL, it is currently not possible to *efficiently* join elements from two tables when the relationship is known to be 1-to-1 (e.g., one transaction to one account, or one shipment to one order) and immediately clear the state upon matching. While standard SQL retains state for subsequent potential matches, immediate state cleanup upon matching can be implemented using the DataStream API.
 
 ## Windowing / Table Value Functions
 
-[Windowing Table-Valued Functions](https://docs.confluent.io/cloud/current/flink/reference/queries/window-tvf.html) cover Tumble, Hop, Cumulate, and Session windows. Windows split the stream into finite buckets for aggregation and other logic. TVFs add `window_start`, `window_end`, and `window_time` columns for the assigned window.
+[Windowing Table-Valued Functions](https://docs.confluent.io/cloud/current/flink/reference/queries/window-tvf.html) cover Tumbling, Hopping, Cumulating, and Session windows. Windows partition the stream into finite buckets for aggregation and other logic. TVFs append `window_start`, `window_end`, and `window_time` columns to each windowed row.
 
-* The TUMBLE function assigns each element to a window of specified window size. Tumbling windows have a fixed size and do not overlap.
+* The `TUMBLE` function assigns each element to a window of specified window size. Tumbling windows have a fixed size and do not overlap.
 
-???+ question "Count the number of different product types per 10 minutes (TUMBLE window)"
+???+ question "How to count the number of different product types per 10 minutes (TUMBLE window)?"
     [Aggregate a stream in a tumbling window](https://docs.confluent.io/cloud/current/flink/how-to-guides/aggregate-tumbling-window.html).
-    The following query counts distinct product types from the event stream in 10-minute tumbling windows.
+    The following query counts distinct product types from the event stream in 10-minute tumbling windows:
 
     ```sql
     SELECT window_start, product_type, count(product_type) as num_ptype
@@ -1125,13 +1123,14 @@ Here is a list of important tutorials on Joins:
     ```
     `DESCRIPTOR` selects the time attribute for windowing (here, Kafka record ingestion time as `$rowtime`).
 
-    When the window closes, results are emitted. That bounds how much window state Flink retains—here, roughly by the number of distinct `product_type` values per window. 
+    When the window closes, results are emitted. That bounds how much window state Flink retains—here, roughly by the number of distinct `product_type` values per window.
 
-    It is possible to use another timestamp from the input table. For example the `transaction_ts TIMESTAMP(3),` 
-    then we need to declare a watermark on this ts:
+    You can also use a custom timestamp column from the input table (e.g., `transaction_ts TIMESTAMP(3)`). In that case, declare a watermark on that column:
 
-    `WATERMARK FOR transaction_ts AS transaction_ts - INTERVAL '5' SECOND,`
-    so it can be used in the descriptor function.
+    ```sql
+    WATERMARK FOR transaction_ts AS transaction_ts - INTERVAL '5' SECOND
+    ```
+    This allows `DESCRIPTOR(transaction_ts)` to be used in the window descriptor function:
     
     ```sql
     INSERT INTO app_orders
@@ -1141,23 +1140,23 @@ Here is a list of important tutorials on Joins:
         customer_id,
         SUM(order_amount)
     FROM TABLE(TUMBLE(TABLE `daily_spend`, DESCRIPTOR(transaction_ts), INTERVAL '24' HOURS))
-    GROUP BY window_start, window_end, customer_id
+    GROUP BY window_start, window_end, customer_id;
     ```
 
 
-???+ question "Find the number of elements in x minutes intervals advanced by 5 minutes? (HOP)"
-    [Confluent documentation on window TVFs.](https://docs.confluent.io/cloud/current/flink/reference/queries/window-tvf.html) For **HOP** windows, the slide interval controls how often a new hopping window starts:
+???+ question "How to count elements in 10-minute intervals advancing every 5 minutes (HOP window)?"
+    [Confluent documentation on window TVFs](https://docs.confluent.io/cloud/current/flink/reference/queries/window-tvf.html). For **HOP** windows, the slide interval controls how often a new hopping window starts:
 
     ```sql
-        SELECT
-            window_start, window_end,
-            COUNT(DISTINCT order_id) AS num_orders
-        FROM TABLE(
-            HOP(TABLE shoe_orders, DESCRIPTOR(`$rowtime`), INTERVAL '5' MINUTES, INTERVAL '10' MINUTES))
-        GROUP BY window_start, window_end;
+    SELECT
+        window_start, window_end,
+        COUNT(DISTINCT order_id) AS num_orders
+    FROM TABLE(
+        HOP(TABLE shoe_orders, DESCRIPTOR(`$rowtime`), INTERVAL '5' MINUTES, INTERVAL '10' MINUTES))
+    GROUP BY window_start, window_end;
     ```
 
-???+ question "How to compute accumulated price over a day (CUMULATE)?"
+???+ question "How to compute accumulated price over a period (CUMULATE window)?"
     Use a cumulate window: it grows toward a maximum window size and emits partial results at each step.
     This image summarizes the behavior:
     ![](https://docs.confluent.io/cloud/current/_images/flink-cumulating-windows.png)
@@ -1165,7 +1164,7 @@ Here is a list of important tutorials on Joins:
     ```sql
     SELECT window_start, window_end, SUM(price) as `sum`
         FROM TABLE(
-            CUMULATE(TABLE `examples`.`marketplace`.`orders`, DESCRIPTOR($rowtime), INTERVAL '30' SECONDS, INTERVAL '3' MINUTES))
+            CUMULATE(TABLE `examples`.`marketplace`.`orders`, DESCRIPTOR(`$rowtime`), INTERVAL '30' SECONDS, INTERVAL '3' MINUTES))
         GROUP BY window_start, window_end;
     ```
 
@@ -1175,29 +1174,29 @@ When operating in upsert mode and processing two update events, a potential issu
 
 Flink typically determines the ordering of update history based on the primary key (or upsert keys) through a global analysis in the Flink planner. However, a mismatch can occur between the upsert keys of the join output and the primary key of the sink table. The `SinkUpsertMaterializer` operator addresses this mapping discrepancy.
 
-This operator maintains a complete list of RowData in its state to correctly process any deletion events originating from the source table. However, this approach can lead to a significant state size, resulting in increased state access I/O overhead and reduced job throughput. Also the output value for each primary key is always the last (tail) element in the maintained list. It is generally advisable to avoid using `SinkUpsertMaterializer` whenever possible. 
+This operator maintains a complete list of `RowData` in its state to correctly process deletion events originating from the source table. However, this approach can lead to significant state size, resulting in increased state access I/O overhead and reduced job throughput. Additionally, the output value for each primary key is always the last (tail) element in the maintained list. It is generally advisable to avoid using `SinkUpsertMaterializer` whenever possible.
 
-Consider a scenario where 1 million records need to be processed across a small set of 1,000 keys. In this case, `SinkUpsertMaterializer` would need to store a potentially long list, averaging approximately 1,000 records per key. 
+Consider a scenario where 1 million records need to be processed across a small set of 1,000 keys. In this case, `SinkUpsertMaterializer` would need to store a potentially long list, averaging approximately 1,000 records per key.
 
-To mitigate the usage of `SinkUpsertMaterializer`:
+To minimize or avoid using `SinkUpsertMaterializer`:
 
 * Ensure that the partition keys used for deduplication, group aggregation, etc., are identical to the sink table's primary keys.
-* `SinkUpsertMaterializer` is unnecessary if retractions already use the same key as the sink primary key. When most rows are soon retracted, the materializer may retain far less state.
-* Utilize Time-To-Live (TTL) to limit the state size based on time.
-* A higher number of distinct values per primary key directly increases the state size of the SinkUpsertMaterializer.
+* `SinkUpsertMaterializer` is unnecessary if retractions already use the same key as the sink primary key. When most rows are soon retracted, the materializer retains far less state.
+* Utilize Time-To-Live (TTL) to limit state size over time.
+* A higher number of distinct values per primary key directly increases the state size of `SinkUpsertMaterializer`.
 
 
 ## Row pattern recognition
 
-???+ question "Find the longest period of time for which the average price of a stock did not go below a value"
-    Create a Datagen to publish StockTicker to a Kafka topic.
-    [See product documentation on CEP pattern with SQL](https://nightlies.apache.org/flink/flink-docs-release-1.15/docs/dev/table/sql/queries/match_recognize/)
+???+ question "How to find the longest period where a stock average price stayed within a threshold (MATCH_RECOGNIZE)?"
+    Create a Datagen connector table to publish `StockTicker` records to a Kafka topic.
+    [See product documentation on CEP patterns with SQL](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/table/sql/queries/match_recognize/):
     
     ```sql
-    create table StockTicker(symbol string, price int, tax int) with ('connector' = 'kafka',...)
-    SELECT * FROM StockTicker 
-    MATCH_RECOGNIZE ( 
-        partition by symbol 
+    create table StockTicker (symbol string, price int, tax int) with ('connector' = 'kafka', ...);
+    SELECT * FROM StockTicker
+    MATCH_RECOGNIZE (
+        partition by symbol
         order by rowtime
         measures
             FIRST(A.rowtime) as start_tstamp,
@@ -1211,28 +1210,27 @@ To mitigate the usage of `SinkUpsertMaterializer`:
     );
     ```
 
-    MATCH_RECOGNIZE helps to logically partition and order the data that is used with the PARTITION BY and ORDER BY clauses, then defines patterns of rows to seek using the PATTERN clause.
-    The logical components of the row pattern variables are specified in the DEFINE clause.
-    B is defined implicitly as not being A.
+    `MATCH_RECOGNIZE` partitions and orders the stream using the `PARTITION BY` and `ORDER BY` clauses, and defines patterns of rows to search for using the `PATTERN` clause.
+    The logical conditions of the row pattern variables are specified in the `DEFINE` clause.
+    `B` is defined implicitly as any event not matching `A`.
 
 ## Confluent Cloud Specifics
 
-[See Flink Confluent Cloud queries documentation.](https://docs.confluent.io/cloud/current/flink/reference/queries/overview.html)
+[See Flink Confluent Cloud queries documentation](https://docs.confluent.io/cloud/current/flink/reference/queries/overview.html).
 
 Each topic maps to a table with metadata columns such as `$rowtime`, aligned to the Kafka record timestamp. To inspect columns and watermarks, run `DESCRIBE EXTENDED table_name;`. With watermarking, arriving events are processed roughly in order with respect to `$rowtime`.
 
-???+ question "Mapping from Kafka record timestamp and table $rowtime"
+???+ question "How to map between Kafka record timestamps and table $rowtime?"
     The Kafka record timestamp maps to `$rowtime`, a read-only field. Use it to order rows by ingestion time:
 
     ```sql
-    select 'flight_id', 'aircraft_id', 'status', $rowtime
+    select flight_id, aircraft_id, status, `$rowtime`
     from Aircrafts
-    order by $rowtime;
+    order by `$rowtime`;
     ```
 
-
 ???+ question "How to run Confluent Cloud for Flink?"
-    See [the note](../techno/ccloud-flink.md), but can be summarized as: 1/ create a stream processing compute pool in the same environment and region as the Kafka cluster, 2/ use Console or CLI (flink shell) to interact with topics.
+    See [the Confluent Cloud Flink notes](../techno/ccloud-flink.md). In summary: 1) create a stream processing compute pool in the same environment and region as the Kafka cluster, and 2) use the Cloud Console or CLI (`confluent flink shell`) to run queries.
 
     ![](../techno/diagrams/ccloud-flink.drawio.png)
 
@@ -1240,14 +1238,14 @@ Each topic maps to a table with metadata columns such as `$rowtime`, aligned to 
     confluent flink quickstart --name my-flink-sql --max-cfu 10 --region us-west-2 --cloud aws
     ```
 
-???+ question "Running Confluent Cloud Kafka with local Flink"
+???+ question "How to run Confluent Cloud Kafka with local Flink?"
     The goal is to show how to use a Confluent Cloud cluster and send messages via Flink Faker from a local table into a Kafka topic:
     
     ![](./diagrams/flaker-to-kafka.drawio.png)
 
-    See the [scripts and README](https://github.com/jbcodeforce/flink-studies/tree/master/flink-sql/01-confluent-kafka-local-flink).
+    See the [scripts and README](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/01-confluent-kafka-local-flink).
 
-    Here is an example of Faker definition for Confluent Cloud:
+    Here is an example Faker definition for Confluent Cloud:
     ```sql
     CREATE TABLE `rides` (
         `ride_id` STRING,
@@ -1276,7 +1274,7 @@ Each topic maps to a table with metadata columns such as `$rowtime`, aligned to 
         );
     ```
 
-???+ question "Reading from a topic at specific offsets"
+???+ question "How to read from a topic at specific offsets?"
     ```sql
     ALTER TABLE table_name SET (
         'scan.startup.mode' = 'specific-offsets',
@@ -1286,8 +1284,8 @@ Each topic maps to a table with metadata columns such as `$rowtime`, aligned to 
     SELECT * FROM table_name;
     ```
 
-???+ question "Create a long-running SQL job with the CLI"
-    Get or create a service account.
+???+ question "How to create a long-running SQL job with the CLI?"
+    Get or create a service account:
     
     ```sh
     confluent iam service-account create my-service-account --description "new description"
@@ -1301,7 +1299,7 @@ Each topic maps to a table with metadata columns such as `$rowtime`, aligned to 
 
 ## Analyzing Statements
 
-???+ question "Assess the current Flink statement running in Confluent Cloud"
+???+ question "How to inspect running Flink statements in Confluent Cloud?"
     To see which jobs are running, failed, or stopped, use the Confluent Cloud UI (Flink workspace) or the `confluent` CLI:
 
     ```sh
@@ -1313,43 +1311,43 @@ Each topic maps to a table with metadata columns such as `$rowtime`, aligned to 
 
 ### Understand the physical execution plan for a SQL query
 
-See the [`EXPLAIN` statement](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/explain/) or [Confluent Flink documentation](https://docs.confluent.io/cloud/current/flink/reference/statements/explain.html) for how to read the plan.
+See the [`EXPLAIN` statement](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/explain/) or [Confluent Flink documentation](https://docs.confluent.io/cloud/current/flink/reference/statements/explain.html) for how to read the plan:
 
 ```sql
-explain select ...
+explain select ...;
 ```
 
-Indentation indicates data flow, with each operator passing results to its parent. 
+Indentation indicates data flow, with each operator passing results to its parent.
 
-Review the state size, the changelog mode, the upsert key... Operators change changelog modes when different update patterns are needed, such as when moving from streaming reads to aggregations.
+Review the state size, changelog mode, and upsert keys. Operators transition between changelog modes when different update patterns are needed, such as moving from streaming reads to aggregations.
 
 Pay special attention to data skew when designing your queries. If a particular key value appears much more frequently than others, it can lead to uneven processing where a single parallel instance becomes overwhelmed handling that key’s data. Consider strategies like adding additional dimensions to your keys or pre-aggregating hot keys to distribute the workload more evenly. Whenever possible, configure the primary key to be identical to the upsert key.
 
 
 ### Troubleshooting SQL statement running slow
 
-???+ info "How to search for hot key?"
+???+ info "How to detect hot keys?"
     ```sql
     SELECT
         id,
         tenant_id,
         count(*) AS record_count
     FROM table_name
-    GROUP BY id, tenant_id
+    GROUP BY id, tenant_id;
     ```
 
-    A more advanced statistical query ( TO BE TESTED)
+    A more advanced statistical query for hot key detection:
     ```sql
     WITH key_stats AS (
-        SELECT 
+        SELECT
             id,
             tenant_id,
             count(*) as record_count
-        FROM src_aqem_tag_tag 
+        FROM src_aqem_tag_tag
         GROUP BY id, tenant_id
     ),
     distribution_stats AS (
-        SELECT 
+        SELECT
             AVG(record_count) as mean_count,
             STDDEV(record_count) as stddev_count,
             PERCENTILE_APPROX(record_count, 0.75) as q3,
@@ -1357,18 +1355,18 @@ Pay special attention to data skew when designing your queries. If a particular 
             PERCENTILE_APPROX(record_count, 0.99) as p99
         FROM key_stats
     )
-    SELECT 
+    SELECT
         ks.*,
         ds.mean_count,
         ds.stddev_count,
         -- Z-score calculation for outlier detection
-        CASE 
-            WHEN ds.stddev_count > 0 
+        CASE
+            WHEN ds.stddev_count > 0
             THEN (ks.record_count - ds.mean_count) / ds.stddev_count
             ELSE 0
         END as z_score,
         -- Hot key classification
-        CASE 
+        CASE
             WHEN ks.record_count > ds.p99 THEN 'EXTREME_HOT'
             WHEN ks.record_count > ds.p95 THEN 'VERY_HOT'
             WHEN ks.record_count > ds.q3 * 1.5 THEN 'HOT'
@@ -1376,7 +1374,7 @@ Pay special attention to data skew when designing your queries. If a particular 
         END as hot_key_category
     FROM key_stats ks
     CROSS JOIN distribution_stats ds
-    WHERE ks.record_count > ds.mean_count 
+    WHERE ks.record_count > ds.mean_count;
     ```
 
 ### Confluent Flink Query Profiler
@@ -1386,6 +1384,6 @@ This is a Confluent-specific view of Flink performance, related to the Flink Web
 ![](../cookbook/images/query-profiler.png)
 
 * [Query Profiler Product documentation](https://docs.confluent.io/cloud/current/flink/operate-and-deploy/query-profiler.html)
-* [See how to use the Query Profiler to debug statements in the techno chapter](../techno/ccloud-flink.md#query-profiler).
+* [See how to use the Query Profiler to debug statements in the techno chapter](../techno/ccloud-flink.md#query-profiler)
 
 
