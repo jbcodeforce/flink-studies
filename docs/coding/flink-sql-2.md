@@ -315,6 +315,13 @@ SET 'sql.state-catch-up.mode' = 'batch';
 INSERT INTO ...
 ```
 
+
+### Some constraints
+
+* Reading historical data from Iceberg table do not guaranty the record order (using kafka offset for example). This could affect correctness of query operator like LAST_VALUE, LAG, MATCH_RECOGNIZE. Event-Time dependent operators may experience latent results.
+* Reading historical data from Kafka, will keep offset ordering per partition.
+
+
 ### Deduplication
 
 Deduplication occurs automatically on an `upsert` table with a primary key: the latest record per `$rowtime` or other timestamp is kept. When the source table is in `append` mode, the approach is to use [ROW_NUMBER()](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/functions/systemfunctions/#aggregate-functions) combined with [OVER()](https://nightlies.apache.org/flink/flink-docs-master/docs/dev/table/sql/queries/over-agg/):

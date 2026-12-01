@@ -108,6 +108,8 @@ ON a.account_id = t.account_id
 WHERE a.account_type = 'CHECKING'
 ```
 
+[Read more about dbt here.](./dbt.md)
+
 ## Architecture
 
 The SQL Gateway is the important component to manage the life cycle of MT. It includes a workflow scheduler to manage periodic refresh jobs.

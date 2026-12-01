@@ -44,21 +44,6 @@ GROUP BY
     TUMBLE(click_time, INTERVAL '1' MINUTE);
 ```
 
-
-## State bootstraping
-
-
-The Flink stateful function [State Bootstrapping](https://nightlies.apache.org/flink/flink-statefun-docs-master/docs/deployment/state-bootstrap/) helps to load data in Flink as a way to bootstrap Flink stateful statement.
-
-## Bootstrap Queries
-
-In Confluent Cloud load data from kafka topic or tableflow table, to load historical data then automatically switch to streaming data from Kafka. It leverages [Flink’s HybridSource](https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/hybridsource/) which is a capacity to read data from different bounded sources to a unique input stream. 
-
-### Some constraints
-
-* Reading historical data from Iceberg table do not guaranty the record order (using kafka offset for example). This could affect correctness of query operator like LAST_VALUE, LAG, MATCH_RECOGNIZE. Event-Time dependent operators may experience latent results.
-* Reading historical data from Kafka, will keep offset ordering per partition.
-
 ## Changelog PTFs
 
 A changelog is a stream of row-level changes, where each record says whether a row was created, updated, or deleted. Some sources use their own format to carry the change operation. Confluent Cloud for Flink has now two PTF to control how to interpret and then produce changelog streams. 
@@ -83,6 +68,7 @@ A demonstration pipeline:
 This is supported in the AI Agent querying via the MCP. It will be open to human's queries too.
 
 Some constraints:
+
 * Compact table leads to query in upsert semantic
 * Structured key schemas (Avro, Protobuf) are not supported in upsert mode, only raw.
 * Agents need Global API key to access all Confluent Cloud resources

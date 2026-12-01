@@ -15,6 +15,6 @@ The demo walks through an end-to-end streaming pipeline:
 It's organized around three real personas — SRE, Data Engineer, and Application Developer — with both Terraform and Console paths, a local-run option, and a web app to drive the scenario live. It demonstrates how we can drive data streaming processing end-to-end down to the business intelligence dashboard or decision automation with AI systems: generative AI or Symbolic AI.
 
 If you're exploring streamhouse / lakehouse patterns on Confluent, take a look:
-https://github.com/jbcodeforce/streamhouse_c360_demo and the scenario script:  to read what can be done
+https://jbcodeforce.github.io/streamhouse_c360_demo and the scenario script:  to read what can be done
 
 Thank a lot to Confluent Data Streaming Processing Ninja team, and Zander Matheson for their support, feedbacks and recommendations.

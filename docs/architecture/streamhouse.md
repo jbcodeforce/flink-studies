@@ -171,3 +171,8 @@ Building an open-source Streamhouse requires enabling together five distinct lay
 | Object Storage	| SeaweedFS	| Apache Ozone, Ceph (or cloud S3/GCS)	| Self-hosted S3-compatible storage for Parquet files. |
 | Serving & Query	| Trino + Apache Pinot	| StarRocks, Apache Doris, DuckDB	| Trino/DuckDB handle federated lakehouse SQL; Pinot/StarRocks serve sub-second app/AI queries. |
 
+## Sources of information
+
+* [Confluent blog - A Tale of Two Houses: A Comparison Between Streamhouse and Lakehouse](https://www.confluent.io/blog/a-tale-of-two-houses-streamhouse-lakehouse/): Lakehouse is an architecture that stores data as files in object storage and adds a metadata layer on top to make the files into queryable tables like a database, and supporting ACID transactions. Lakehouse is landing zone for historical data, while streamhouse propagates data changes to every consumer systems, with a contractual format. With its transformation layer and pub/sub model, Streamhouse is at the core of event-driven architecture and need production reliability, availability and service level agreement. I want to add that analytic processing should be moved to streamhouse transform and serve layers, as those analytic data products become business events that bring value to the enterprise and should be easy to consume for any production applications.
+* [Your Business, Always Current. Streamhouse - The Data Architecture for the Age of AI.](https://master.www.confluent.io/blog/streamhouse-your-business-always-current/)
+

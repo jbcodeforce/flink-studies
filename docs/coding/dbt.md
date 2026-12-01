@@ -780,6 +780,8 @@ See [Confluent testing documentation](https://docs.confluent.io/cloud/current/fl
         expression: not enforced
     ```
 
+    Be sure the order of the column match the order of `distributed by` declaration in the `config()`
+
 ???+ info "Creating tables with mock seed data for raw sources"
     To create static test tables in Flink SQL, `INSERT INTO ... VALUES` is not supported directly in CTAS. Use the `VALUES` clause in a `SELECT` statement (see [example in basic-sql/cc-dbt](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql/cc-dbt/models/raw/employees.sql)):
 
