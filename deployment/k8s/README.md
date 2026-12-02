@@ -1,6 +1,6 @@
 # Deploying a set of services to Kubernetes
 
-This folder contains Kubernetes deployment configurations for various components used in Flink development and operations using Open Source Flink or Confluent Plaform (Kafka and Flink):
+This folder contains Kubernetes deployment configurations for various components used in Flink development and operations using Open Source Flink or Confluent Plaform (Kafka and Flink).
 
 The Makefile in this folder defines commands for Colima, minio, certificat manager. 
 
@@ -32,11 +32,11 @@ Each component directory contains its own README or documentation with specific 
 
 Here are the getting started:
 1. [Optional] Delete previous default VM: `colima delete default` or `orb delete k8s`
-1. Start a new default VM: 
+1. Start a new default VM using colima or orbstack: 
     * `make start_colima` -> The created ns are `default, kube-node-lease, kube-public, kube-system`
     * `make start_orbstack` -> The created ns are `default, kube-node-lease, kube-public, kube-system`
 1. Deploy Certificat manager, minio and other: `make deploy`
-1. Deploy Confluent Platform. It will take few minutes to get all pods up and running
+1. Deploy Confluent Platform with the CFK operator. It will take few minutes to get all pods up and running
     ```sh
     cd cfk
     make deploy

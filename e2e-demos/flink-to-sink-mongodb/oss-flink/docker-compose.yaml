@@ -1,0 +1,57 @@
+# Flink OSS 1.20 + MongoDB for the flink-to-sink-mongodb demo (no Kafka).
+# Credentials come from .env (copy .env.example). Ports are bound to localhost only.
+name: flink-to-sink-mongodb
+
+networks:
+  mongo_demo_net: {}
+
+volumes:
+  mongo_data: {}
+
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: mongo_demo_mongo
+    networks: [mongo_demo_net]
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:?set MONGO_USER in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  jobmanager:
+    image: flink:1.20.5-scala_2.12-java17
+    container_name: mongo_demo_jobmanager
+    networks: [mongo_demo_net]
+    ports:
+      - "127.0.0.1:8081:8081"
+    command: jobmanager
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+    volumes:
+      - ./table-api-java/target:/jobs:ro
+
+  taskmanager:
+    image: flink:1.20.5-scala_2.12-java17
+    container_name: mongo_demo_taskmanager
+    networks: [mongo_demo_net]
+    depends_on:
+      - jobmanager
+    command: taskmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 4

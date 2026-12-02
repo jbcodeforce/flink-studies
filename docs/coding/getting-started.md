@@ -9,10 +9,11 @@ compiled: false
 # Flink Getting Started Guide
 
 ???- info "Updates"
-    * Created 2018 
-    * Updated 2/14/2025 - improve note, on k8s deployment and get simple demo reference, review done. 
-    * 03/30/25: converged the notes and update referenced links
-    * 09/25: Review - simplications.
+      * Dec 2026 Ref new version and fix english, add clarity
+      * Sept 2025: Review - simplications.
+      * 03/30/25: converged the notes and update referenced links
+      * Updated 2/14/2025 - improve note, on k8s deployment and get simple demo reference, review done. 
+      * Created 10/2018 
 
 There are four different approaches to deploy and run Apache Flink / Confluent Flink:
 
@@ -25,11 +26,18 @@ There are four different approaches to deploy and run Apache Flink / Confluent F
 
 Before getting started, ensure you have some of the following dependant components:
 
-1. [Java 11 or higher installed (OpenJDK)](https://openjdk.org/) for developing Java based solution.
-2. Docker Engine and Docker CLI (for Docker and Kubernetes deployments)
-3. [kubectl](https://kubernetes.io/docs/tasks/tools/) and [Helm](https://jbcodeforce.github.io/coding/helm) (for Kubernetes deployment)
+### For Confluent Cloud
+
 4. [Confluent Cloud](https://login.confluent.io/) account (for Confluent Cloud deployment, and Flink SQL development)
 6. [Confluent cli installed](https://docs.confluent.io/confluent-cli/current/install.html) for both Confluent Cloud and Confluent Platform
+1. Git clone this repository, to access code and deployment manifests and scripts
+
+### For local Apache Flink or Confluent Platform
+
+1. [Java 11 or higher installed (OpenJDK)](https://openjdk.org/) for developing Java based solution.
+1. [kubectl](https://kubernetes.io/docs/tasks/tools/) and [Helm](https://jbcodeforce.github.io/coding/helm) (for Kubernetes deployment)
+1. [Confluent cli installed](https://docs.confluent.io/confluent-cli/current/install.html)
+1. [Helm](https://helm.sh/)
 1. Git clone this repository, to access code and deployment manifests and scripts
 
 ## 1. Open Source Apache Flink Local Binary Installation
@@ -40,26 +48,26 @@ This approach is ideal for development and testing on a single machine.
 
 1. Download and extract Flink binary. See in the release page -> [downloads](https://flink.apache.org/downloads/) the last version.
    ```sh
-   # Using the provided script, and change the version
+   # Using the provided script, and change the version within the script
    ./deployment/product-tar/install-local.sh
    
    # Or manually
-   curl https://dlcdn.apache.org/flink/flink-2.1.1/flink-2.1.1-bin-scala_2.12.tgz --output Flink-2.1.1-bin-scala_2.12.tgz
-   tar -xzf Flink-2.1.1-bin-scala_2.12.tgz
+   curl https://dlcdn.apache.org/flink/flink-2.3.0/flink-2.3.0-bin-scala_2.12.tgz --output Flink-2.3.0-bin-scala_2.12.tgz
+   tar -xzf Flink-2.3.0-bin-scala_2.12.tgz
    ```
 1. Download and extract Kafka binary [See download versions](https://downloads.apache.org/kafka) 
    ```sh
-   curl https://downloads.apache.org/kafka/3.9.0/kafka_2.13-3.9.0.tgz  --output kafka_2.13-3.9.0.tgz 
-   tar -xvf kafka_2.13-3.9.0.tgz
-   cd kafka_2.13-3.9.0
+   curl https://downloads.apache.org/kafka/4.4.0/kafka_2.13-4.4.0.tgz  --output kafka_2.13-4.4.0.tgz 
+   tar -xvf kafka_2.13-4.4.0.tgz
+   cd kafka_2.13-4.4.0
    KAFKA_CLUSTER_ID="$(bin/kafka-storage.sh random-uuid)"
    bin/kafka-storage.sh format -t $KAFKA_CLUSTER_ID -c config/kraft/server.properties
    ```
 
 2. Set environment variables:
    ```sh
-   export FLINK_HOME=$(pwd)/flink-2.1.1
-   export KAFKA_HOME=$(pwd)/kafka_2.13-3.9.0
+   export FLINK_HOME=$(pwd)/flink-2.3.0
+   export KAFKA_HOME=$(pwd)/kafka_2.13-4.4.0
    export PATH=$PATH:$FLINK_HOME/bin:$KAFKA_HOME/bin
 
    ```
@@ -78,12 +86,20 @@ This approach is ideal for development and testing on a single machine.
    ./bin/flink cancel <id> 
    ```
    
-1. Download needed SQL connector for Kafka
+1. Download needed [SQL connector for Kafka](https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-connector-kafka)
    ```sh
-   cd Flink-2.1.1
+   cd Flink-2.3.0
    mkdir sql-lib
    cd sql-lib
-   curl https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-connector-kafka/3.4.0-1.20/flink-sql-connector-kafka-3.4.0-1.20.jar --output Flink-sql-connector-kafka-3.4.0-1.20.jar
+   curl https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-connector-kafka/5.1.0-2.3/flink-sql-connector-kafka-5.1.0-2.3.jar --output Flink-sql-connector-kafka-5.1.0-2.3.jar
+   ```
+1. Start kafka
+   ```sh
+   cd kafka_2.13-4.3.1
+   KAFKA_CLUSTER_ID="$(bin/kafka-storage.sh random-uuid)"
+   #  Initialize the storage directory using your generated UUID
+   bin/kafka-storage.sh format --standalone -t $KAFKA_CLUSTER_ID -c config/server.properties
+   bin/kafka-server-start.sh config/server.properties
    ```
 
 1. Stop the cluster:
@@ -130,6 +146,14 @@ To run Flink with Kafka:
    docker compose -f kafka-docker-compose.yaml up -d
    ```
 
+### Support to Apple container
+
+The [deployment/docker/cp-apple-container-start.sh](github.com/jbcodeforce/flink-studies/blob/master/deployment/docker/cp-apple-container-start.sh) shell script starts multiple containers as docker compose.
+
+```sh
+./
+```
+
 ### Customization
 
 - Modify `deployment/custom-flink-image/Dockerfile` to add required connectors
@@ -157,7 +181,7 @@ See the K8S deployment [deeper dive chapter](./k8s-deploy.md) and the [lab readm
 
 ### Confluent Platform Manager for Flink on Kubernetes
 
-See [Kubernetes deployment chapter](./k8s-deploy.md) for detailed instructions, and the [deployment folder and readme](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/k8s/cmf). See also the [Confluent operator documentation](https://docs.confluent.io/operator/current/co-prepare.html), [submit Flink SQL Statement with Confluent Manager for Apache Flink](https://docs.confluent.io/platform/current/flink/get-started/get-started-statement.html):
+See the [Kubernetes deployment chapter](./k8s-deploy.md) for detailed instructions, and the [deployment folder and readme](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/k8s/cmf). See also the [Confluent operator documentation](https://docs.confluent.io/operator/current/co-prepare.html), [submit Flink SQL Statement with Confluent Manager for Apache Flink](https://docs.confluent.io/platform/current/flink/get-started/get-started-statement.html):
 
 
 ## 4. Confluent Cloud Deployment
