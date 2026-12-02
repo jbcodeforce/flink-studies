@@ -286,6 +286,24 @@ The figure below presents the important metrics to consider and impact on data l
 
     When the RTO line is going to the right and the Acceptable recovery cost line going too low, there may be no acceptable solution to support the DR strategy.
 
+???- info "The 99.999% availability"
+    Achieving 99.999% ("five nines") availability allows only 5 minutes and 15 seconds of total downtime per year. 
+    
+    A single Kubernetes cluster, even when spread across multiple Availability Zones (AZs), cannot reach 99.999% availability on its own. Cloud provider multi-zone compute SLAs top out at 99.99%, and a single regional outage, cluster upgrade failure, or control-plane incident will instantly expose those SLA.
+
+    Most of modern applications, like Flink, are deployed on Kubernetes Cluster. 
+
+    - For single cluster - multi-AZ we can forecast a realist 99.9%: node failure or a single zone failure are mitigated
+    - Private multi cluster over multi region, will be around 99.99%, and region outage is migated, or control plane upgrade issue.
+    - Cloud provider, multi cluster over multi region, with global control plane, access control, secrets,... mayu reach 99.999%
+
+    **Stateful processing are where most five-nines architectures fails**
+
+    A first approach is to run independent Kubernetes clusters across at least two geographic regions, so no single cluster upgrade, API server overload, or DNS/IAM outage affects traffic. Use 3 to 5 k8s control plane node for etcd, across separate AZs. The data plane access needs load-balancer and DNS porovider that helps to fail over within seconds. Separate control-plane nodes from worker nodes via taints. 
+
+    Every critical workload, like Flink Application, Kafka Brokers, schema registry, running inside each kubernetes cluster needs strict scheduling (configuration), pod lifecycle, and traffic controls.
+
+
 DR for Flink depends on the deployment model (Confluent Cloud, Confluent Platform, or open-source) and always requires a DR strategy for Kafka and Schema Registry first. Data stream processing does not run on a Multi-Region Cluster (MRC); it uses separate clusters with asynchronous replication/Cluster Linking instead of one stretched, synchronously replicated MRC cluster. MRC is generally used for high availability and near-zero data loss across multiple sites, but only Kafka may support it. 
 
 Data and schema replication (exact replication including offsets and schemas) are prerequisites; Flink state recovery builds on that. 

@@ -4,7 +4,7 @@ CONTAINER := container
 JOB_JAR  := /jobs/mongo-sink-job.jar
 MONGO_DB := shop
 
-.PHONY: help build up submit verify cancel down container-up container-submit container-verify
+.PHONY: help build up submit verify cancel down container-up container-submit container-verify perf perf-container
 
 help:
 	@echo "make build   - build the shaded Table API job jar"
@@ -18,6 +18,11 @@ help:
 	@echo "make container-up     - start Flink and MongoDB with the container CLI"
 	@echo "make container-submit - submit the job to the Flink session cluster"
 	@echo "make container-verify - show counts and sample documents from MongoDB"
+	@echo ""
+	@echo "Performance (needs the stack up and the jar built, see README 'Performance'):"
+	@echo "make perf-container   - throughput + latency sweep with the container CLI"
+	@echo "make perf             - same with docker compose"
+	@echo "  tune with RATES=\"100 1000\" DURATION=60 WARMUP=20 PARALLELISM=1 FLUSH_ROWS=100 FLUSH_INTERVAL=2s"
 
 .env:
 	cp .env.example .env
@@ -62,3 +67,8 @@ container-verify:
 
 container-down:
 	./start-containers.sh --stop
+perf-container:
+	@RUNTIME=container ./perf/perf.sh
+
+perf:
+	@RUNTIME=compose ./perf/perf.sh

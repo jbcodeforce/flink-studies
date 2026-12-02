@@ -111,6 +111,66 @@ customer_totals count: 10
 ]
 ```
 
+## Performance
+
+`make perf-container` (or `make perf` with docker compose) measures throughput and latency of the sink for a list of target rates. Prerequisites: the stack is up and `make build` was run.
+
+```sh
+make perf-container                                   # RATES="100 1000 5000", 60 s each
+RATES="1000 20000 50000" DURATION=40 make perf-container
+FLUSH_INTERVAL=200ms RATES="50 1000" make perf-container   # trade throughput for latency
+```
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RATES` | `100 1000 5000` | Target orders/s, one run per value (the job generates `ROWS_PER_SECOND` in total) |
+| `DURATION` / `WARMUP` | 60 / 20 | Sampling and warm-up seconds. Use `DURATION` of at least 30, the Flink REST metrics refresh every ~10 s |
+| `PARALLELISM` | 1 | Parallelism of the job (the TaskManager has 4 slots) |
+| `FLUSH_ROWS` / `FLUSH_INTERVAL` | 100 / 2s | MongoDB sink buffering (`sink.buffer-flush.*`) |
+| `POLL_MS` | 100 | Poll period of the latency sampler, which is also its resolution |
+
+For each rate, [`perf/perf.sh`](perf/perf.sh) resets the collections, submits the job with `ORDER_ID_KIND=random` (the `sequence` kind is limited to 100000 rows), waits for the warm-up, then samples:
+
+- **Latency (Mongo side)**: [`perf/ingest-latency.js`](perf/ingest-latency.js) polls `orders_raw` every POLL_MS ms and computes `time the document became visible` minus `order_ts`. `order_ts` is set by the source, so the figure covers source, Flink, sink buffer, MongoDB write and visibility to a reader. It is an upper bound with `POLL_MS` resolution.
+- **Throughput**: documents per second landing in Mongo, and records per second entering the sink operator (Flink counter `numRecordsIn`).
+- **Saturation (Flink REST API)**: source backpressure %, busy % of the sink and of the `GroupAggregate` operator, `currentSendTime` of the sink, checkpoint duration.
+
+`perf/perf.sh` takes RATES, DURATION, WARMUP, PARALLELISM, FLUSH_ROWS and FLUSH_INTERVAL.
+
+### Reading the results
+
+- Throughput is sustained while source backpressure stays close to 0 %. Backpressure growing and the aggregate operator reaching 100 % busy means the job is the bottleneck, not the generator.
+- The latency is dominated by `sink.buffer-flush.interval` at low rate: with fewer than `max-rows` rows per interval, a row waits for the timer. Above `max-rows / interval` (50 rows/s with the defaults) the buffer fills first and latency drops to the write time.
+- The Mongo sink has no exactly-once guarantee and does not wait for checkpoints, so checkpoint duration does not add to latency.
+
+### Reference results
+
+Measured on a laptop with Apple `container` (4 vCPU, 2 GB per Flink container, 1 GB MongoDB, single node, `PARALLELISM=1`, `orders_raw` append sink plus `customer_totals` upsert sink in the same job, 40 s per rate). The generator and both containers share the same machine, so treat them as an order of magnitude, not as a benchmark.
+
+Default buffering (100 rows / 2 s):
+
+| Target orders/s | Mongo ingest docs/s | Source backpressure % | Aggregate busy % | Latency p50 ms | p95 ms | p99 ms | Checkpoint p50 ms |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 50 | 51 | 0 | 0 | 1089 | 2120 | 2176 | 15 |
+| 1000 | 999 | 0 | 0 | 102 | 205 | 215 | 8 |
+| 5000 | 4994 | 0 | 5 | 99 | 200 | 230 | 9 |
+| 20000 | 19957 | 30 | 45 | 104 | 223 | 251 | 7 |
+| 50000 | 53006 | 87 | 86 | 122 | 284 | 401 | 13 |
+| 100000 | 88257 | 100 | 100 | 206 | 398 | 433 | 105 |
+
+#### Takeaways:
+
+- With parallelism 1, up to about 20000 orders/s is sustained with headroom. Around 50000 orders/s the `GroupAggregate` (the `customer_totals` branch) is 86 % busy and the source is backpressured, and at 100000 orders/s the plateau is about 88000 docs/s.
+- Latency stays around 100 ms at p50 and 200-250 ms at p95 between 1000 and 20000 orders/s, then degrades under saturation.
+- At very low rate the flush timer dominates: 50 orders/s gives about 1 s at p50 with a 2 s interval. With `FLUSH_INTERVAL=200ms` the same rate gives about 400 ms at p50 and 510 ms at p95, while at 1000 orders/s p95 grows from about 205 to about 380 ms because of the more frequent small writes.
+- To go beyond the plateau, try a higher `PARALLELISM` (up to the 4 slots) and more memory or CPU for MongoDB. This was not measured. The container sizes are set in [`start-containers.sh`](start-containers.sh).
+
+#### Caveats on the measure:
+
+- The latency compares the clock of the TaskManager (source timestamp) with the clock of the mongo container (poll time). Both containers run on the same host, but a skew between their VMs is not measured and goes straight into the numbers. The sampler counts `negative latencies` as a sanity check: it was 0 in every run except one at 50000 orders/s (196 of about 2 million documents), which I did not investigate.
+- Near saturation the figures are the least reliable: a poll that returns many documents reads them over a longer time, and the Flink throughput counters are only refreshed every ~10 s.
+- The sweep was run once per rate. Repeat it and compare before drawing conclusions from differences of a few tens of ms.
+
 ## Connector options used
 
 | Option | Value | Meaning |

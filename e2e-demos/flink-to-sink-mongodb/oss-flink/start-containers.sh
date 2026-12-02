@@ -25,6 +25,12 @@ MONGO_IMAGE="mongo:8.0"
 # Start order: mongo -> jobmanager -> taskmanager. Stop in reverse.
 CONTAINERS=(mongo jobmanager taskmanager)
 
+# The Flink containers also run with --no-dns. With the CLI's embedded DNS, a lookup of another
+# container's IP (getent hosts 192.168.66.4) took 10 s, and jobs restarted in a loop because the
+# slot was freed 10 s after allocation, before the tasks deployed. Without it the job runs and
+# checkpoints. The exact cause inside Flink was not isolated. The /etc/hosts entries below are
+# enough for name resolution.
+#
 # The Flink image needs ~1.7 GB (taskmanager.memory.process.size=1728m,
 # jobmanager 1600m) but the container CLI defaults to 1 GB per container.
 FLINK_MEMORY="2G"
@@ -148,6 +154,7 @@ container run -d \
   --name jobmanager \
   --network "$NETWORK" \
   -m "$FLINK_MEMORY" \
+  --no-dns \
   -p 127.0.0.1:8081:8081 \
   -e MONGO_URI="mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin" \
   -e FLINK_PROPERTIES=$'jobmanager.rpc.address: jobmanager\n' \
@@ -169,6 +176,7 @@ container run -d \
   --name taskmanager \
   --network "$NETWORK" \
   -m "$FLINK_MEMORY" \
+  --no-dns \
   -e FLINK_PROPERTIES=$'jobmanager.rpc.address: jobmanager\ntaskmanager.numberOfTaskSlots: 4\n' \
   --entrypoint /bin/bash \
   "$FLINK_IMAGE" \
