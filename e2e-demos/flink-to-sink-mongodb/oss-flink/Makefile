@@ -1,8 +1,10 @@
 COMPOSE  := docker compose
+CONTAINER := container
+# Path inside the container
 JOB_JAR  := /jobs/mongo-sink-job.jar
 MONGO_DB := shop
 
-.PHONY: help build up submit verify cancel down
+.PHONY: help build up submit verify cancel down container-up container-submit container-verify
 
 help:
 	@echo "make build   - build the shaded Table API job jar"
@@ -11,6 +13,11 @@ help:
 	@echo "make verify  - show counts and sample documents from MongoDB"
 	@echo "make cancel  - cancel running Flink jobs"
 	@echo "make down    - stop everything and remove the MongoDB volume"
+	@echo ""
+	@echo "Apple 'container' CLI equivalents (./start-containers.sh --stop to tear down):"
+	@echo "make container-up     - start Flink and MongoDB with the container CLI"
+	@echo "make container-submit - submit the job to the Flink session cluster"
+	@echo "make container-verify - show counts and sample documents from MongoDB"
 
 .env:
 	cp .env.example .env
@@ -38,3 +45,20 @@ cancel:
 
 down:
 	$(COMPOSE) down -v
+
+container-up:
+	./start-containers.sh
+	@echo "Flink UI: http://localhost:8081"
+
+container-submit:
+	$(CONTAINER) exec jobmanager flink run -d $(JOB_JAR)
+
+container-verify:
+	@set -a; . ./.env; set +a; \
+	$(CONTAINER) exec mongo mongosh --quiet -u "$$MONGO_USER" -p "$$MONGO_PASSWORD" --authenticationDatabase admin $(MONGO_DB) --eval '\
+	  print("orders_raw count: " + db.orders_raw.countDocuments()); \
+	  print("customer_totals count: " + db.customer_totals.countDocuments()); \
+	  printjson(db.customer_totals.find().sort({_id: 1}).limit(5).toArray());'
+
+container-down:
+	./start-containers.sh --stop

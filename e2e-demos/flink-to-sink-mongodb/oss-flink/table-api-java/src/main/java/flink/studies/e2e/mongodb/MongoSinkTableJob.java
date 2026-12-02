@@ -51,7 +51,7 @@ public class MongoSinkTableJob {
                         .option("fields.order_id.end", "100000")
                         .option("fields.customer_id.min", "1")
                         .option("fields.customer_id.max", "10")
-                        .option("fields.amount.min", "1")
+                        .option("fields.amount.min", "10")
                         .option("fields.amount.max", "500")
                         .build());
 

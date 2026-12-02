@@ -377,3 +377,22 @@ width: 8rem;
 .md-typeset .admonition {
     font-size: .75rem;
 }
+
+/* Dark background container for diagrams / SVGs */
+.dark-bg-card {
+    background-color: #1e2430;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin: 1.2rem 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.dark-bg-card img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}

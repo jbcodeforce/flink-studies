@@ -15,21 +15,24 @@ This section lists the current demonstrations and labs in this git repository or
 
 Under code/flink-sql folder
 
-### 1.0 Tools to support testing
+### 1.0 Tools to support project work
 
-* [kafka_json_producer.py / KafkaJSONProducer](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/cm_py_lib/kafka_json_producer.py) Json Kafka producer in Python, with the following features:
+* [See this flink-tools-for-agents repository](https://github.com/jbcodeforce/flink-tools-for-agents)
+
+* [kafka_json_producer.py / KafkaJSONProducer](https://github.com/jbcodeforce/flink-tools-for-agents/blob/main/tools/kafka/cm_lib/kafka_json_producer.py) Json Kafka producer in Python, with the following features:
     - Create the target topic if it does not exist (``AdminClient``)
     - Register or fetch a JSON Schema Registry subject ``{topic}-value`` from a Pydantic model
     - Validate records client-side with ``jsonschema``
     - Produce Schema Registry wire-format payloads via ``JSONSerializer`` 
+* [Avro kafka producer](https://github.com/jbcodeforce/flink-tools-for-agents/blob/main/tools/kafka/cm_lib/kafka_avro_producer.py)
 
-* [create_deploy_manifest](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/tools/cc_deploy): Create deployment manifest for a set of Flink SQL statement, so we can control the deployment by groups of statements.
+* [manifest_cli](https://github.com/jbcodeforce/flink-tools-for-agents/tree/main/tools/flink/manifest): Create deployment manifest for a set of Flink SQL statements, so we can control the deployment by groups of statements.
     ```sh
     # Write deploy_manifest.json
-    uv run python -m cc_deploy.create_deploy_manifest --sql-dir ../11-puzzles/my_demo --prefix jb
+    uv run --sql-dir ../11-puzzles/my_demo --prefix jb
     ```
 
-* [deploy_flink_statements](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/tools/cc_deploy): deploy group of Flink SQL statements using [confluent-sql library]() and the deployment manifest.
+* [deploy_flink_statements](https://github.com/jbcodeforce/flink-tools-for-agents/tree/main/tools/flink/cc_deploy): deploy group of Flink SQL statements using [confluent-sql library]() and the deployment manifest.
     ```sh
     uv run python -m cc_deploy.deploy_flink_statements --sql-dir ../11-puzzles/cart_update deploy --group ddl
     ```
@@ -201,17 +204,20 @@ All demonstrations run on local Kubernetes (Confluent Platform or Apache Flink),
 
 See the [e2e-demos README](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/README.md) for the full index. The table below tracks refactoring status, supported environments, README update date, and automation to validate each demo.
 
-### 4.1 cc-cdc-tx-demo
+### 4.1 Streamhouse Customer 360 
 
-Full Confluent Cloud demo: AWS RDS PostgreSQL → Debezium CDC → Kafka → Flink (dedup, enrichment, sliding-window aggregates) → TableFlow → Iceberg/S3, AWS Glue, Athena. Optional ML scoring via ECS/Fargate. Terraform: RDS, Confluent, connectors, compute pool; separate Terraform for Flink statements.
+Full Confluent Cloud demo: AWS RDS PostgreSQL or local PostgreSQL server → Debezium CDC → Kafka → Flink (dedup, enrichment, sliding-window aggregates) → TableFlow → Iceberg/S3, AWS Glue, Athena, dbt project. Optional ML scoring via ECS/Fargate. Terraform: RDS, Confluent, connectors, compute pool; separate Terraform for Flink statements.
+
+- **Path:** [jbcodeforce/streamhouse_c360_demo](https://github.com/jbcodeforce/streamhouse_c360_demo/)
+- **Documentation:** [See project documentation](https://jbcodeforce.github.io/streamhouse_c360_demo/)
+
+<div class="dark-bg-card">
+  <img src="https://raw.githubusercontent.com/jbcodeforce/streamhouse_c360_demo/main/docs/images/hero_streamhouse.svg" alt="streamhouse architecture" />
+</div>
 
 | Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
-| Ready | ✓ | — | — | — | Partial (IaC + Makefiles; no single end-to-end validate) |
-
-**Path:** [e2e-demos/cc-cdc-tx-demo](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/cc-cdc-tx-demo)
-
-![](https://raw.githubusercontent.com/jbcodeforce/flink-studies/master/e2e-demos/cc-cdc-tx-demo/images/proposed_arch.drawio.png)
+| Ready | ✓ | — | — | — | IaC, dbt, scripts |
 
 ### 4.2 cdc-dedup-transform
 
@@ -286,7 +292,15 @@ Real-time windowed aggregation → Feast online feature store; ML model consumes
 
 **Path:** [e2e-demos/flink-to-feast](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/flink-to-feast)
 
-### 4.10 flink-to-sink-postgresql
+### 4.10 flink-to-sink-mongodb
+
+ Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+|--------|---------|----------|-----------|---------|-----------------|
+| Ready | — | - | ✓ | — | Manual (start stack, send data, verify in PG manually) |
+
+**Path:** [e2e-demos/flink-to-sink-mongodb](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/flink-to-sink-mongodb)
+
+### 4.11 flink-to-sink-postgresql
 
 Flink joins two topics (e.g. orders + shipments) → output topic → Kafka JDBC Sink → PostgreSQL. Docker Compose or K8s.
 
@@ -296,7 +310,7 @@ Flink joins two topics (e.g. orders + shipments) → output topic → Kafka JDBC
 
 **Path:** [e2e-demos/flink-to-sink-postgresql](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/flink-to-sink-postgresql)
 
-### 4.11 json-transformation
+### 4.12 json-transformation
 
 Truck rental: raw-orders + raw-jobs Kafka topics → Flink SQL or Table API → nested OrderDetails (EquipmentRentalDetails, MovingHelpDetails). Producer and schemas at root.
 

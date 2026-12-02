@@ -4,7 +4,7 @@ For each demonstration it should be easy to deploy, have a readme to explain the
 
 All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are relative to `e2e-demos/`.
 
-**Standard layout:** Demos may expose deployment-specific folders: **`cccloud/`** (Confluent Cloud + Terraform), **`cp-flink/`** (Confluent Platform Flink on K8s), **`oss-flink/`** (OSS Apache Flink). Each has a README with goal, status, implementation approach, and how to run. See [.cursor/skills/e2e-demo-structure/SKILL.md](../.cursor/skills/e2e-demo-structure/SKILL.md).
+**Standard layout:** Demos may expose deployment-specific folders: **`cccloud/`** (Confluent Cloud + Terraform), **`cp-flink/`** (Confluent Platform Flink on K8s), **`oss-flink/`** (OSS Apache Flink). Each has a README with goal, status, implementation approach, and how to run. See [.cursor/skills/e2e-demo-structure/SKILL.md](../.bob/skills/e2e-demo-structure/SKILL.md).
 
 **New demos:** Scaffold foundational code with [assistants/jump_start_demo/](../assistants/jump_start_demo/) (`jump-start init`, Agno agent, or `assistants/jump_start_demo/SKILL.md`).
 
