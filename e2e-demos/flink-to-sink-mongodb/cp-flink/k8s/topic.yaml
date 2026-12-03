@@ -1,0 +1,15 @@
+# Input topic of the Flink job. PARTITIONS is substituted by `make topic-create` (envsubst).
+apiVersion: platform.confluent.io/v1beta1
+kind: KafkaTopic
+metadata:
+  name: orders
+  namespace: confluent
+spec:
+  replicas: 1
+  partitionCount: ${PARTITIONS}
+  configs:
+    cleanup.policy: "delete"
+    retention.ms: "86400000"
+  kafkaRestClassRef:
+    name: default
+    namespace: confluent

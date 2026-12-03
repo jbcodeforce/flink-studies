@@ -1,0 +1,51 @@
+# Order generator Job. Rendered by `make producer-run` (envsubst), which sets TOPIC, RATE, COUNT, etc.
+# The image is built into the Colima Docker daemon (`make producer-build`), hence imagePullPolicy: Never.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: order-producer
+  namespace: confluent
+  labels:
+    app: order-producer
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: order-producer
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: producer
+          image: order-producer:0.1.0
+          imagePullPolicy: Never
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: kafka.confluent.svc.cluster.local:9071
+            - name: TOPIC
+              value: "${TOPIC}"
+            - name: RATE
+              value: "${RATE}"
+            - name: COUNT
+              value: "${COUNT}"
+            - name: DURATION_SECONDS
+              value: "${DURATION_SECONDS}"
+            - name: NUM_CUSTOMERS
+              value: "${NUM_CUSTOMERS}"
+            - name: ORDER_ID_START
+              value: "${ORDER_ID_START}"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "1"

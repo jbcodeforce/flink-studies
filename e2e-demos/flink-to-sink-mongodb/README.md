@@ -35,17 +35,18 @@ A more realistic deployment, comes when source records are persusted in Kafka to
 ## Deployment
 
 - **[oss-flink/](oss-flink/)**: Docker Compose (Apache Flink 1.20.5, MongoDB 8.0) and the Java Table API job. Implemented.
-- **[cp-flink/](cp-flink/)**: Kubernetes. Stub only.
+- **[cp-flink/](cp-flink/)**: Kubernetes (Colima k3s). Confluent Platform Flink (CMF, Flink 1.18) with the Kafka-source architecture: a Python producer writes orders to a Kafka topic (CFK, one KRaft broker), the Table API job reads it and writes to MongoDB. Implemented; validated on a local cluster, see its README.
 
 ## Prerequisites
 
 - Docker with the Compose plugin, or Apple's `container`
 - Java 17 and Maven
-- Flink 1.20.x: the MongoDB connector is released per Flink minor version, and the latest release (`2.0.0-1.20.0`) targets 1.20.
+- Flink 1.20.x for `oss-flink`, 1.18.x for `cp-flink`: the MongoDB connector is released per Flink minor version (`2.0.0-1.20.0` for 1.20, `1.2.0-1.18` for 1.18). The two variants therefore use different connector major versions.
 
 ## How to run
 
-See [oss-flink/README.md](oss-flink/README.md).
+- No Kafka, Docker Compose or Apple `container`: [oss-flink/README.md](oss-flink/README.md).
+- Kafka source on Kubernetes with CMF: [cp-flink/README.md](cp-flink/README.md).
 
 ## An extended view
 

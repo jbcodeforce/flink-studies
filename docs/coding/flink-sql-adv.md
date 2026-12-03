@@ -55,6 +55,7 @@ See the [Confluent Cloud documentation](https://docs.confluent.io/cloud/current/
 |---|---|---|
 | `FROM_CHANGELOG` | **Inbound** | Reads an append-only stream carrying a user-defined op field and converts it into a Flink updating table by mapping each op code to a Flink row kind (`+I`, `-U`, `+U`, `-D`). |
 | `TO_CHANGELOG` | **Outbound** | Converts a Flink updating table back into a plain append stream where every row (including deletes) carries an explicit op code a non-Flink consumer can act on. |
+| `TO_APPEND` | **OutBound** | Convert an upsert or retract table into an append: `SELECT * FROM TO_APPEND(input => TABLE customers)`. Convert a table to a stream for event-time processing. It drops the delete.|
 
 A demonstration pipeline:
 

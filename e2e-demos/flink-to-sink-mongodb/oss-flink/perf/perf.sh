@@ -129,6 +129,7 @@ for RATE in $RATES; do
 
   echo "  sampling ${DURATION}s"
   LAT_OUT="$(mktemp)"; FLINK_TSV="$(mktemp)"; COUNTER_TSV="$(mktemp)"
+  # Execute the latency assessement in mongo container
   xexec mongo mongosh --quiet -u "$MONGO_USER" -p "$MONGO_PASSWORD" --authenticationDatabase admin \
     "$MONGO_DB" --eval "$JS_LATENCY" > "$LAT_OUT" 2>&1 &
   LAT_PID=$!

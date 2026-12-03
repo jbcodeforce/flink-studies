@@ -1,0 +1,16 @@
+# CMF environment created from a manifest: CFK calls the CMF REST API (through the CMFRestClass named "default")
+# and keeps it in sync. The Flink applications of this demo run in the namespace given below.
+apiVersion: platform.confluent.io/v1beta1
+kind: FlinkEnvironment
+metadata:
+  name: mongo-demo
+  namespace: confluent
+spec:
+  kubernetesNamespace: confluent
+  flinkApplicationDefaults:
+    spec:
+      flinkConfiguration:
+        taskmanager.numberOfTaskSlots: "2"
+  cmfRestClassRef:
+    name: default
+    namespace: confluent

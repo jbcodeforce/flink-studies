@@ -1,0 +1,62 @@
+# Flink application on Confluent Platform Flink (CMF), created through CFK. Template: `make deploy` fills the
+# ${...} values with envsubst (limited to the listed variables). MONGO_URI is read from the Secret
+# mongo-credentials (`make mongo-secret`), it is not in this file.
+apiVersion: platform.confluent.io/v1beta1
+kind: FlinkApplication
+metadata:
+  name: kafka-to-mongo
+  namespace: confluent
+spec:
+  flinkEnvironment: mongo-demo
+  cmfRestClassRef:
+    name: default
+    namespace: confluent
+  flinkVersion: v1_18
+  image: ${FLINK_IMAGE}
+  imagePullPolicy: Never
+  serviceAccount: flink
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "${TM_SLOTS}"
+    execution.checkpointing.interval: "10 s"
+  jobManager:
+    resource:
+      memory: 1024m
+      cpu: "0.5"
+  taskManager:
+    resource:
+      memory: 2048m
+      cpu: "1"
+  job:
+    jarURI: local:///opt/flink/usrlib/kafka-mongo-sink-job.jar
+    entryClass: flink.studies.e2e.mongodb.KafkaMongoSinkJob
+    state: running
+    parallelism: ${PARALLELISM}
+    upgradeMode: stateless
+  # Environment read by KafkaMongoSinkJob (main() runs in the JobManager). The pod template applies to the
+  # JobManager and the TaskManagers.
+  podTemplate:
+    spec:
+      containers:
+        - name: flink-main-container
+          env:
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: MONGO_URI
+            - name: MONGO_DATABASE
+              value: shop
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: kafka.confluent.svc.cluster.local:9071
+            - name: TOPIC
+              value: "${TOPIC}"
+            - name: GROUP_ID
+              value: "${GROUP_ID}"
+            - name: START_MODE
+              value: "${START_MODE}"
+            - name: PARALLELISM
+              value: "${PARALLELISM}"
+            - name: SINK_FLUSH_MAX_ROWS
+              value: "${SINK_FLUSH_MAX_ROWS}"
+            - name: SINK_FLUSH_INTERVAL
+              value: "${SINK_FLUSH_INTERVAL}"

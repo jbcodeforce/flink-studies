@@ -1,0 +1,52 @@
+# One KRaft controller and one Kafka broker, managed by Confluent for Kubernetes (CFK).
+# Single node demo settings: every replication factor and min ISR is 1. No Control Center, no Schema Registry,
+# no external access. The images are the ones used by deployment/k8s/cfk (both have linux/arm64 builds).
+apiVersion: platform.confluent.io/v1beta1
+kind: KRaftController
+metadata:
+  name: kraftcontroller
+  namespace: confluent
+spec:
+  image:
+    application: confluentinc/cp-server:8.1.0
+    init: confluentinc/confluent-init-container:3.1.0
+  replicas: 1
+  dataVolumeCapacity: 2Gi
+---
+apiVersion: platform.confluent.io/v1beta1
+kind: Kafka
+metadata:
+  name: kafka
+  namespace: confluent
+spec:
+  image:
+    application: confluentinc/cp-server:8.1.0
+    init: confluentinc/confluent-init-container:3.1.0
+  replicas: 1
+  dataVolumeCapacity: 5Gi
+  dependencies:
+    kRaftController:
+      clusterRef:
+        name: kraftcontroller
+  configOverrides:
+    server:
+      - default.replication.factor=1
+      - min.insync.replicas=1
+      - offsets.topic.replication.factor=1
+      - transaction.state.log.replication.factor=1
+      - transaction.state.log.min.isr=1
+      - confluent.license.topic.replication.factor=1
+      - confluent.metadata.topic.replication.factor=1
+      - confluent.balancer.topic.replication.factor=1
+      - confluent.metrics.reporter.topic.replication.factor=1
+---
+# Lets KafkaTopic resources talk to the broker (the KafkaTopic below uses the class named "default").
+apiVersion: platform.confluent.io/v1beta1
+kind: KafkaRestClass
+metadata:
+  name: default
+  namespace: confluent
+spec:
+  kafkaClusterRef:
+    name: kafka
+    namespace: confluent

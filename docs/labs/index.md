@@ -296,7 +296,7 @@ Real-time windowed aggregation → Feast online feature store; ML model consumes
 
  Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
-| Ready | — | - | ✓ | — | Manual (start stack, send data, verify in PG manually) |
+| Ready | — | ✓ | ✓ | — | Manual (`make` targets; verify counts with `make mongo-verify`) |
 
 **Path:** [e2e-demos/flink-to-sink-mongodb](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/flink-to-sink-mongodb)
 

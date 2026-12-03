@@ -79,7 +79,7 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 | Demo | Path | Description |
 |------|------|-------------|
 | **flink-to-sink-postgresql** | `flink-to-sink-postgresql/` | Join two topics → output topic → JDBC Sink → PostgreSQL. **Deployment:** `oss-flink/` (Docker Compose), `cp-flink/` (K8s). |
-| **flink-to-sink-mongodb** | `flink-to-sink-mongodb/` | Java Table API job: datagen → Flink MongoDB connector (upsert and append sinks), no Kafka. **Deployment:** `oss-flink/` (Docker Compose), `cp-flink/` (K8s stub). |
+| **flink-to-sink-mongodb** | `flink-to-sink-mongodb/` | Java Table API job writing to MongoDB with the Flink MongoDB connector (upsert and append sinks). `oss-flink/`: datagen source, no Kafka. `cp-flink/`: Python producer → Kafka → Flink on CMF. **Deployment:** `oss-flink/` (Docker Compose), `cp-flink/` (K8s, Colima). |
 
 ---
 
@@ -143,7 +143,7 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 | **Sink to RDBMS** | `flink-to-sink-postgresql` |
 | **Sink to NoSQL (MongoDB)** | `flink-to-sink-mongodb` |
 | **Confluent Cloud** |  `json-transformation` (cccloud/), `cdc-dedup-transform` (cccloud/), `package-event-cutoff` (cccloud/) |
-| **Confluent Platform / K8s** | `json-transformation` (cp-flink/), `dedup-demo` (cp-flink/), `external-lookup` (cp-flink/), `cdc-demo` (cp-flink/), `e-com-sale` (cp-flink/), `savepoint-demo` (cp-flink/) |
+| **Confluent Platform / K8s** | `json-transformation` (cp-flink/), `dedup-demo` (cp-flink/), `external-lookup` (cp-flink/), `cdc-demo` (cp-flink/), `e-com-sale` (cp-flink/), `savepoint-demo` (cp-flink/), `flink-to-sink-mongodb` (cp-flink/) |
 | **OSS Flink** | `dedup-demo` (oss-flink/), `e-com-sale` (oss-flink/), `perf-testing` (oss-flink/), `cdc-tableapi-to-silver` (oss-flink/), `flink-to-sink-postgresql` (oss-flink/), `flink-to-sink-mongodb` (oss-flink/), `e2e-streaming-demo` (oss-flink/), `sql-gateway-demo` (oss-flink/), `agentic-demo` (oss-flink/) |
 | **Terraform / IaC** | `cdc-dedup-transform` (cccloud/IaC), `package-event-cutoff` (cccloud/IaC), `dr-car-rides` (IaC) |
 | **TableFlow / Iceberg** |  `dr-car-rides` |
