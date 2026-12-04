@@ -2,6 +2,8 @@
 
 [Streamhouse](https://streamhouse.com/) is an open, vendor-neutral category for data architectures that keep the current state of a business continuously available to production applications, analytics, and AI agents. This is a key initiative, started by Ververica and embrassed by Confluent and IBM in 2026 with the need to serve fresh data to human and AI agents. It is a new category, but a description of an older pattern which uses of open standards like Kafka, Flink, and self built solution.
 
+**"Software is moving from analysing the business to running it"**
+
 ## High level View
 
 It groups change data capture, event streams, stream processing, open table formats, catalogs, and low-latency serving. 
@@ -17,9 +19,17 @@ This is the architecture to support the end-to-end vision of data as a product, 
 
 As streamhouse consumes data from operational and transactional systems and serve important business events to take business decisions, keeping it running represents challenges and risks. With added complexity of hybrid cloud deployments. When a distributed state store desynchronizes or upstream schemas mutate without warning, IT and SREs carry the full liability of production downtime.
 
+Streamhouse is not just for the analytical estate alone. Its true strength lies in its integration with the operational estate. Reverse ETL, decoupling processing bottlenecks, operationalizing analytical aggregations, anomaly detection, fraud risk scoring.
+
+It is not intended to replace a warehouse or lakehouse; it works alongside them as a real-time layer:
+
+* Warehouse: tells you what happened.
+* Lakehouse: helps you model and analyze what happened on big data.
+* Streamhouse: helps you know what is true now and act on it immediately.  
+
 ## Concrete Confluent Based Architecture
 
-The Confluent distribution of a streamhouse is the Data streaming platform (DSP). The DSP is a  complete, cloud-native foundation. It is built on open standards such as Apache Kafka, Apache Flink and Apache Iceberg and offers proprietary, differentiated features designed to abstract complexity of building and operating a streamhouse.
+The Confluent distribution of a streamhouse is the Data streaming platform (DSP). The DSP is a  complete, cloud-native foundation. It is built on open standards such as Apache Kafka, Apache Flink and Apache Iceberg and offers proprietary,differentiated features designed to abstract complexity of building and operating a streamhouse.
 
 <figure markdown='span'>
 ![](./diagrams/stream-cc-arch.drawio.png)
@@ -34,8 +44,7 @@ The Confluent distribution of a streamhouse is the Data streaming platform (DSP)
 * **Serve** to running applications: 
     * [**A snapshot query**](https://docs.confluent.io/cloud/current/flink/concepts/snapshot-queries.html) is a one-time Flink SQL query that reads a consistent, point-in-time view of a table, returns the results, and then terminates.
     * [**Lightning Table**](https://docs.confluent.io/cloud/current/lightning-tables/overview.html): supports low-latency SQL queries on primary key of Flink table.
-    * [**Tableflow**](): To write parquet files as Apache Iceberg tables or Delta tables. Catalog of those tables are available for governance and federation.
-* 
+    * [**Tableflow**](https://docs.confluent.io/cloud/current/topics/tableflow/overview.html): To write parquet files as Apache Iceberg tables or Delta tables. Catalog of those tables are available for governance and federation.
 
 Tableflow, snapshot queries, stream governance, schema registry, and lightning tables are expressly designed to support Streamhouse adoption.
 
@@ -43,7 +52,11 @@ Streamhouse does not have to be only SaaS, and some elements may run in VPC and 
 
 ### Some typical use cases for event-driven agents on top of streamhouse
 
-AI Agents will impact any business process workflows. By leveraging event-driven architectures and real-time data streaming, organizations can unlock the full potential of AI-driven automation, improving efficiency, reducing costs, and delivering better experiences. Below are some potential use cases:
+* Analytical use cases prioritize highly consistent exactly-once guarantees and can tolerate processing latency spikes due to job maintenance
+* Operational estate prioritizes highly available pipelines with minimal end-to-end processing latency.
+* AI Agents will impact any business process workflows. By leveraging event-driven architectures and real-time data streaming, organizations can unlock the full potential of AI-driven automation, improving efficiency, reducing costs, and delivering better experiences. 
+
+Below are some potential use cases:
 
 * Real-Time Fraud Detection and Risk Management: Agentic AI enables real-time transaction monitoring, detecting anomalies as they occur and blocking fraudulent activities instantly. Agent may analyze market trends, adjust investment strategies, and automate compliance processes
 * Monitor telecom network traffic, predict congestion, and automatically reconfigure network resources in real time.
@@ -51,15 +64,18 @@ AI Agents will impact any business process workflows. By leveraging event-driven
 * Monitor health medical devices to detect early signs of deterioration and triggering instant alerts to medical staff
 * Monitors manufactoring production processes in real time to detect quality issues early and adjusting machine parameters autonomously. Agents analyze real-time sensor data, perform alarm filtering and correlation. The goal is to reduce downtime, minimize defects, adapt configuration and optimize machine performance
 
+For low latency, the simplest way to support it, is to use at-least-once guarantees since operational use-cases typically have idempotent downstream consumers. For lakehouse integration, this one is forced to deduplicate. Reducing the exactly-once transaction commitment interval to 10s or 5s would help less latency-sensitive operational cases that benefit from exactly-once t
+
 ### Demonstrations
 
 As part of an internal project, I have to develop [this streamhouse demonstration](https://github.com/jbcodeforce/streamhouse_c360_demo/) on top of Confluent Cloud, with infrastructure as code, Flink processing deployed with dbt, and using materialized tables, schema registry, CDC connector, and an application to demonstrate the art of possible for complex snapshot query, or lightning table query as well as AI agent querying with MCP tools.
 
 ![](./images/home_page.png)
 
+
 ### Some patterns
 
-???+ info "Integrating with snapshot query"
+???- info "Integrating with snapshot query"
     This is mostly supported by layer like [Confluent sql module](https://pypi.org/project/confluent-sql/) and can be integrated in any application code like (not production [See also confluent_sql_client.py](https://github.com/jbcodeforce/streamhouse_c360_demo/blob/main/apps/backend/analytics/confluent_sql_client.py)) from streamhouse demo:
     ```python
     def query(self, sql: str) -> list[dict]:

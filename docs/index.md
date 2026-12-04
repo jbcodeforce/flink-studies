@@ -5,6 +5,8 @@ ingested:
 tags: [flink]
 type: article
 compiled: false
+hide:
+  - toc
 ---
 # 🚧 The Complete Guide to Apache Flink and Confluent Flink
 

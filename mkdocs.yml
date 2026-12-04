@@ -1,4 +1,4 @@
-site_name: Apache and Confluent Flink Studies v1.0.70
+site_name: Apache and Confluent Flink Studies v1.0.71
 repo_url: https://github.com/jbcodeforce/flink-studies.git
 site_url: https://jbcodeforce.github.io/flink-studies
 copyright: Copyright &copy; 2018 - 2026 Jerome Boyer
@@ -89,7 +89,10 @@ theme:
       - navigation.expand
       - navigation.top
       - navigation.footer
-extra_css: ["extra.css"]
+
+extra_css:
+  - stylesheets/landing.css
+  - stylesheets/extra.css
 plugins:
   - search:
       lang: en
@@ -137,6 +140,7 @@ markdown_extensions:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 extra_javascript:
+  - javascripts/landing.js
   - javascripts/mathjax.js
   - https://unpkg.com
   - https://polyfill.io/v3/polyfill.min.js?features=es6
