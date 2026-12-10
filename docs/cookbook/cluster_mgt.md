@@ -729,3 +729,44 @@ Use this when you need to back up Flink job state for recovery, upgrades, or mig
 * You cannot create a canonical savepoint for a job with an operator using `enableAsyncState()` (CMF/Flink).
 * Deleting an attached savepoint in CMF requires the Flink cluster to be running; use `force=true` only when necessary (can leave orphaned data in blob storage).
 * Confluent Cloud does not expose state backend or checkpoint/savepoint paths; DR is achieved by running Flink in the DR region against replicated Kafka/Schema Registry and accepting state rebuild or active-active/active-passive design.
+
+### 3.7 Discovery Assessment
+
+Here is a set of questions to evaluate recovery objectives, state replication strategies, active-passive vs. active-active topologies. [See also this template]()
+
+#### Recovery Objectives & Business SLAs
+
+These questions qualify whether the current needs a low-cost cold/warm failover or an expensive, always-on multi-region setup.
+
+* What is your maximum tolerable downtime (Recovery Time Objective) and acceptable data loss window (Recovery Point Objective) if an entire cloud region goes offline?
+* Do you have an application classification mechanism we could reuse for Flink processing applications?
+* Current IT architecture, cloud native, on-premise, hybrid? And is there some stategy in place for workloads in those different environments?
+* Do you already have kafka DR strategy? Flink application?
+* How does the cost of running duplicate compute in a secondary region compare to the financial or regulatory penalty of a multi-hour streaming outage?
+* Which of your Flink jobs are Tier-0 (requiring immediate failover) versus batch-like or analytical jobs that can tolerate delayed catch-up processing?
+
+#### Architecture Topology (Active-Passive vs. Active-Active)
+These questions uncover the current deployment footprint and operational maturity.
+
+* Are you currently running an Active-Passive model (cold/warm standby cluster) or an Active-Active setup where both regions process traffic simultaneously?
+* In a regional outage, how quickly can your team spin up secondary Flink clusters and TaskManagers—are they pre-provisioned, or created on-demand via Terraform/Kubernetes operators?
+* How is your underlying kafka broker (e.g., Kafka via Cluster Linking or MirrorMaker 2) replicating topics across regions, and how are consumer offsets translated during a failover?
+
+#### State Management, Checkpoints & Savepoints
+
+In Flink, recovering compute is easy; recovering large state accurately is the hard part.
+
+* How large is the managed state for your critical jobs, and can your business logic rebuild state from raw input streams, or must you preserve exact state snapshots?
+* Are you replicating Flink checkpoints or periodic savepoints to cross-region object storage (e.g., S3 Cross-Region Replication), and how frequently are those savepoints triggered?"
+* If you restore from a savepoint in a secondary region, how much backlog data will the job need to reprocess to catch up to real time, and do you have enough spare capacity to handle that spike?
+
+#### Data Integrity, Ordering & Downstream Sinks
+These questions expose hidden technical risks around duplicate records and out-of-order events during failover.
+
+* During a failover, Apache Flink or CMF  typically reverts to the last completed checkpoint or savepoint and replays events. Are your downstream sinks (databases, data warehouses, APIs) idempotent, or will replayed events cause duplicate transactions?
+* If traffic fails over to a secondary region with slightly delayed replicated topics, how sensitive are your windowed aggregations and watermarks to cross-region replication lag?"
+* Once the primary region recovers, what is your process for failing back without losing in-flight state or creating split-brain processing?
+
+#### Operational Readiness & Testing
+* How often do you run live regional failover drills, and is the cutover process automated via CI/CD or dependent on manual runbooks?
+* Are you managing Flink operators, state storage, and cross-region networking yourself, or looking to offload multi-region HA/DR mechanics to a managed control plane?
