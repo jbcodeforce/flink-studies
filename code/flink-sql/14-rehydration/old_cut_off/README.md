@@ -8,7 +8,7 @@ To update business logic in Flink SQL without emitting duplicate historical reco
 
 ## Pattern 1: Post-Aggregation Emission Filter
 
-This pattern allows Flink V2 to process raw input events from earliest-offset (rebuilding internal managed state like rocksdb/heap), while suppressing downstream sink emissions for all historical records processed prior to your cutover timestamp.
+This pattern allows Flink V2 statement to process raw input events from earliest-offset (rebuilding internal managed state like rocksdb/heap), while suppressing downstream sink emissions for all historical records processed prior to your cutover timestamp.
 
 * V2 consumes from scan.startup.mode = 'earliest-offset' on the original input Kafka topic.
 * Flink’s stateful operators process every historical event and accumulate internal state.

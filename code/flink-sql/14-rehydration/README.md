@@ -1,10 +1,8 @@
 # Rehydration
 
-The rehydration pattern means rebuilding current state from an event log, CDC stream, or compacted Kafka topic, then resuming incremental processing. Internal Confluent examples call out CDC rehydration as a common scenario, and also recommend compacted topics for current-state rehydration.
+The rehydration pattern means rebuilding current state from an event log, CDC stream, or compacted Kafka topic, then resuming incremental processing. Confluent examples call out CDC rehydration as a common scenario, and also recommend compacted topics for current-state rehydration.
 
 **Domain:** SaaS product usage (users consuming features across a product catalog).
-
-**Deployment:** Confluent Cloud Flink SQL only (`cc/`).
 
 ## Demos
 

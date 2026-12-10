@@ -148,11 +148,7 @@ To run Flink with Kafka:
 
 ### Support to Apple container
 
-The [deployment/docker/cp-apple-container-start.sh](github.com/jbcodeforce/flink-studies/blob/master/deployment/docker/cp-apple-container-start.sh) shell script starts multiple containers as docker compose.
-
-```sh
-./
-```
+The [deployment/docker/cp-apple-container-start.sh](https://github.com/jbcodeforce/flink-studies/blob/master/deployment/docker/cp-apple-container-start.sh) shell script starts multiple containers as docker compose.
 
 ### Customization
 

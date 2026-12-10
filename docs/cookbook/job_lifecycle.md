@@ -8,98 +8,111 @@ compiled: false
 ---
 # Job Lifecycle & State Management (App Owners + Platform)
 
+???- info "Version"
+    Updated 12/08/2026 - restructure, improve new job life cycle section and upgrading
 
 ## 1- Deploying New Jobs
 
-*From zero to running: required configs, resource requests, restart strategies.*
+This section addresses creating new Flink Job. 
+
+#### Context
 
 There two types of Jobs/Flink application to consider for deployment: 
 
-* the java/python application (DataStream or TableAPI)
-* the SQL Statements. 
+* the java/python application (DataStream (Apache Flink) or TableAPI)
+* the SQL DDL/DML or the equivalent dbt model. 
 
-Then the target platform will have different mechanism and packaging depending if it is:
+The deployment of those job will be different depending of the target platform
 
 * Confluent Cloud for Flink
-* Confluent Platform for Flink
+* Confluent Managed Flink (CMF)
 * Apache Flink OSS
 
-### 1.1 Packaged Application Deployment (OSS or CP-Flink)
+To get the foundations for the different examples used in this chapter we will use the following classical Flink pipeline structure:
+<figure markdown='span'>
+![](./diagrams/raw-to-sink.drawio.png)
+<caption>Figure 1: example of pipeline</caption>
+</figure>
+
+1. A CDC connector is in place to create raw topics, and the deployment of such configuration is done via infrastructure as code and GitOps best practices
+1. A first level of Flink statements processes the raw data and creates silver layer. They read upsert/retract changelog and may create append or upsert changelog. Most of the time the logic is to do data extraction, transformation and filtering. Mostly stateless 
+1. The second processing is building dimensions or facts, consume from solver layer, and may include stateful processing like, joins, aggregates, time window, group by, or complex event processing.
+1. The right part of the diagram illustrates different consumers of the final sinks: upsert connector, idenmpotent and non-idempotent consumers.
+
+In this type of pipeline, the deployment of new jobs is done from **left to right**, as source tables for each statement need to be present to avoid deployment failure.
+
+In the Apache Flink Datastream approach those streaming separation may be done in one application and the process it to package the application logic as a jar and then deploy the new job in replacement of the previous one. The internal construct may build statement set to publish to multiple output topics.
+
+
+<figure markdown='span'>
+![](./diagrams/java-raw-to-sink.drawio.png)
+<caption>Figure 2: Flink Job Application</caption>
+</figure>
+
+### 1.1 Packaged Java or Python Application Deployment (OSS or CMF)
+
+> To be improved 12/08/2026
 
 #### Context
-The deployment of java packaging is the same between OpenSource and Confluent Platform Flink. So any existing DataStream application will run the same way.
 
-There is only yaml manifest to deploy application that will take into account environment, as applications are grouped within environment.
+The deployment of java packaging is the same between OpenSource and Confluent Managed Flink. So any existing DataStream application will run the same way.
 
-### 1.2 SQL Query Deployment on CP-Flink
+There is only yaml manifest to deploy the Flink application taking into account environment, as applications are grouped within environment.
+
+#### Procedure
+
+1. Package the application as jar (for java) or zip for python based application
+1. Use CLIs or yaml manifest to do the deployment
+
+When the application is a TableAPI, running the application, will send the job to a remote job manager. So the deployment is done by running the application from the CI/CD process.
+
+### 1.2 SQL Query Deployment on Apache Flink or CMF
+
+> To be improved 12/08/2026
 
 #### Context
-
+Deploy a SQL, Java or Python application to Flink.
 
 #### Preconditions / Checklist
 
+* Access to Kafka cluster
+* RBAC set to deploy job
+* Package java application
+* Flink gateway deployed
 * Be sure to have access to the CMF REST end point: [could be localhost](http://localhost:8084/cmf/api/v1/environments)
 * An environment is defined. ([See this note](../coding/k8s-deploy.md/#4-create-an-environment-for-flink))
 * A Catalog is defined - [See this note](../coding/k8s-deploy.md/#5-define-a-sql-catalog), and [see example from this repository]()
-
-#### Inputs / Parameters
 
 #### Procedure
 
 * Define a database - A database is created within a catalog and references a Kafka cluster. [See product documentation](https://docs.confluent.io/platform/current/flink/configure/catalog.html#create-a-database)
 
 
-#### Rollback
 #### Gotchas
 
 * For end-to-end validation of CP Flink with the employee demo, see [code/flink-sql/00-basic-sql](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql#readme.md#confluent-platform-for-flink-on-kubernetes) and run `cp_flink_employees_demo.py`.
 
 * See the [how to guide - Resolve common query problems.](https://docs.confluent.io/cloud/current/flink/how-to-guides/resolve-common-query-problems.html)
-## 2- Understanding the Flink UI
-
-#### Context
-The Flink Web UI helps to debug misbehaving jobs. 
-
-The Flink Web UI is  well described [in Confluent David Anderson's article](https://developer.confluent.io/courses/apache-flink/web-ui-exercise/), The Apache Flink doc for Web UI, and link to the important [execution plan understanding with EXPLAIN](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/table/sql/explain/).
-
-#### Preconditions / Checklist
-With OSS the Web UI is accessible when the `start_cluster.sh` is started. Local URL is [http://localhost:8081](http://localhost:8081). 
-#### Procedure
-The Web UI offers the following important features:
-
-* Task Managers View: Shows the number of TaskManagers (the worker nodes executing your jobs) and available Task Slots.
-* Navigating to get the running Jobs, the view is updated periodically. The job graph, which matches the EXPLAIN output, presents the tasks running one or more operators of the DAG.
-* Task metrics are **backpressure, busyness, and data skew**.
-    * **backpressure:** percentage of time that the subtask was unable to send output downstream because the downstream subtask had fallen behind, and (temporarily) couldn't receive any more records. `Backpressured max` is the maximum backpressure across all of the parallel subtasks for a given period.
-    * **busy** reports percentage of time spent doing useful work, aggregated at the task level for a time period.
-    * **data skew** measures the degree of variation in the number of records processed per second by each of the parallel subtasks. 100% is max skew.
-* Examining the history of checkpoints
-* Monitoring for any potential backpressure
-* Analyzing watermarks
-* Retrieving the job logs
-
-Network metrics (Bytes Received / Records Received ) are inside the Flink cluster, not for source and sink to external systems.
-
-In Concluent Cloud the Query Profiler has the same capability then the Flink UI and accessible at the Statement View level:
-![](./images/query-profiler.png)
 
 ## 3- Upgrading Jobs Safely
 
-Query evolution is a major project subject for any streaming processing. As an example, we are using the following architecture, integrated with Kafka, most likely CDC tables and sink connectors:
+Query evolution is a major project subject for any streaming processing. Once a Flink query is deployed and run 'forever', how to change it? to fix issue or adapt to schema changes. 
 
-<figure markdown=span style="width=900">
-![](./images/simple_arch.drawio.png)
-</figure>
-
-Once a Flink query is deployed and run 'forever', how to change it? to fix issue or adapt to schema changes. 
+Introduced in Flink 2.3, [Materialized Tables](../coding/flink-sql-3.md#materialized-tables) helps to manage tables in long term with easier development life cycle.
 
 ### Statement Evolution Context
 
-The general strategy for query evolution is to replace the existing statement and the corresponding tables it maintains with a new statement and new tables. The process is described in [this Confluent Cloud product documentation](https://docs.confluent.io/cloud/current/flink/concepts/schema-statement-evolution.html#query-evolution) and should be viewed within two folds depending of stateless or statefulness of the statement. The initial state of the process involves a pipeline of Flink SQL statements and consumers processing Kafka records from various topics. 
+The general strategy for query evolution is to replace the existing statement and the corresponding tables it maintains with a new statement and new tables. The process is described in [this Confluent Cloud product documentation](https://docs.confluent.io/cloud/current/flink/concepts/schema-statement-evolution.html#query-evolution) and should be viewed within two folds depending of stateless or statefulness of the statement.
 
 By principles any Flink DAG code is immutable, so statement needs to be stopped and a new version started! This is not as simple as it may look, as there will be impacts to any non-idempotent consumers. 
 
-The Flink SQL statements has limited parts that are mutables. In Confluent Cloud the principal name and compute pool metadata are mutable when stopping and resuming the statement. Developers may stop and resume a statement using Console, CLI, API or even Terraform scripts.
+The Flink SQL statement has limited parts that are mutables:
+
+* In Confluent Cloud the principal name and compute pool metadata are mutable when stopping and resuming the statement. 
+* Mutable primary key, watermark, column definition
+* Some table option: `ALTER TABLE SET()`
+
+Developers may stop and resume a statement using Console, CLI, API or even Terraform scripts.
 
 Here are example using confluent cli:
 
@@ -112,15 +125,14 @@ confluent flink statement resume $1 --cloud $(CLOUD) --region $(REGION)
 
 When a SQL statement is started, it reads the source tables from the beginning (or any specified offset) and the operators, defined in the statement, build their internal states. 
 
-Source operators use the latest schema version for key and value at the time of deployment. There is a snapshot of the different dependency configuration saved for the statement: the reference to the dependants tables, user-defined functions... 
+Source operators use the latest schema version for key and value definitions at the time of deployment. References to configuration, user defined functions,... as part of the statement metadata are saved with checkpoints.  
 
-Any modifications to these objects are not propagated to running statement, which means that:
+Any modifications to those objects are not propagated to any running statements, which means that:
 
 * A change to the schema of the source topic is not picked up by the running statement that references the topic.
 * Same applies to other objects in the catalog like watermark, UDF etc.
 
-First let review the schema definition evolution best practices for Flink processing.
-
+One of the major contributor of Flink statement changes, is the source schema update: The Flink statement is joining multiple tables and the schema of those table may change. Let review the schema definition evolution best practices for Flink processing.
 
 ### Schema compatibility
 
@@ -142,11 +154,57 @@ With FULL_TRANSITIVE, old data can be read with the new schema, and new data can
 
 Confluent Schema Registry supports Avro, Json or Protobuf, but Avro was designed to support schema evolution, so this is the preferred serialization mechanism to use.
 
-* [See demonstration](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/07-schema-refactoring)
+* [See schema refactoring demonstration](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/07-schema-refactoring) in this repository.
+* The compatability best practices apply to table definition in Flink. 
+    * Define default value for optional field in DDL
+        ```sql
+        CREATE TABLE my_table (
+            id BIGINT,
+            raw_status STRING,
+            -- Computed column acts as the column with a default value
+            status AS COALESCE(raw_status, 'PENDING')
+        )
+        ```
+    * Or in dbt model, the schema define the type and the SELECT part add the COALESCE
+        ```sql
+        select
+            id,
+            coalesce(status, 'pending') as status,
+            coalesce(updated_at, `$rowtime`) as updated_at
+        from {{ ref('src_orders') }}
+        ```
 
-### Handle multiple event types
+#### Schema evolution of a materialized table
 
-The [Confluent documentation](https://docs.confluent.io/cloud/current/flink/how-to-guides/multiple-event-types.html) presents how to support multiple event types in the same topic. This pattern adds risk to get frequent schema modificatipons and so statement evolution. To summarize this guide:
+Just add the new column (total_distance) to the table definition, by using ALTER MATERIALIZED, and redefined the full table.
+
+```sql
+CREATE OR ALTER MATERIALIZED TABLE dim_car_rides (
+  driver_id STRING NOT NULL,
+  total_rides BIGINT,
+  total_distance DOUBLE,   -- added in this new version
+  total_fare DOUBLE,
+  car_type STRING,
+  event_ts TIMESTAMP_LTZ(3),
+  WATERMARK FOR event_ts AS event_ts - INTERVAL '5' MINUTES,
+  PRIMARY KEY(driver_id) NOT ENFORCED
+)
+  START_MODE = RESUME_OR_FROM_BEGINNING
+ AS   SELECT
+    coalesce(driver_id, 'Dummy') as driver_id,
+    count(*) as total_rides,
+    sum(distance) as total_distance,
+    sum(fare) as total_fare,
+    coalesce(car_type, 'S') as car_type
+  FROM `raw_rides` group by driver_id, car_type;
+```
+
+* By default the START_MODE is RESUME_OR_FROM_BEGINNING, if the query needs to rebuild state use FROM_BEGINNING.  [See all start mode supported](https://docs.confluent.io/cloud/current/flink/reference/statements/create-or-alter-materialized-table.html#start-mode).
+* [See product documentation](https://docs.confluent.io/cloud/current/flink/how-to-guides/evolve-streaming-pipeline.html)
+
+#### Handle multiple event types
+
+The [Confluent documentation](https://docs.confluent.io/cloud/current/flink/how-to-guides/multiple-event-types.html) presents how to support multiple event types in the same topic. This pattern adds risk to get frequent schema modifications and so statement evolution. To summarize this guide:
 
 * The topic is using an envelop schema referencing existing schemas. 
 * When these schemas are registered in Schema Registry and used with the default TopicNameStrategy, Flink automatically infers the table structure
@@ -191,141 +249,153 @@ The [Confluent documentation](https://docs.confluent.io/cloud/current/flink/how-
 * For topics using RecordNameStrategy or TopicRecordNameStrategy, Flink initially infers a raw binary table.
 * [See multiple-event-type demonstration](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/07-1-multiple-event-types) in this repo.
 
-### 3.1- Recipe: Safely Upgrade a Flink Job Using Savepoints
-
-Upgrade a Production Flink Job with Savepoint (Minimal Downtime)
+### 3.1- Stateless Flink Job Upgrade
 
 #### Context
 
-Use this when you need to:
+Use this when you need to deploy a new version of an existing job that does not have state. As seen [previously](#schema-evolution-of-a-materialized-table), we should consider different approaches due to the underlying table and the changelog mode.
 
-* Deploy a new version of an existing job that **MUST PRESERVE** state (e.g., aggregations, keyed state).
-* Make compatible changes to the job graph (e.g., logic changes without breaking state schemas).
 
-#### Preconditions / Checklist
+#### Materialized Table Evolution
 
-* You understand whether the change is state compatible:
-    * No removal/renaming of stateful operators or registered state names.
-    * No incompatible serialization changes for keyed state / operator state.
-* You have:
-    * Access to Flink’s Web UI and/or CLI (or corresponding managed-service UI).
-    * Permissions to trigger savepoints and cancel/start jobs.
-* Checkpointing is healthy:
-    * Latest checkpoints successful.
-    * Checkpoint duration and size stable.
+<figure markdown='span'>
+![](./diagrams/stateless_MT_evolution.drawio.png)
+<caption>Figure 3: Stateless Materialized Table Evolution Process</caption>
+</figure>
 
-#### Inputs / Parameters
+1. The current/blue Materialized Table running, and having created the blue records from the resords of the sources
+1. Developers ALTER the Materialized Table amd CI/CD deploys a new version, at that time, the query engine processes the new green source records, and generates green records on the same topic. 
+1. Using RESUME_OR_FROM_BEGINNING, the flink source operators polling continues after the saved offsets. No duplicate. [See all start mode supported](https://docs.confluent.io/cloud/current/flink/reference/statements/create-or-alter-materialized-table.html#start-mode).
+1. Kafka consumer sees blue and green records. Green being the ones reflecting the changes done to the SQL logic
+1. Other downstream Flink statement may be modified too. Cascading the modification until reaching the leaves of any pipelines.
 
-* JOB_ID or stable job name.
-* SAVEPOINT_DIR (e.g., s3://my-bucket/flink/savepoints/...).
-* New artifact reference (e.g., Docker image tag, jar path).
-* Desired parallelism for the new version.
+#### Streaming Table Evolution
 
-#### Procedure
+For ^^stateless streaming statement evolution^^ the figure below illustrates the process:
 
-We assume that the blue records are processed end-to-end, and the upgrade process begins at a specific point, from where all green records to be processed.
-
-For ^^stateless statement evolution^^ the figure below illustrates the process:
-
+<figure markdown='span'>
 ![](./diagrams/stateless_evolution.drawio.png)
+<caption>Figure 4: Stateless Streaming Table Evolution Process</caption>
+</figure>
 
-**Figure: Stateless schema evolution process**
+1. The new statement version is deployed with a CTAS pattern and create a v2 table. It can process from a timestamp or an offset:
+    ```sql
+     CREATE TABLE dim_orders_v2
+        order_id BIGINT NOT NULL,
+        product_id BIGINT,
+        quantity BIGINT,
+        price DOUBLE,
+        cust_name STRING,
+        cust_dob STRING,
+        cust_cat STRING,
+        PRIMARY KEY (order_id)
+        DISTRIBUTED INTO 10 BUCKETS
+        AS
+        SELECT
+        coalesce(o.order_id, -1 ) as order_id
+        o.product_id,
+        o.quantity,
+        o.price,
+        c.name as cust_name,
+        c.dob as cust_dob,               -- new 
+        c.category as cust_cat,          -- new
+        FROM orders as o /*+ OPTIONS('scan.startup.mode' = 'timestamp', 'scan.startup.timestamp-millis' = '1717763226336') */
+        JOIN customers as c /*+ OPTIONS('scan.startup.mode' = 'timestamp', 'scan.startup.timestamp-millis' = '1717763226336') */
+        ON o.customer_id = c.id;
+    ```
 
-1. The blue statement, version 1, is stopped, and from the output, developer gets the last offset
-1. The green statement includes a DDL to create the new table with schema v2.
-1. The green DML statement, version 2, is started from the last offset or timestamp and produces records to the new table/topic
-1. Consumers are stopped. They have produced so far records to their own output topic with source from blue records.
-1. Consumers restarted with the new table name. Which means changing their own SQL statements, but now producing output with green records as source.
+    It runs to process the green and red records after the given timestamp or  partition/offset
 
+1. Consumers are stopped. They have processed blue and green records from v1 table. They change the source table version (v2), and may consume from end of green, so need to know on which offset they were. And they are restarted from those offet or timestamp.
+1. The current/blue statement, version 1, is stopped, even if the flink statement has processed red records, they are not duplicate.
 
-At a high level, stateless statements can be updated by stopping the old statement, creating a new one, and transferring the offsets from the old statement. As mentioned, we need to support FULL TRANSITIVE updates to add or delete optional columns/fields.
+If consumers are idempotent then they can reconsume from v2, and will process the duplicate green records.
 
+???+ info "Get statement offset and time"
+    For example using the CLI:
+    ```sh
+    # Stop a running statement
+    confluent flink statement stop dbt-streamhouse-src-customers-35926e  --environment env-.... --cloud AWS --region us-west-2
+    # Get information
+    confluent flink statement describe dbt-streamhouse-src-customers-35926e  --environment env-... --cloud AWS --region us-west-2
+    ```
 
-1. Trigger a Savepoint
-    * From UI/CLI, trigger a savepoint for the running job, specifying SAVEPOINT_DIR if required.
-    * Wait until the savepoint finishes successfully and record the savepoint path.
-1. Cancel the Job with Savepoint (Optional Depending on Platform)
-    * Either:
-        Cancel-with-savepoint in one operation, or
-        After savepoint completion, cancel the job gracefully.
-    * Confirm the job is no longer running.
-1. Deploy New Job Version from Savepoint
-    * Configure the new deployment with: Same job name (if your infra relies on it).
-    * fromSavepoint <savepoint-path> (or equivalent UI option).
-    * Updated artifact version.
-    * Make sure parallelism choices are valid for the state (e.g., beware of keyed state repartitioning).
+    we should get something like:
 
-1. Monitor Startup
-    * Watch logs and the Flink UI:  The job transitions to RUNNING.  No StateMigrationException or deserialization errors.
-    * Confirm that checkpointing restarts successfully.
-1. Post-Deploy Validation: For at least 10–30 minutes (depending on SLAs):
-    * Check key metrics: input rate, end-to-end latency, checkpoint status, backpressure.
-    * Validate downstream data (sanity checks, dashboards, or data-quality rules).
+    ```sh
+    | Compute Pool             | lfcp-z | 
+    | Status                   | STOPPED  |
+    | Status Detail            | This statement was stopped manually.
+    | Latest Offsets           | cdc.public.customers=partition:5,offset:16;partition:4,offset:11;partition:3,offset:12;partition:2 |
+    | Latest Offsets Timestamp | 2026-12-10 00:32:59 +0000 UTC
+    ```
 
+???+ info "Time window restart from a specific time"
+    Using time window, it may be relevant to restart from the beginning of the time window when the job was terminated. Which means using a `WHERE event_time > window_start_time_stamp` to get the records from the source table for an aligned time.
 
-
-#### Restart a statement from a specific time or offset
-
-Using time window, it may be relevant to restart from the beginning of the time window when the job was terminated. Which means using a `WHERE event_time > window_start_time_stamp` to get the records from the source table for an aligned time.
-
-Use the `/*+ options ` at the table level or a `set statement` for all the table to read from.
-
-```sql
-FROM orders /*+ OPTIONS('scan.startup.mode' = 'timestamp', 'scan.startup.timestamp-millis' = '1717763226336') */
-```
-
-For offset, the `status.latest_offsets` includes the lastest offset read for each partition. Note that reading from an offset is applicable only for stateless statements to ensure exactly-once delivery.
-or
-
-```sql
-SET `sql.tables.scan.startup.mode`= "earliest"
-```
-
-#### Rollback
-
-If you detect errors, anomalies, or instability:
-
-* Cancel the new job.
-* Restart the previous version from the same savepoint (or the last known good one).
-* Confirm successful restore and checkpointing before considering a new upgrade attempt.
+???+ info "From partition/offset"
+    For offset, when getting the `status.latest_offsets` includes the lastest offset read for each partition. Note that reading from an offset is applicable only for stateless statements to ensure exactly-once delivery.
 
 #### Gotchas
 
 * Incompatible changes to keyed state serialization often only show up at restore time; always test in staging with a copy of prod state before running this recipe in production.
-* If your platform supports “upgrade in place” semantics (e.g., via an operator or managed UI), integrate those flows but preserve this mental model: take consistent state → deploy new logic from that state → validate → rollback if needed.
+* Materialized table does not keep state across evolutions. 
 
-### 3.2 With incompatible state changes (state migration strategies).
+
+### 3.2- Stateful Flink Job Upgrade
+
 #### Context
-#### Preconditions / Checklist
-#### Inputs / Parameters
+
+A flink pipeline has state per primary key, or time windows.
+
+<figure markdown='span'>
+![](./diagrams/stateful_ctx.drawio.png)
+<caption>Figure 5: Stateful Context</caption>
+</figure>
+
+* Flink statements running stateful operators (joins, aggregations, `GROUP BY`, time windows, CEP) maintain internal `<key, value>` state over changelog streams. The sink table can be a streaming table or a materialized table.
+* Downstream consumers may be other Flink statements building their own state, or upsert sinks writing to Iceberg or JDBC tables.
+
+#### Pre-requisites
+
+* Allocate separate compute pools for each statement to ensure sufficient capacity during catch-up.
+* Kafka topic retention must be long enough for Flink to reprocess the necessary historical window.
+* Ensure source records and changelog history are preserved to rebuild state accurately.
+* Sink tables should use compaction and upsert changelog mode where appropriate.
+
 #### Procedure
 
-For ^^stateful statements^^, it is necessary to bootstrap from history, which the below process accomplishes:
+For ^^stateful statements^^, it is necessary to bootstrap state from historical records, as illustrated below:
 
+<figure markdown='span'>
 ![](./diagrams/stateful_evolution.drawio.png)
-
-**Figure: Stateful schema evolution process**
+<caption>Figure 6: Stateful Statement Evolution</caption>
+</figure>
 
 The migration process consists of the following steps:
 
-1. Create a DDL statement to define the new schema for `table_v2` which means topic v2.
-1. Deploy the new statement with the v2 name, starting from the earliest records to ensure semantic consistency for the blue records, when they are stateful, or from the last offset when stateless.
-1. Once the new statement is running, it will build its own state and continue processing new records. Wait for it to retrieve the latest messages from the source tables before migrating existing consumers to the new table v2. The old blue records will be re-emitted. While the new statement 
-1. Stop processing first statement.
-1. Halt any downstream consumers, retaining their offsets if those are stateless or idempotent, if they are stateful they will process from the earliest.
-1. Reconnect the consumers to the new table. For Flink statements acting as consumers, they will need to manage their own upgrades. To avoid duplicates or not missing records, the offset for the consumers to the new topic needs ot be carrefuly selected.
+1. Create a DDL statement to define the new schema for `table_v2` (backed by a new Kafka topic `v2`).
+1. Deploy the new statement with the `v2` name, starting from the earliest records (`scan.startup.mode = 'earliest-offset'`) to rebuild complete state from history.
+1. As the new statement runs, it reconstructs its internal state and catches up to real-time (green) records. Wait until it catches up to the source topic head before migrating downstream consumers to `table_v2`.
+1. Stop the original (v1) statement.
+1. Halt downstream consumers. If downstream jobs are stateless or write to idempotent sinks, retain their current offsets. If downstream jobs are stateful, they must also be upgraded (e.g., by deploying a `v2` version that bootstraps from earliest).
+1. Reconnect consumers to the new `v2` table. Downstream Flink statements must coordinate their upgrades to avoid duplicate or missing records.
 1. Once all consumers have migrated to the new output topic, the original statement and output topic can be deprovisioned.
 
-This process requires to centrally control the deployment of those pipelines.
+This process requires centralized coordination across pipeline deployments.
 
-Using Open Source Flink, creating a snapshot is one potential solution for restarting. However, if the DML logic has changed, it may not be possible to rebuild the DAG and the state for a significantly altered flow. Thus, in a managed service, the approach is to avoid using snapshots to restart the statements.
+In open-source Flink, creating a savepoint or snapshot is the standard mechanism for stateful restarts. However, if the SQL/DML query logic or DAG structure has changed significantly, restoring state from a savepoint may be incompatible. In such cases, bootstrapping a new statement from earliest offsets is the recommended pattern.
 
-Also when the state size is too large, consider separating the new statement into a different compute pool than the older one.
+When state size or catch-up volume is large, consider running the new statement in a separate compute pool to avoid starving the existing job.
 
+???+ info "Materialized Table"
+    As seen previously, the materialized table may be altered, and then when it has to build state, the START_MODE i set to FROM_BEGINNING. But as the sink table does NOT change, there is no v2, the consumers will get duplicates.
 
+    ![](./diagrams/stateful_MT_evolution.drawio.png)
 
-#### Rollback
-#### Gotchas
+    1. ALTER MATERIALIZED TABLE - FROM_BEGINNING
+    1. The query engine rebuild state and regenerate new state
+    1. Consumers need to be idempotent and be able to reprocess duplicates
 
 ## 4- Scaling Jobs
 
@@ -333,17 +403,17 @@ Also when the state size is too large, consider separating the new statement int
 
 #### Context
 
-You see sustained backpressure in the Flink UI or high operator utilization, and the job is falling behind (increasing end-to-end latency, growing Kafka lag, etc.).
+You observe sustained backpressure in the Flink UI or high operator utilization, and the job is falling behind (increasing end-to-end latency, growing Kafka lag, etc.).
 
-In Confluent Cloud for Flink it is possible to see some 'Compute Pool Exhausted' message on a query or with compute pool metrics. CFU is also correlated to the maximum number of statements that can run on a compute pool. Autoscaler can also need to scale above CFU max, and reports exhauted capability.
+In Confluent Cloud for Flink, you may see a "Compute Pool Exhausted" status on a statement or in compute pool metrics. CFUs also govern the maximum number of statements that can run within a pool. The autoscaler may attempt to scale above the pool's max CFU limit and report exhausted capacity.
 
 #### Preconditions / Checklist
 
 Check that:
 
-* The upstream system can support higher parallelism (e.g., Kafka topic partition count).
-* The Flink cluster has or can get enough resources (TaskManagers, CPU/memory).
-* Be sure to get telemetry on the Flink Cluster for CPU, network and disk I/O. 
+* The upstream system can support higher parallelism (e.g., sufficient Kafka topic partition count).
+* The Flink cluster has or can allocate enough resources (TaskManagers, CPU, memory).
+* Telemetry is available for cluster CPU, memory, network, and disk I/O.
 
 #### Inputs / Parameters
 
@@ -353,47 +423,47 @@ Check that:
 
 #### Procedure
 
-1. Identify Bottleneck Operators. In Flink UI, look at:
+1. Identify Bottleneck Operators: In the Flink UI, inspect:
     * Backpressure tab (which subtasks are under pressure).
     * Operator utilization and busy time.
-    * How much state does this pipeline have? 
-    * Confirm where the bottleneck actually is (source, transformation, sink).
-    * Verify checkpoint frequency, backend system performance.
+    * State size and checkpoint duration.
+    * The exact location of the bottleneck (source, transformation, sink).
+    * Checkpoint frequency and state backend performance.
 
-1. Verify External Constraints
+1. Verify External Constraints:
     * For Kafka sources:
-        * Ensure partitions ≥ desired parallelism.
-    * For sinks (databases, external systems) (Apache Flink, CP Flink):
-        * Check they can handle increased concurrency.
+        * Ensure partition count ≥ desired parallelism.
+    * For sinks (databases, external systems) in Apache Flink or CP Flink:
+        * Verify they can handle increased write concurrency.
 
-1. Plan Parallelism Change. Because job state is keyed, changing parallelism will usually require restart-from-savepoint:
+1. Plan Parallelism Change: Because job state is keyed, changing parallelism usually requires restarting from a savepoint:
     * Trigger a savepoint.
-    * Cancel job (if required by your environment).
-    * Redeploy job with higher parallelism, restoring from that savepoint.
+    * Cancel the job (if required by your environment).
+    * Redeploy the job with higher parallelism, restoring from that savepoint.
 
-1. Adjust Cluster Resources
+1. Adjust Cluster Resources:
     * If needed, scale out TaskManagers or underlying nodes/pods so that the job’s new parallelism can be scheduled.
-    * Update resource requests/limits to avoid CPU starvation or frequent OOMs.
-1. Deploy and Monitor
+    * Update resource requests/limits to avoid CPU starvation or frequent out-of-memory (OOM) errors.
+1. Deploy and Monitor:
     * Start the job from the savepoint with increased parallelism.
-    * Watch:
+    * Monitor:
         * Backpressure metrics.
-        * Throughput and lag.
-        * Checkpoint times (may change).
+        * Throughput and consumer lag.
+        * Checkpoint duration and alignment times.
 
 #### Validation
 
-* Backpressure should reduce or disappear on the previously hot operators.
-* End-to-end latency should drop or stabilize within target limits.
-* No new bottleneck should appear elsewhere (e.g., sinks).
+* Backpressure decreases or disappears on the previously saturated operators.
+* End-to-end latency drops or stabilizes within target limits.
+* No new bottlenecks appear elsewhere (e.g., at downstream sinks).
 
 #### Rollback
 
-If errors appear or performance worsens:
+If errors appear or performance degrades:
 
 * Cancel the new deployment.
-* Restore the previous parallelism from the same savepoint.
-* Reevaluate resource allocation or code hot spots before attempting scale-out again.
+* Restore the previous parallelism from the pre-scale savepoint.
+* Re-evaluate resource allocation or code hotspots before attempting to scale out again.
 
 
 ### 4.2- Recipe: Handling backpressure and hot keys
@@ -402,28 +472,28 @@ If errors appear or performance worsens:
 
 Use this recipe when backpressure persists after you have checked cluster or compute-pool capacity, or when one parallel subtask is near 100% busy while sibling subtasks are mostly idle (high data skew). Kafka lag, Messages Behind, and CFU exhaustion can be symptoms of skew, not only of undersizing.
 
-Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): raising parallelism does not redistribute work when a single key owns most of the traffic. Tuning guidance also states to fix skew before scaling — see [Flink Tuning on Kubernetes](flink_app_tuning.md#when-to-scale-what).
+Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): raising parallelism does not redistribute work when a single key owns most of the traffic. Tuning guidance also recommends resolving skew before scaling — see [Flink Tuning on Kubernetes](flink_app_tuning.md#when-to-scale-what).
 
 #### Preconditions / Checklist
 
 * Metrics available: Flink Web UI (OSS / CP Flink) or Query Profiler (Confluent Cloud).
-* You know which operators are keyed (`GROUP BY`, join keys, upsert / primary key, window key).
+* Keyed operators identified (`GROUP BY`, join keys, upsert / primary key, window key).
 * Kafka partition (bucket) counts for source topics are known.
 * Baseline recorded before changes: lag or Messages Behind, backpressure %, busy %, data skew %.
 
 #### Inputs / Parameters
 
-* Job or statement id, current parallelism, and keyed columns.
-* Observed skew and hottest subtask id (from UI or Query Profiler).
-* Chosen remediation: key enrichment, salting, two-phase aggregation, or repartition after keys are balanced.
+* Job or statement ID, current parallelism, and keyed columns.
+* Observed skew and hottest subtask ID (from UI or Query Profiler).
+* Chosen remediation: key enrichment, salting, two-phase aggregation, or repartitioning after keys are balanced.
 
 #### Procedure
 
-1. Confirm skew versus capacity
+1. Confirm skew versus capacity:
     * High skew plus one hot subtask: continue here.
     * All subtasks hot and low skew: use [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load).
 
-1. Locate the hot operator
+1. Locate the hot operator:
 
 === "Apache Flink / CP Flink"
 
@@ -433,7 +503,7 @@ Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): ra
 
     Open the statement Query Profiler and inspect backpressure, busyness, and skew at task and operator level. See [Query Profiler](../techno/ccloud-flink.md#query-profiler). Correlate with Messages Behind / pending records on the statement.
 
-1. Identify the hot key(s)
+1. Identify the hot key(s):
 
     Count records by the candidate key over a recent window (full-history counts can mislead during catch-up):
 
@@ -448,11 +518,11 @@ Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): ra
 
     Order by `record_count` descending and look for keys that dominate. For percentile / z-score classification, see [How to search for hot key?](../coding/flink-sql-2.md#troubleshooting-sql-statement-running-slow).
 
-1. Pick a remediation (ordered ladder)
+1. Pick a remediation (ordered ladder):
 
     Apply the lightest change that the business model allows:
 
-    1. Enrich the key / add a dimension when a second column is available and correct for the aggregation or join (composite `GROUP BY`, or `DISTRIBUTED BY HASH(k1, k2)` on sink tables). See [partition and distribution notes](../coding/flink-sql-1.md).
+    1. Enrich the key or add a dimension when a second column is available and correct for the aggregation or join (composite `GROUP BY`, or `DISTRIBUTED BY HASH(k1, k2)` on sink tables). See [partition and distribution notes](../coding/flink-sql-1.md).
     1. Salt hot keys for joins or aggregations: attach a salt, process locally, then merge on the original key. Example pattern (join on salted keys):
 
         ```sql
@@ -467,12 +537,12 @@ Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): ra
         Lab scripts: [code/flink-sql/04-2-joins/data_skew](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/04-2-joins/data_skew).
 
     1. Pre-aggregate or split hot-key traffic onto a dedicated statement or topic so the main keyed operator stays balanced.
-    1. Only after keys are more even, increase partitions and parallelism using [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load).
+    1. Only after keys are evenly distributed, increase partitions and parallelism using [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load).
 
-1. Deploy and verify
+1. Deploy and verify:
 
     * Logic or key changes on stateful statements follow statement evolution / savepoint practices in [§3 Upgrading Jobs Safely](#3-upgrading-jobs-safely).
-    * After deploy, watch skew %, backpressure, and lag for 10–15 minutes at steady state (not only during catch-up).
+    * After deployment, watch skew %, backpressure, and lag for 10–15 minutes at steady state (not only during catch-up).
 
 #### Validation
 
@@ -488,32 +558,32 @@ Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): ra
 #### Gotchas
 
 * Scaling past Kafka partition count does not raise source throughput; scaling a keyed operator does not help when one key owns the load.
-* Salt without a final merge breaks global aggregates and upsert semantics. Prefer matching upsert / primary key and bucket key where possible ([flink-sql-2](../coding/flink-sql-2.md#understand-the-physical-execution-plan-for-a-sql-query)).
+* Salting without a final merge breaks global aggregations and upsert semantics. Prefer matching upsert/primary keys and bucket keys where possible ([flink-sql-2](../coding/flink-sql-2.md#understand-the-physical-execution-plan-for-a-sql-query)).
 * Null and default keys (`NULL`, `''`, `0`, `'unknown'`) are classic hot keys; fix upstream or route them explicitly.
 * Temporary skew during catch-up or backfill can look like a permanent hot key — wait for steady state before changing keys.
 * Broader bottleneck triage (network, RocksDB, GC) remains in [§7.2](#72-identifying-bottlenecks-sources-network-rocksdb).
 
 ## 5- Backfills and Reprocessing
-### 5.1- Recipe: Replaying Kafka topics from older offsets.
+### 5.1- Recipe: Replaying Kafka topics from older offsets
 #### Context
 
-You need to recompute results for a historical period (e.g., due to a code bug or schema issue), typically from Kafka-based sources. Remember to always assess if state needs to be done from the earliest records or not, according to the retention period. Kafka retention should be set so Flink reprocessing will give the correct output.
+You need to recompute results for a historical period (for example, due to a bug or schema issue), typically from Kafka-based sources. Always assess whether state must be rebuilt from the earliest records or from a specific offset/timestamp, and ensure Kafka topic retention covers the entire backfill window.
 
 #### Preconditions / Checklist
-* Kafka (or equivalent) retains the data for the desired backfill window.
-* Downstream systems can accept re-ingestion or you have a separate backfill sink/topic.
-* You know whether: Backfill should coexist with production job, or should better stop production job, run backfill, then resume.
-* Access to `confluent` cli for Confluent Cloud
+* Kafka (or equivalent source) retains data for the desired backfill window.
+* Downstream systems can accept re-ingestion, or you have a separate backfill sink/topic.
+* Determine whether the backfill job should run alongside the production job or if the production job should be paused during backfill.
+* Access to the `confluent` CLI for Confluent Cloud.
 
 #### Inputs / Parameters
 * Source topics and partitions.
 * Time/offset range for backfill.
 
 === "Confluent Cloud"
-    Use the confluent cli or Flink statement REST API to get latest offsets and timestamp information.
+    Use the Confluent CLI or Flink statement REST API to retrieve latest offsets and timestamp information:
 
     ```sh
-    confluent flink statement describe <statmenent_name>
+    confluent flink statement describe <statement_name>
     ```
 
 * Desired output location (same sinks or separate backfill tables/topics).
@@ -521,12 +591,12 @@ You need to recompute results for a historical period (e.g., due to a code bug o
 
 #### Procedure
 
-1. Choose Backfill Strategy
-    * Separate backfill job: Same code base but different job name, reading from earlier offsets and writing to separate sinks.
-    * Repoint prod job: Temporarily rewind offsets and run against main sinks (riskier, requires idempotent sinks or dedupe).
+1. Choose Backfill Strategy:
+    * Separate backfill job: Same codebase with a distinct statement/job name, reading from earlier offsets and writing to dedicated backfill sinks.
+    * Repoint prod job: Temporarily rewind offsets and write into the primary sinks (riskier; requires idempotent sinks or downstream deduplication).
 
-1. Configure Source Start Position
-    * For Kafka, configure a start offset or timestamp (e.g., “start from timestamp T0”).
+1. Configure Source Start Position:
+    * For Kafka, configure a start offset or timestamp (e.g., “start from timestamp T0”):
         ```sql
         ...
             FROM transactions
@@ -537,130 +607,123 @@ You need to recompute results for a historical period (e.g., due to a code bug o
 
         ```
 
-    * Ensure the backfill job won’t auto-reset to latest if it hits errors.
+    * Ensure the backfill job will not auto-reset to latest if it encounters errors.
 
-1. Isolate or Protect Downstream
+1. Isolate or Protect Downstream:
     * Use dedicated output topics/tables for backfill where possible.
-    * If writing to prod sinks, ensure: Idempotency or deduplication and clear communication with consumers.
-1. Deploy Backfill Job
-    * Use a job configuration tuned for throughput (more parallelism, possibly looser latency constraints).
-    * Ensure checkpointing is still enabled (for large backfills) to allow restart.
-1. Monitor Runtime
-    * Monitor progress via Kafka lag and job metrics.
-    * Ensure not to starve the production job’s resources.
-1. Finalize
-    * When backfill completes: Either swap backfill data into prod tables (if using separate sinks) or mark backfilled period as complete.
-    * Turn off the backfill job.
+    * If writing to production sinks, ensure idempotency or deduplication and coordinate with downstream consumers.
+1. Deploy Backfill Job:
+    * Use a job configuration tuned for throughput (higher parallelism, possibly relaxed latency constraints).
+    * Ensure checkpointing is enabled (for large backfills) to allow recovery if interrupted.
+1. Monitor Runtime:
+    * Monitor progress via Kafka consumer lag and job metrics.
+    * Ensure the backfill job does not starve production resources.
+1. Finalize:
+    * When backfill completes: Swap backfill data into production tables (if using separate sinks) or resume normal processing.
+    * Stop and undeploy the backfill job.
 #### Validation
 
-* Check target sinks: Row counts, key distributions, and sample records match expectations.
-* Check that no prolonged performance impact occurred on prod clusters.
+* Verify target sinks: Row counts, key distributions, and sample records match expectations.
+* Confirm that no prolonged performance impact occurred on production clusters.
 #### Rollback / Contingency
-* If backfill misbehaves (e.g., wrong logic), stop job and discard backfill outputs if isolated.
-* For shared sinks, you may need a corrective cleanup step (e.g., delete or overwrite bad window).
+* If the backfill misbehaves (e.g., incorrect logic), stop the job and discard backfill outputs if isolated.
+* For shared sinks, execute a corrective cleanup step (e.g., delete or overwrite the affected time window).
 
-### 5.2- Running temporary backfill jobs vs. reusing production pipelines.
-#### Context
-#### Preconditions / Checklist
-#### Inputs / Parameters
-#### Procedure
-#### Rollback
-#### Gotchas
 
 ## 6- Monitoring & Alerting
 
 ### Context
 
-To monitor Apache Flink production jobs effectively, you must establish an external observability pipeline utilizing external tools like Prometheus, Grafana, Datadog or Splunk. While the built-in Flink Web UI is excellent for real-time triage, it does not provide the historical data tracking or advanced alerting infrastructure needed to catch performance regressions or state degradation.
+To monitor Apache Flink production jobs effectively, establish an observability pipeline using external tools such as Prometheus, Grafana, Datadog, or Splunk. While the built-in Flink Web UI is excellent for real-time triage, it does not provide the historical data tracking or advanced alerting infrastructure needed to catch performance regressions or state degradation.
 
-[Confluent Cloud Flink metrics](https://docs.confluent.io/cloud/current/flink/operate-and-deploy/monitor-statements.html) can be exported to any [third-party tools](https://docs.confluent.io/cloud/current/monitoring/third-party-integration.html) like Prometheus and Grafana. [See also the Metrics REST API](https://api.telemetry.confluent.cloud/docs/descriptors/datasets/cloud)
+[Confluent Cloud Flink metrics](https://docs.confluent.io/cloud/current/flink/operate-and-deploy/monitor-statements.html) can be exported to [third-party tools](https://docs.confluent.io/cloud/current/monitoring/third-party-integration.html) such as Prometheus and Grafana ([see also the Metrics REST API](https://api.telemetry.confluent.cloud/docs/descriptors/datasets/cloud)).
 
-[confluent-cloud-flink-workshop/flink-monitoring](https://github.com/confluentinc/confluent-cloud-flink-workshop/tree/master/flink-monitoring) includes a Grafana dashboard for Confluent Cloud for Apache Flink and local Grafana + Prometheus setup you can run with Docker. [See this repository deployment](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/cc-flink-monitoring)
+The [confluent-cloud-flink-workshop/flink-monitoring](https://github.com/confluentinc/confluent-cloud-flink-workshop/tree/master/flink-monitoring) repository includes a Grafana dashboard for Confluent Cloud for Apache Flink and a local Grafana + Prometheus setup runnable via Docker ([see deployment in this repository](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/cc-flink-monitoring)).
 
 
 #### Preconditions / Checklist
 
 === "Confluent"
-    * Confluent: Deploy statements into one to many compute pools
-    * Get a service account, and API key/secret to access metrics
-    * Configure Prometheus with your Confluent Cloud API key/secret and Flink resource IDs, or copy the config from the Confluent Cloud Metrics integration UI.
+    * Deploy statements into one or more compute pools.
+    * Obtain a service account and API key/secret with permissions to access metrics.
+    * Configure Prometheus with your Confluent Cloud API key/secret and Flink resource IDs, or copy the configuration from the Confluent Cloud Metrics integration UI.
 
 === "Apache Flink"
-    * Deploy a Flink Application
-    * Use Web UI
+    * Deploy a Flink application.
+    * Access the Flink Web UI.
 
-### 6.1- Key metrics to watch (checkpointing, backpressure, task failures, JVM).
+### 6.1- Key metrics to watch (checkpointing, backpressure, task failures, JVM)
 
 #### What to monitor in a custom Flink dashboard
 
-In  general the following are monitored for any product:
+In general, monitor the following core dimensions:
 
-* **Throughput / backlog**: num_records_in, num_records_out, num_records_in_from_topics, pending_records 
-* **Latency / timeliness:** current_input_watermark_milliseconds, current_output_watermark_milliseconds, max_input_lateness_milliseconds.  
-* **Failures / health:** io.confluent.flink/statement_status.  
- * **Task managers saturation:** assess CPU usage %. Above 80% change scaling parameter.
+* **Throughput / backlog:** `num_records_in`, `num_records_out`, `num_records_in_from_topics`, `pending_records`
+* **Latency / timeliness:** `current_input_watermark_milliseconds`, `current_output_watermark_milliseconds`, `max_input_lateness_milliseconds`
+* **Failures / health:** `io.confluent.flink/statement_status`
+* **TaskManager saturation:** Assess CPU usage %; scale when utilization exceeds 80%.
 
 
 === "Apache Flink"
-    * **Checkpoint** health serves as the absolute best proxy for the overall stability and throughput capacity of a stateful Flink application. 
-        * **lastCheckpointDuration:** Track spikes in checkpoint time. If duration grows close to the checkpoint interval, checkpoints will queue up and stall your pipeline.
-        * **lastCheckpointSize:** Alert on linear, uncontrolled growth over time. This usually flags a state leak, an unbounded window, or a missing TTL configuration on a state backend.
-        * **numberOfFailedCheckpoints:** This value should ideally stay at zero. Investigate failures quickly because a lack of completed checkpoints risks catastrophic data loss if a hardware failure occurs.
-        * **lastCheckpointAlignmentTime:** Monitor this value to identify uneven performance. High alignment times show that upstream operators are sending data at unbalanced speeds
+    * **Checkpoint health** is the most reliable proxy for the overall stability and throughput capacity of a stateful Flink application:
+        * **lastCheckpointDuration:** Track spikes in checkpoint duration. If duration approaches the checkpoint interval, checkpoints will queue up and stall the pipeline.
+        * **lastCheckpointSize:** Alert on continuous, uncontrolled growth over time. This typically indicates a state leak, an unbounded window, or a missing state TTL configuration.
+        * **numberOfFailedCheckpoints:** This value should remain at zero. Investigate failures immediately, as missing checkpoints risk data loss in the event of hardware failures.
+        * **lastCheckpointAlignmentTime:** Monitor this to identify uneven partition throughput. High alignment times indicate upstream operators are sending data at unbalanced speeds.
 
 === "Confluent Cloud"
-    * Checkpoints are not expose to end-users
-    * **Throughput / backlog**: io.confluent.flink/num_records_in, io.confluent.flink/num_records_out, io.confluent.flink/num_records_in_from_topics, io.confluent.flink/pending_records. 
-    * **Compute pool saturation:** compare current CFUs vs CFU limit for the pool; docs call this out as a best-practice alert. 
+    * Checkpoint internals are fully managed and not exposed directly to end users.
+    * **Throughput / backlog:** `io.confluent.flink/num_records_in`, `io.confluent.flink/num_records_out`, `io.confluent.flink/num_records_in_from_topics`, `io.confluent.flink/pending_records`.
+    * **Compute pool saturation:** Compare current CFUs against the CFU limit for the pool (recommended alert threshold).
 
-    The following fields are important to consider:
+    The following metrics are essential to monitor:
 
     | Field | Why to consider |
     | --- | --- |
-    | **Status** | Verify the state of the Flink query |
-    | **Statement CFU** | Server resource used by the statement. **one CFU may process a throughput of 1000+ Records per second (RPS)** |
-    | **Messages Behind** | Is the query behind, is there some backpressure applied. Messages Behind and Pending Records are the same metric with different names. This is the total amount of available records after the consumer offset in a Kafka partition across all operators|
-    | **num_records_in** | Total number of records this statement has received. |
-    | **Message out** | Rate of messages created by the query |
-    | **State Size** in GB | Keep it low, alert at 300+ GB | 
-    | **current_input_watermark_ms** | The last watermark this statement has received (in milliseconds) for the given table. |
-    | **current_output_watermark_ms** | The last watermark this statement has produced (in milliseconds) to the given table. |
-    | **cfu_minutes_consumed** | The number of how many CFUs consumed since the last measurement |
-    | **backpressure_time_ms_per_second** | The amount of milliseconds this task has spent being backpressured |
-    | **busy_time_ms_per_second** | The amount of milliseconds this task has spent being busy |
+    | **Status** | Verifies the operational state of the Flink query |
+    | **Statement CFU** | Server resources used by the statement. **One CFU can typically process 1,000+ records per second (RPS)** |
+    | **Messages Behind** | Indicates if the query is falling behind or under backpressure. "Messages Behind" and "Pending Records" represent the same metric: total unconsumed records across source partitions |
+    | **num_records_in** | Total number of records this statement has received |
+    | **num_records_out** | Rate and count of messages produced by the query |
+    | **State Size (GB)** | Total managed state volume (keep low; alert when exceeding thresholds such as 300+ GB) |
+    | **current_input_watermark_ms** | The latest watermark timestamp received (in milliseconds) for the given table |
+    | **current_output_watermark_ms** | The latest watermark timestamp produced (in milliseconds) for the given table |
+    | **cfu_minutes_consumed** | Cumulative CFU minutes consumed since the last measurement |
+    | **backpressure_time_ms_per_second** | Milliseconds this task spent backpressured per second |
+    | **busy_time_ms_per_second** | Milliseconds this task spent actively processing per second |
 
 
-    Look at the statement status, consider failed, pending, degraded. Some issues are recoverables, some not:
+    Monitor statement status (`FAILED`, `PENDING`, `DEGRADED`). Some failures are recoverable automatically, while others require intervention:
 
     | | Recoverable | Non-recoverable |
     | --- | --- | --- |
-    | **User** | Kafka topic deletion, loss of access to cloud resources | De/Serialization exception, arithmetic exception, any exception thrown in user code |
-    | **System** | checkpointing failure, networking disruption |  |
-    | **Actions** | If recovery takes a long time or fails repeatedly, and if this is a user execption, the message will be in the status.detail of the statement, else the user may reach to the support. | User needs to fix the query or data. |
+    | **User** | Kafka topic deletion, loss of access to cloud resources | Deserialization/serialization exception, arithmetic exception, unhandled user code exception |
+    | **System** | Checkpointing failure, transient networking disruption | Persistent hardware or cluster infrastructure failure |
+    | **Actions** | If recovery fails repeatedly and the error is a user exception, inspect the statement's `status.detail` message. For persistent infrastructure errors, contact Confluent Support | User must fix the query or bad data |
 
-    Be sure to enable cloud notifications and at least monitor topic consumer lag metric. As a general practices, monitoring for `current_cfus vs cfu_limit` to avoid exhaustion of compute pools.  
+    Enable cloud notifications and monitor consumer lag metrics. As a general best practice, alert on `current_cfus` approaching `cfu_limit` to prevent compute pool exhaustion.
 
-    The `flink/pending.records` is the most important metrics to consider. It corresponds to consumer lag in Kafka and “Messages Behind” in the Confluent Cloud UI. Monitor for high and increasing consumer lag.
+    The `io.confluent.flink/pending_records` metric is critical: it corresponds to Kafka consumer lag and "Messages Behind" in the Confluent Cloud UI. Alert on sustained or growing lag.
 
-    At the Statement level we can get the following metrics over time:
+    At the statement level, metrics can be tracked over time:
 
     ![](../techno/images/statement_metrics.png)
 
-    Max CFU per compute pools is a soft limit, but a hard limit per statement. This is not possible to set a limit of resource per statement, but it is still capped in the control plane. 
+    The maximum CFU capacity configured on a compute pool acts as a boundary for all statements running within it. While individual statements cannot have explicit resource limits set manually, statement scaling is managed and bounded by the control plane.
 
-### 6.2 Baseline dashboards and alerts.
+### 6.2 Baseline dashboards and alerts
 
 #### Inputs / Parameters
 
 #### Procedure
 
-1. [Define new integration](https://confluent.cloud/settings/metrics/integrations?integration=prometheus) to monitoring platform. 
-1. For Metrics REST API access, build a bearer token from the Key ID as the username and the Key Secret as the password.
-1. [Locally] Start docker compose. [See the example in the deployment folder]()
+1. [Configure a metric integration](https://confluent.cloud/settings/metrics/integrations?integration=prometheus) for your monitoring platform.
+1. For Metrics REST API access, construct a bearer token using the Key ID as the username and Key Secret as the password.
+1. [Locally] Start Docker Compose ([see the example in the deployment folder](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/cc-flink-monitoring)).
 
 #### Gotchas
 
-* Some metrics over different time periods may not be accurate: for example looking at the `Last 24 hours` of message in and message out per minute, will have different value that the `last 6 hours`. This is due to bining the message aggregation. The lower is the time period the more it is accurate. 
+* Metric values over different time windows may reflect different roll-up bucket resolutions: for example, viewing "Last 24 hours" vs. "Last 6 hours" may show slightly different peak rates due to metric binning/downsampling. Shorter time windows provide finer granularity.
 
 ## 7- Performance Testing
 
@@ -668,65 +731,63 @@ In  general the following are monitored for any product:
 #### Context
 Load testing Apache Flink applications requires a shift from traditional request-response testing to a stream-centric approach. Instead of testing concurrent users, you are testing **sustained throughput, event-time latency, and state stability** under pressure.
 
-As any performance test, it is very import to decide what you’re optimizing for. Pick a primary goal per test run, which could be:
+As with any performance test, clearly define what you are optimizing for. Choose a primary goal per test run, such as:
 
-* Throughput (RPS / MBps) per Flink Application and per Kafka topic
-* End‑to‑end latency: from source event time to sink
-* Resource efficiency: CPU utilization state size, disk IO, network IO 
+* Throughput (RPS / MBps) per Flink application and per Kafka topic
+* End‑to‑end latency: from source event time to sink emission
+* Resource efficiency: CPU utilization, state size, disk I/O, network I/O
 
-If we take a classical shift left real-time processing architecture where Kafka topics and Flink jobs are used for building bronze, silver and gold records, it is possible to measure timestamps at different level:
+In a classic shift-left real-time processing architecture where Kafka topics and Flink jobs build bronze, silver, and gold records, timestamps can be measured at multiple stages:
 
 <figure markdown="span">
 ![](./images/perf_test_basic.drawio.png)
 </figure>
 
-This diagram is important to support discussions about what latency means, and what and where to measure.
+This diagram supports discussions regarding latency definitions and measurement points:
 
-* Throughput Testing
-    * As a baseline, the current benchmark, gave us that Flink can process ~10,000 records per second per CPU core. This baseline may decrease with larger messages, bigger state, key skew, or high number of distinct keys.
-    * Measure maximum processing rate (events/second)
-    * Evaluate parallel processing capabilities
+* **Throughput Testing:**
+    * As a rule of thumb, benchmarks show that Flink can process ~10,000 records per second per CPU core. Throughput may decrease with larger record payloads, complex state, key skew, or high cardinality.
+    * Measure maximum processing rate (events/second).
+    * Evaluate parallel processing capabilities.
 
-* Latency Testing
+* **Latency Testing:**
+    * Measure end-to-end processing latency from source event time to sink.
 
-    * Measure end-to-end processing latency
+* **Scalability Testing:**
+    * Test horizontal scaling by assessing CFU increases up to limits, and evaluate when statements should be split.
+    * Evaluate JobManager performance under load.
+    * Test with increasing data volumes.
+    * Monitor resource utilization.
 
-* Scalability Testing
+**Key metrics to track:**
 
-    * Test horizontal scaling by assessing CFU increase up to the limit, control those statements to assess if we need to split them.
-    * Evaluate job manager performance
-    * Test with increasing data volumes
-    * Monitor resource utilization
+* Timestamp when the Flink job is submitted
+* Timestamps when Flink SQL statement deployment starts and finishes
+* Time taken to clear accumulated backlog/lag
+* Messages processed per second per Flink statement
+* End-to-end event-time latency from source ingestion to sink emission
 
-**Some Metrics to consider:**
-
-* Get time stamp when the Flink job is created
-* Time stamp when the Flink SQL statement deployment is started and finished
-* Time stamp when the LAG is processed
-* Number of message per second processed per Flink statement
-* Time stamp from source to destination for a given transaction
-
-The following figures represents the different components for performance testing to deploy according to the target platform:
+The following diagrams illustrate test architectures for each target platform:
 
 === "Confluent Cloud"
-    For Confluent Cloud the network may be part of the equation, depending on where you run the producer and consumer to measure performance. 
+    For Confluent Cloud, network placement of producers and consumers is a factor in latency measurements.
 
     ![](./diagrams/cc-perf-test.drawio.png)
 
-=== "Apache Flink/ Confluent Platform Java App"
+=== "Apache Flink / Confluent Platform Java App"
     ![](./diagrams/flink-java-perf-test.drawio.png)
 
-=== "Confluent Platform/ Flink OSS - SQL"
+=== "Confluent Platform / Flink OSS - SQL"
     ![](./diagrams/k8s-flink-sql-perf-test.drawio.png)
 
-#### The following baseline abacus are used
+#### Sizing Baselines & Heuristics
 
 * Typical Flink node configuration:
-    * 4 CPU cores with 16GB memory
-    * Should process 20-50 MB/s of data
-    * Jobs with significant state benefit from more memory
-* Scaling Strategy: Scale vertically before horizontally
-* Latency Impact on Resources: Lower latency requirements significantly increase resource needs:
+    * 4 CPU cores with 16 GB memory
+    * Target throughput: 20–50 MB/s of data
+    * Jobs with significant state benefit from additional memory
+* Scaling strategy: Scale vertically before scaling horizontally.
+* Latency impact on resources: Tighter latency requirements increase resource demands:
     * Sub-500ms latency: +50% CPU, frequent checkpoints (10s), boosted parallelism
     * Sub-1s latency: +20% CPU, extra buffering memory, 30s checkpoints
     * Sub-5s latency: +10% CPU, moderate buffering, 60s checkpoints
@@ -736,35 +797,35 @@ The following figures represents the different components for performance testin
 
 #### Preconditions / Checklist
 
-You need to have access to:
+You need access to:
 
-* **Kafka cluster** with 1-3 topics, 42 partitions - Kafka cluster size is a minimum of 3 nodes.
-* **Data generator**  producer apps able to send 1-7kb messages at a 40-500k messages / sec. The goal is to have a lot of unique keys (30G) to generate big 210GB of state. As part of the testing, there will be joins operator, so the schema should include foreign keys. For platform test, a schema may look like:
+* **Kafka cluster:** 1–3 topics with sufficient partitions (e.g., 42 partitions across at least 3 broker nodes).
+* **Data generator:** Producer applications capable of generating 1–7 KB messages at rates of 40k–500k records/sec. The goal is high key cardinality to exercise state backends (e.g., up to hundreds of gigabytes of state). When testing join operators, schemas must include corresponding foreign keys. A sample test schema:
     ```json
     timestamp: long - unix timestamp
     record_id: long - incrementing record number
     user_id: long - for something to key by
     cat_id: long – for something else to key by
     group_id: long – for more to key by
-    payload: string – to make a record big or large. 
+    payload: string – to make a record big or large.
     ```
 
-    You can use the producer performance test `Kafka-producer-perf-test.sh` to simulate load on a Kafka topic. The tool is located in the bin/ directory of your Kafka installation.  [See the Confluent video for Kafka producer hands-on](https://developer.confluent.io/courses/architecture/producer-hands-on).
+    You can use `kafka-producer-perf-test.sh` (located in the `bin/` directory of your Kafka installation) to simulate load on a Kafka topic ([see Confluent Kafka producer hands-on guide](https://developer.confluent.io/courses/architecture/producer-hands-on)).
 
-* Some Flink job to use as benchmark, for platform sizing purpose, or the real production flink job for job performance asssessment. Use a small set of canonical queries that mirror real jobs and map to known internal benchmarks:
-    * Stateless 1:1 transform: baseline max throughput; typically Kafka IO/partitions are the bottleneck, not Flink 
-    * CPU‑heavy stateless transform (e.g., string/JSON/UDF heavy): traditionally it is CPU bound 
-    * Joins & aggregations with realistic key cardinality and state size: state access pattern dominates throughput.
-    * If you use remote UDFs, include a UDF‑heavy workload; be aware that batching and RPC overhead dominate there 
+* **Benchmark Flink jobs:** Use canonical queries that reflect target production workloads:
+    * Stateless 1:1 transform: Baseline maximum throughput; Kafka I/O or partitions are typically the limiting factor, not Flink.
+    * CPU-intensive stateless transform (e.g., JSON parsing, heavy regex, or scalar UDFs): Typically CPU-bound.
+    * Joins and aggregations with realistic key cardinality and state size: State backend access patterns dominate throughput.
+    * Remote UDF workload: Measures RPC and network serialization overhead.
 
-* Be sure to have metrics and dashboard in place.
+* Telemetry, metrics export, and Grafana dashboards configured.
 
 #### Procedure
 
-1. Create Kafka Topics for Test
-1. Calibrate data generator
-1. Launch benchmarking job
-    * Example of SQL query for stateful processing:
+1. Create Kafka topics for testing.
+1. Calibrate the data generator.
+1. Launch the benchmarking job.
+    * Example SQL query for stateful window processing:
         ```sql
          INSERT INTO SinkTable
                 SELECT
@@ -783,16 +844,16 @@ You need to have access to:
                 GROUP BY `user_id`, `window_start`, `window_end`;
         ```
 
-1. Use Flink Console to assess job metrics
-1. Use Grafana dashboard
-1. Validating the disk speed for worker node
+1. Monitor job metrics via the Flink Console / Web UI.
+1. Inspect system metrics in Grafana.
+1. Validate worker node disk and network I/O throughput.
 
 #### Gotchas
 
-* [See Apache Flink performance tuning chapter](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/table/tuning/)
-* [See the end-to-end demonstration for perf testing in this repo.](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/perf-testing)
+* [See Apache Flink performance tuning documentation](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/table/tuning/).
+* [See the end-to-end performance testing demo in this repo](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/perf-testing).
 
-### 7.2- Identifying bottlenecks (sources, network, RocksDB).
+### 7.2- Identifying bottlenecks (sources, network, RocksDB)
 #### Context
 
 Use this recipe when throughput or latency SLOs are missed and the root cause is unclear. Symptoms include sustained backpressure, growing checkpoint duration, or single subtasks at 100% utilization while others are idle.
@@ -820,7 +881,7 @@ Revert the last configuration change; redeploy from savepoint if stateful.
 * Scaling parallelism before fixing hot keys wastes resources.
 * See [Architecture cookbook](../architecture/cookbook.md) for metric definitions.
 
-### 7.3- GC/memory tuning, network/shuffle tuning.
+### 7.3- GC/memory tuning, network/shuffle tuning
 #### Context
 
 Use when TaskManagers show GC pauses, OOMKilled events, or shuffle-related backpressure with low CPU. These issues often trace to misaligned Flink process memory, managed memory, or network buffer settings on Kubernetes.
@@ -849,9 +910,9 @@ Revert memory and network settings; redeploy from savepoint if required.
 
 ## 8- Common Incident Recipes
 
-See Confluent Product documentation for [troubleshoot Flink SQL statements](https://docs.confluent.io/cloud/current/flink/operate-and-deploy/query-profiler.html#troubleshoot-flink-sql-statements) and [how to guide - Resolve common query problems.](https://docs.confluent.io/cloud/current/flink/how-to-guides/resolve-common-query-problems.html)
+See the Confluent documentation on [troubleshooting Flink SQL statements](https://docs.confluent.io/cloud/current/flink/operate-and-deploy/query-profiler.html#troubleshoot-flink-sql-statements) and the how-to guide on [resolving common query problems](https://docs.confluent.io/cloud/current/flink/how-to-guides/resolve-common-query-problems.html).
 
-### 8.1 Job stuck in “restarting” or “failing” loop.
+### 8.1 Job stuck in “restarting” or “failing” loop
 #### Context
 
 A job repeatedly fails and auto-restarts due to its restart strategy, causing instability and potentially thrashing external systems.
@@ -867,24 +928,24 @@ A job repeatedly fails and auto-restarts due to its restart strategy, causing in
 
 #### Procedure
 
-1. Pause/Limit Damage if Needed
-    * If the job is causing harm (e.g., hammering a DB, producing corrupt data), consider:
-        * Lowering restart frequency temporarily (update restart strategy), or
-        * Cancelling the job until you understand the issue.
-1. Identify Root Error
-    * From Flink UI or logs, capture the exception causing the failure.
-        * Is it data-related (bad record)?
-        * External system (timeout, 429/500 responses)?
-        * Program bug (NPE, etc.)?
-1. Classify Incident
-    * Data/record issue: maybe a single poison pill message.
-    * Infrastructure issue: external system down/slow.
-    * Code bug: deterministic exception for some input.
-1. Choose Temporary Mitigation
-    * Data/record issue: Implement dead-letter queue mechanism or filtering, redeploy job.
-    * Infrastructure issue: Throttle load, increase timeouts, or temporarily disable sink.
+1. Pause or Limit Impact if Needed:
+    * If the job is causing harm (e.g., hammering a database or producing corrupt data), consider:
+        * Lowering restart frequency temporarily (updating restart strategy), or
+        * Cancelling the job until you identify the root cause.
+1. Identify Root Cause Error:
+    * From the Flink UI or logs, capture the exception causing the failure:
+        * Is it data-related (poison pill record)?
+        * External system error (timeout, HTTP 429/500 responses)?
+        * Program bug (NPE, arithmetic error, etc.)?
+1. Classify Incident:
+    * Data/record issue: Single poison pill message or schema mismatch.
+    * Infrastructure issue: External system downstream or slow.
+    * Code bug: Deterministic exception on specific inputs.
+1. Choose Temporary Mitigation:
+    * Data/record issue: Implement dead-letter queue mechanism or filtering; redeploy job.
+    * Infrastructure issue: Throttle load, increase timeouts, or temporarily pause the sink.
     * Code bug: Hotfix code in staging → redeploy from last savepoint.
-1. Redeploy from Last Known Good State
+1. Redeploy from Last Known Good State:
     * Use the most recent successful checkpoint or savepoint before the incident.
     * Ensure that the new version handles the problematic condition.
 
@@ -893,12 +954,12 @@ A job repeatedly fails and auto-restarts due to its restart strategy, causing in
 * Alerts for repeated failures clear.
 #### Rollback
 
-If hotfix fails, roll back to last known good version with a mitigation that avoids the triggering condition (e.g., filtering the offending key).
+If the hotfix fails, roll back to the last known good version with a mitigation that avoids the triggering condition (e.g., filtering the offending key).
 
 ### 8.2- Recipe: Handling Persistent Checkpoint Failures
 #### Context
 
-You’re seeing alerts that a job’s checkpoints are failing for several consecutive attempts, or the Flink UI shows repeated checkpoint failures. Prolonged failure threatens your ability to recover reliably and meet recovery SLOs.
+You are seeing alerts that a job’s checkpoints are failing for several consecutive attempts, or the Flink UI shows repeated checkpoint failures. Prolonged failure threatens your ability to recover reliably and meet recovery SLOs.
 
 #### Preconditions / Checklist
 Access to:
@@ -911,52 +972,52 @@ Access to:
 
 * Job name / JOB_ID.
 * Time window of failures.
-* Checkpoint directory URI (from job config).
+* Checkpoint directory URI (from job configuration).
 #### Procedure
 
-1. Inspect Failure Reason in Flink UI:  In the job’s Checkpoints tab, open a failed checkpoint and note the error:
+1. Inspect Failure Reason in Flink UI: In the job’s Checkpoints tab, open a failed checkpoint and review the error message:
     * Storage-related (e.g., permission denied, quota exceeded).
     * Timeout / slow I/O.
     * Operator-specific errors during snapshot.
     * Serialization errors.
 1. Check Storage Health: If errors mention the state backend or filesystem:
     * Attempt a small write/read manually to the checkpoint directory from a node or pod with similar permissions.
-    * Verify IAM/ACLs, quotas, and recent infra changes.
-1. Check Operator Logs
+    * Verify IAM/ACLs, quotas, and recent infrastructure changes.
+1. Check Operator Logs:
     * Look for stack traces near checkpoint failure times.
-    * If a specific operator is failing snapshot, note which one (e.g., custom sink, third-party connector).
+    * If a specific operator fails during snapshotting, note which one (e.g., custom sink, third-party connector).
 
-1. Validate Checkpointing Configuration
-    * Are you trying to checkpoint too frequently for your workload?
-    * Compare: 1/ Checkpoint interval vs. average checkpoint duration. 2/ Size of checkpoints (state size growth trend).
-1. Immediate Stabilization Options. Depending on what you found:
-    * Storage issue: fix permissions/quotas; once resolved, checkpointing should resume without job restart.
-    * Timeout / too heavy:
+1. Validate Checkpoint Configuration:
+    * Compare checkpoint interval against average checkpoint duration.
+    * Review state size growth trends.
+1. Immediate Stabilization Options: Depending on what you found:
+    * Storage issue: Fix permissions/quotas; once resolved, checkpointing should resume without restarting the job.
+    * Timeout or high I/O latency:
         * Temporarily increase checkpoint timeout.
-        * Increase interval to reduce pressure.
+        * Increase checkpoint interval to reduce pressure.
     * Operator-specific bug:
         * Decide whether to temporarily disable that operator, hotfix its code, or deploy a version that bypasses the failing path.
-1. When Job is Unstable: Consider taking a manual savepoint (if still possible) or stopping ingest (e.g., pausing Kafka consumer, if your environment supports it), then restarting from the last successful checkpoint/savepoint.
+1. Stabilize Failing Jobs: If the job remains unstable, take a manual savepoint (if possible) or pause upstream ingest, then restart from the last successful checkpoint/savepoint.
 
 #### Validation
 
-* Check that new checkpoints complete successfully over at least a few consecutive attempts.
+* Verify that new checkpoints complete successfully over several consecutive attempts.
 * Monitor checkpoint duration and size for stability.
 
 #### Rollback / Contingency
 
-If your configuration changes worsen things:
+If your configuration changes worsen performance:
 
 * Revert checkpoint interval/timeout to previous values.
-* If no quick fix is available, escalate: consider pausing job input or taking it offline with communication to downstream consumers.
+* If no quick fix is available, escalate: consider pausing job input or taking the job offline with communication to downstream consumers.
 
 #### Gotchas
 
-* Changes in upstream schema or data volume spikes can indirectly cause checkpoint issues (e.g., bigger state, slower snapshots).
-* If using a shared object store, another workload may have changed performance characteristics.
+* Changes in upstream schema or data volume spikes can indirectly cause checkpoint issues (e.g., larger state, slower snapshots).
+* If using a shared object store, another concurrent workload may have altered storage performance characteristics.
 
 
-### 8.3 State corruption or version mismatch.
+### 8.3 State corruption or version mismatch
 #### Context
 #### Preconditions / Checklist
 #### Inputs / Parameters
@@ -968,7 +1029,7 @@ If your configuration changes worsen things:
 
 #### Context
 
-With a higher level of abstraction, the tools to assess SQL statements executions are different then pure Java based streaming processing. In this section we will review the practices and tools to assess Flink SQL statement in the context of Confluent Cloud in general and self-managed Flink deployment when relevant.
+With higher levels of abstraction, diagnosing SQL statement execution differs from debugging Java-based DataStream applications. This section reviews tools and practices for troubleshooting Flink SQL statements in Confluent Cloud and self-managed environments.
 
 ##### Statement Lifecycle
 
@@ -983,29 +1044,29 @@ With a higher level of abstraction, the tools to assess SQL statements execution
 
 #### Preconditions / Checklist
 
-* For Confluent Cloud: access to the console and being able to use Flink workspace
+* For Confluent Cloud: Access to the Cloud Console and Flink Workspace permissions.
 
-#### Inputs 
+#### Inputs
 
-The following components are used for assessing Flink statement issues
+The following tools and views help diagnose Flink SQL statement issues:
 
-* Cloud Console -> Flink for Statements list and status per statement. In this view the important columns are:
+* **Statements list view:** Displays status across statements. Key columns include:
     * Status: Current state
     * Messages Behind: Consumer lag (0 = healthy, growing = problem)
     * Messages In/Out: Throughput + source/sink watermarks
     * CFU: Resource consumption
-    * Time Created: How long it's been running
+    * Time Created: How long it has been running
 
     ![](./images/statement_list.png)
 
-* Cloud Console -> Flink Detail panel to assess current metrics for a given statement. Same metrics as above with time plotting figures.
+* **Statement Detail view:** Provides real-time and historical metric charts for a selected statement:
     ![](./images/statm-detail-view.png)
 
-    * Assess the watermark progression
-    * Review the CFU consumption over time to assess scaling capability. When there is high CFU usage with low throughput, it demonstrates a query ineffiency. 
+    * Assess watermark progression
+    * Review CFU consumption over time. High CFU usage paired with low throughput typically indicates query inefficiency or data skew.
 
-* Query Profiler (real-time visual monitoring)
-* Run `EXPLAIN `query to get the execution plan: Flink shows the Physical Plan of the query, which comprises all the operators Flink will use to execute your query. Look at operators with  potentially state-intensive which has no TTL applied, like joins:
+* **Query Profiler:** Visual representation of the physical execution DAG showing operator-level metrics (backpressure, busyness, skew).
+* **Run `EXPLAIN`:** Inspect the physical execution plan to identify state-intensive operators without state TTL (e.g., unbounded stream joins):
     ```
     [8] StreamJoin
     Changelog mode: append
@@ -1017,8 +1078,31 @@ The following components are used for assessing Flink statement issues
 * Metrics API
 * Snapshot queries for state inspection
 
+
+## 9- Understanding the Flink UI
+
+#### Context
+The Flink Web UI is essential for debugging and inspecting misbehaving jobs.
+
+The Flink Web UI is described in detail in [David Anderson's article on the Flink Web UI](https://developer.confluent.io/courses/apache-flink/web-ui-exercise/), the official Apache Flink Web UI documentation, and the guide on [understanding execution plans with EXPLAIN](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/table/sql/explain/).
+
+#### Preconditions / Checklist
+In open-source Flink, the Web UI is available once the cluster is running (default local URL: [http://localhost:8081](http://localhost:8081)).
 #### Procedure
-* Identify the common patterns:
-    
-#### Rollback
-#### Gotchas
+The Web UI provides the following key views and metrics:
+
+* **TaskManagers view:** Displays active TaskManagers (worker nodes) and available Task Slots.
+* **Jobs view:** Shows running and completed jobs. The interactive job graph displays the tasks executing operators in the DAG, matching the `EXPLAIN` execution plan.
+* **Task metrics:** Key indicators include **backpressure, busyness, and data skew**:
+    * **Backpressure:** The percentage of time a subtask was blocked from emitting records because downstream subtasks were saturated. `Backpressured max` indicates the maximum backpressure across all parallel subtasks over the sample window.
+    * **Busyness:** The percentage of time subtasks spent actively processing records during the window.
+    * **Data Skew:** Measures variance in throughput across parallel subtasks (100% indicates severe skew where a single subtask handles all traffic).
+* **Checkpoints:** View checkpoint history, alignment duration, and state size trends.
+* **Backpressure tracker:** Identify bottleneck operators in the DAG.
+* **Watermarks:** Track event-time progression per partition and operator.
+* **Logs and thread dumps:** Access JobManager and TaskManager logs directly.
+
+Network metrics (Bytes Received / Records Received) measure internal network shuffle between TaskManagers, not external source/sink I/O.
+
+In Confluent Cloud, the Query Profiler provides equivalent observability directly within the Statement detail view:
+![](./images/query-profiler.png)

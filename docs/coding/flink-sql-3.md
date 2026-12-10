@@ -6,6 +6,7 @@ tags: [flink, sql]
 type: article
 compiled: false
 ---
+
 # Materialized Tables
 
 ## Current Challenges
@@ -22,11 +23,11 @@ Materialized Tables includes the following elements:
 ![](./diagrams/MT-elements.drawio.png){ width=400 }
 </figure>
 
-* **Schema Definition:** derived or user defined, the same way as other Flink Table.
-* **Query definition:** the business logic to process the input data to output table.
+* **Schema Definition:** derived or user defined, the same way as other Flink Table, via DDL, CTAS, or dbt yaml schema.
+* **Query definition:** the business logic to process the input data to output table (DML and dbt model). (statement set is not supported)
 * **Refresh mode:** FULL(scheduled Flink batch job) or CONTINUOUS (run a Flink job to update the content of the table). This setting is inferred from the data freshness configuration
 * **Data freshness:** the maximum amount of time that the MT content should lag behind updates to the base tables. Defaulted to 3 minutes for CONTINUOUS mode (= checkpoint frequency) & 1h for FULL mode (batch schedule).
-* **start mode:** to control the reprocessing: resume from the previous job's position, process only new data, reprocess from the beginning, from a specific timestamp, or from a relative interval like FROM_NOW('7' DAY)
+* **Start mode:** to control the reprocessing: resume from the previous job's position, process only new data, reprocess from the beginning, from a specific timestamp, or from a relative interval like FROM_NOW('7' DAY)
 
 The query results are updated to the materialized table continuously, while in FULL mode, the query results overwrite the materialized table each time.
 

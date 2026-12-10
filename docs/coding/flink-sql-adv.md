@@ -62,16 +62,31 @@ A demonstration pipeline:
 ![](./diagrams/d16_flow.drawio.png)
 
 
-## Lightning Queries
+## Lightning Tables
 
-[Lightning Queries](https://docs.confluent.io/cloud/current/ai/real-time-context-engine/lightning-queries.html) are enabled when setting [Real-time context engine](../architecture/agentic_flink.md/#real-time-context-engine) on a topic. They read data from the materialized table in Flink, run once and returns an output. It supports millisecond response times and high concurrency lookups.
+[Lightning Table](https://docs.confluent.io/cloud/current/lightning-tables/overview.html) is a low-latency query engine tightly integrated with the Confluent Streamhouse, designed to power real-time analytics and AI-driven applications. It is a scalable, distributed architecture to support thousand of concurrent queries. Clients can access via HTTP, MCP, CLI or JDBC.
 
-This is supported in the AI Agent querying via the MCP. It will be open to human's queries too.
 
-Some constraints:
+* [Lightning Queries](https://docs.confluent.io/cloud/current/ai/real-time-context-engine/lightning-queries.html) are enabled on a Kafka topic. It is even possible to use Flink SQL
+    ```sql
+    ALTER TABLE table_name SET (
+        'confluent.lightning-mode' = 'NONE' | 'LOAD_ON_FIRST_READ' | 'ALWAYS_LOADED'
+    );
+    ```
+    * LOAD_ON_FIRST_READ: the data gets loaded into memory and Query processes are provisioned on the first query, and stay up for some time.
+    * ALWAYS_LOADED: the system proactively maintains the table state in the memory of the different distributed servers
+
+Internal service loads data from Kafka and Iceberg tables, prepare and optimize the user's queries, runs once and returns an output. It supports millisecond response times and high concurrency lookups.
+
+This is supported in the AI Agent querying via the MCP.
+
+### Some constraints
 
 * Compact table leads to query in upsert semantic
-* Structured key schemas (Avro, Protobuf) are not supported in upsert mode, only raw.
-* Agents need Global API key to access all Confluent Cloud resources
+* Structured **key schemas** (Avro, Protobuf) are not supported in upsert mode, only raw.
+* AI agents need Global API key to access all Confluent Cloud resources
 * RTCE authenticates MCP requests with HTTP Basic authentication, a Base64-encoded token built with API KEY and SECRET
 * [Schema evolution constraints in Confluent Cloud.](https://docs.confluent.io/cloud/current/lightning-tables/schema-evolution.html#schema-evolution-for-lightning-tables-in-ccloud)
+* there is a rate limit on the ingress API call per IP client: 50 requests/sec and 1,000/min. Teams sharing an egress IP therefore share that bucket.
+* API queries have no fixed row limit, though callers can set max_result_rows. Results exceeding the maximum result size fail rather than return partially.
+
