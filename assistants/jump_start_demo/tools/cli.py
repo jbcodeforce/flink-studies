@@ -37,7 +37,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
     if "cc-flink" in targets and args.manifest:
         cc_dir = demo_dir / "cc-flink"
         try:
-            payload = generate_manifest_json(cc_dir, prefix="cc-flink", overwrite=True)
+            payload = generate_manifest_json(cc_dir, prefix=spec.name, overwrite=True)
             print(f"Generated {cc_dir / 'deploy_manifest.json'}")
             if args.verbose:
                 print(payload)
@@ -115,7 +115,7 @@ def main() -> None:
 
     man_p = sub.add_parser("manifest", help="Generate deploy_manifest.json for cc-flink folder")
     man_p.add_argument("--path", required=True, help="Path to cc-flink SQL folder")
-    man_p.add_argument("--prefix", default="cc-flink", help="Statement name prefix (layout rule: cc-flink-)")
+    man_p.add_argument("--prefix", default=None, help="Statement name prefix; must be unique across the repo")
     man_p.add_argument("--overwrite", action="store_true", default=True)
     man_p.add_argument("--dry-run", action="store_true")
     man_p.set_defaults(func=_cmd_manifest)

@@ -18,7 +18,8 @@ FLAVORS = ("oss-flink", "cp-flink", "cc-flink")
 VARIANTS = ("cc-dbt",)
 RETIRED = {"cc": "cc-flink", "cccloud": "cc-flink", "oss": "oss-flink"}
 README_SECTIONS = ("Goal", "Status", "Implementation approach", "How to run", "How to validate")
-STATEMENT_PREFIX = "cc-flink-"
+SCAN_ROOTS = (REPO_ROOT / "code", REPO_ROOT / "e2e-demos")  # where other manifests are looked up
+SKIP_PARTS = {".venv", "node_modules", "target", "site"}
 DBT_PLACEHOLDER = "_noop"  # file entry the dbt-confluent manifest uses for models it deploys itself
 
 
@@ -45,9 +46,17 @@ def is_group(path: Path) -> bool:
     return any(c.is_dir() and is_study(c) for c in path.iterdir())
 
 
-def check(path: Path) -> list[Issue]:
-    """Return every layout issue under `path`. An empty list means the layout is clean."""
+def check(path: Path, scan_roots: tuple[Path, ...] | None = None) -> list[Issue]:
+    """Return every layout issue under `path`. An empty list means the layout is clean.
+
+    Statement names must be unique: Confluent Cloud rejects a name already used in the environment.
+    Names are compared across every manifest under `path` and every other manifest in `scan_roots`.
+    """
     path = path.resolve()
+    return _check_layout(path) + _check_statement_names(path, scan_roots if scan_roots is not None else SCAN_ROOTS)
+
+
+def _check_layout(path: Path) -> list[Issue]:
     if not path.is_dir():
         return [Issue("error", str(path), "folder not found")]
     issues: list[Issue] = []
@@ -62,6 +71,45 @@ def check(path: Path) -> list[Issue]:
         issues.append(Issue("error", _rel(path), "no Flavor folder (oss-flink, cp-flink, cc-flink) and no sub-study"))
         return issues
     return issues + _check_study(path, root_readme_checked=True)
+
+
+def _statement_names(manifest: Path) -> list[tuple[str, str]]:
+    """(name, file) pairs. A group may re-list a statement of another group; that is one statement."""
+    try:
+        groups = json.loads(manifest.read_text(encoding="utf-8")).get("groups", {})
+    except (json.JSONDecodeError, OSError, AttributeError):
+        return []
+    return [(st["name"], st.get("file", "")) for statements in groups.values() for st in statements if st.get("name")]
+
+
+def _manifests(root: Path) -> list[Path]:
+    if not root.is_dir():
+        return []
+    return [m for m in root.rglob("deploy_manifest.json") if not SKIP_PARTS & set(m.parts)]
+
+
+def _check_statement_names(path: Path, scan_roots: tuple[Path, ...]) -> list[Issue]:
+    issues: list[Issue] = []
+    mine = _manifests(path)
+    seen: dict[str, tuple[Path, str]] = {}
+    for manifest in mine:
+        for name, file in _statement_names(manifest):
+            if name in seen and seen[name] != (manifest, file):
+                issues.append(Issue("error", _rel(manifest), f"statement name '{name}' is also used in {_rel(seen[name][0])}"))
+            else:
+                seen[name] = (manifest, file)
+    others: dict[str, Path] = {}
+    mine_set = {m.resolve() for m in mine}
+    for root in scan_roots:
+        for manifest in _manifests(root):
+            if manifest.resolve() in mine_set:
+                continue
+            for name, _file in _statement_names(manifest):
+                others.setdefault(name, manifest)
+    for name, (manifest, _file) in seen.items():
+        if name in others:
+            issues.append(Issue("error", _rel(manifest), f"statement name '{name}' is also used in {_rel(others[name])}"))
+    return issues
 
 
 def _check_study(study: Path, root_readme_checked: bool = False) -> list[Issue]:
@@ -131,8 +179,8 @@ def _check_cc(folder: Path) -> list[Issue]:
         for st in statements:
             if st.get("file") != DBT_PLACEHOLDER and not (folder / st.get("file", "")).is_file():
                 issues.append(Issue("error", _rel(manifest_path), f"group '{g}' references missing file {st.get('file')}"))
-            if folder.name == "cc-flink" and not str(st.get("name", "")).startswith(STATEMENT_PREFIX):
-                issues.append(Issue("error", _rel(manifest_path), f"statement '{st.get('name')}' must start with {STATEMENT_PREFIX}"))
+            if not str(st.get("name", "")).strip():
+                issues.append(Issue("error", _rel(manifest_path), f"group '{g}' has a statement without a name"))
     return issues
 
 
