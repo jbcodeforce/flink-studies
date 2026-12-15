@@ -112,3 +112,17 @@ When working between agents, use the `.context/` directory for scratch notes and
 - Deployment configurations work in their target environments
 - End-to-end demos successfully demonstrate complete business scenarios
 - Knowledge base effectively answers common Flink development questions
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context. See `docs/agents/domain.md`.
