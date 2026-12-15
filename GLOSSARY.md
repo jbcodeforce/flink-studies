@@ -18,19 +18,19 @@ _Avoid_: Tutorial, sample, how-to, lab
 A customer-facing, multi-component demonstration that solves a business problem across a whole pipeline and ships its own infrastructure as code.
 _Avoid_: Showcase, POC
 
-**Skeleton**:
-The folder structure generated for a new **Study** or **End-to-end demo**, with one subfolder per targeted **Flavor**.
-_Avoid_: Boilerplate
-
-**Assistant**:
-An LLM-based helper that maintains the repository content or answers questions over it.
-_Avoid_: Bot, copilot
+**Group folder**:
+A topic folder that holds several patterns: an index README plus one **Study** per pattern, each with its own Flavor folders.
+_Avoid_: Umbrella study, parent study
 
 ### Targets
 
 **Flavor**:
-One of the Flink distributions a **Study** or **End-to-end demo** can target: open source Flink, Confluent Platform for Flink, or Confluent Cloud for Apache Flink.
-_Avoid_: Platform, edition, runtime
+One of the Flink distributions a **Study** or **End-to-end demo** can target: open source Flink, Confluent Platform for Flink, or Confluent Cloud for Apache Flink. Each gets its own folder inside the **Study**.
+_Avoid_: Platform, edition, runtime, cccloud
+
+**Variant**:
+An alternative way to implement a **Study** on one **Flavor**, kept in its own folder beside the Flavor's (dbt on Confluent Cloud is one). A Variant is not a Flavor.
+_Avoid_: Fourth flavor
 
 **Deployment recipe**:
 Infrastructure as code or configuration that stands up a **Flavor**, locally or in a cloud.
@@ -49,7 +49,7 @@ _Avoid_: Dataset, feed
 ## Relationships
 
 - A **Study** or **End-to-end demo** targets one or more **Flavors**, and each **Flavor** has one or more **Deployment recipes**.
-- A **Skeleton** is created per **Study** or **End-to-end demo**; an **End-to-end demo** skeleton also includes infrastructure as code.
+- A **Study** may sit inside a **Group folder**, and may offer a **Variant** beside a **Flavor** folder.
 - The **Book** explains concepts and links to **Studies** and **End-to-end demos**, while implementation detail stays in the README beside the code.
 - A **Streamhouse** is realized by publishing **Data products** built from Kafka and Flink.
 
