@@ -32,7 +32,7 @@ Basic Flink SQL (employees per department). Runs on local Flink OSS, Confluent P
 | Asset | Code completion | Deployment status | Automation |
 |-------|------------------|-------------------|------------|
 | `cc-flink/` (`deploy_m anifest.json`, Makefile) | Complete | Confluent Cloud | `make deploy` via cc_deploy|
-| `02-deduplication/docs/terraform-customers/` | Complete | Confluent Cloud | Terraform |
+| `02-deduplication/basic-dedup/cc-flink/IaC/` | Complete | Confluent Cloud | Terraform |
 | `oss-flink/create_customers.sql` | Complete | Local | Manual |
 | `oss-flink/create_orders.sql` | Complete | Local | Manual |
 

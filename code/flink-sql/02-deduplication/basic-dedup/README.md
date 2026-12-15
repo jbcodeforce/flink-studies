@@ -1,8 +1,14 @@
-# Customers: deduplication, tombstone and snapshot query (Confluent Cloud)
+# Basic Deduplication: customers, tombstone and snapshot query
 
-Moved from `00-basic-sql`. The SQL files this text refers to (`ddl.customers.sql`, `insert_customers.sql`, `dml.dedup_customers.sql`) are not in the repository; [terraform-customers/](./terraform-customers/) still references them. `oss-flink/create_customers.sql` in `00-basic-sql` holds the OSS table definition.
+The basic deduplication pattern uses `ROW_NUMBER()` to keep the latest record per key, then shows how an upsert result produces tombstones and how a snapshot query reads an append table.
 
-## Second use case
+## Flavors
+
+- [cc-flink](./cc-flink/): Confluent Cloud Flink SQL (`ddl.customers.sql`, `insert_customers.sql`, `dml.dedup_customers.sql`), with Terraform in [cc-flink/IaC](./cc-flink/IaC/)
+
+The `00-basic-sql/oss-flink/create_customers.sql` file holds an Apache Flink OSS version of the customers table.
+
+## Using Faker for synthetic data
 
 Use Faker to generate synthetic data.
 
@@ -44,7 +50,7 @@ select count(*) AS `count` from bounded_pageviews;
 
 The `cc-flink/ddl.customers.sql` creates a simple customers table. Running this query inside the Confluent Cloud Console -> Flink -> Workspace. This will create the `customers` topic, the -key and -value schemas.
 
-Use the terraform to deploy it. 
+Use [the Terraform](./cc-flink/IaC/README.md) to deploy it. 
 
 **Prerequisites:** Environment, Kafka cluster, Flink compute pool, and a service account with an API key scoped to the Flink region must already exist. Set all IDs and credentials in `terraform.tfvars`.
 

@@ -42,4 +42,4 @@ dept_id   emp_count
 - Created from Flink Study 2021; updated 1/2025, 12/2025 and 2/2026.
 - 06/2026: aligned with the tools and the folder organization.
 - 09/2026: deduplication example moved to [02-deduplication](../02-deduplication/); `cc-dbt` migrated automatically.
-- 12/2026: standard layout: one README per Flavor, customers example moved to [02-deduplication/docs](../02-deduplication/docs/customers-dedup-tombstone-snapshot.md).
+- 12/2026: standard layout: one README per Flavor, customers example moved to [02-deduplication/basic-dedup](../02-deduplication/basic-dedup/README.md).

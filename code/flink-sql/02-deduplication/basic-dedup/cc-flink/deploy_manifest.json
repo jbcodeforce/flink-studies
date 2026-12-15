@@ -1,0 +1,37 @@
+{
+  "user_agent": "flink-studies-dedup-basic/0.1",
+  "deploy_all": [
+    "ddl",
+    "data",
+    "pipeline"
+  ],
+  "undeploy_all": [
+    "pipeline",
+    "data"
+  ],
+  "drop_tables": [
+    "dedup_customers",
+    "customers"
+  ],
+  "drop_statement_prefix": "cc-flink-basic-drop",
+  "groups": {
+    "ddl": [
+      {
+        "name": "cc-flink-basic-ddl-customers",
+        "file": "ddl.customers.sql"
+      }
+    ],
+    "data": [
+      {
+        "name": "cc-flink-basic-insert-customers",
+        "file": "insert_customers.sql"
+      }
+    ],
+    "pipeline": [
+      {
+        "name": "cc-flink-basic-dml-dedup-customers",
+        "file": "dml.dedup_customers.sql"
+      }
+    ]
+  }
+}

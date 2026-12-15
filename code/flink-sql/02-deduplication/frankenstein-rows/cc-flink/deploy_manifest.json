@@ -1,0 +1,50 @@
+{
+  "user_agent": "flink-studies-dedup-frank/0.1",
+  "deploy_all": [
+    "ddl",
+    "data",
+    "pipeline"
+  ],
+  "undeploy_all": [
+    "pipeline",
+    "data"
+  ],
+  "drop_tables": [
+    "dim_output_safe",
+    "dim_output_buggy",
+    "dim_source_events"
+  ],
+  "drop_statement_prefix": "cc-flink-frank-drop",
+  "groups": {
+    "ddl": [
+      {
+        "name": "cc-flink-frank-ddl-source",
+        "file": "00_ddl_source.sql"
+      },
+      {
+        "name": "cc-flink-frank-ddl-sink-buggy",
+        "file": "01_ddl_sink_buggy.sql"
+      },
+      {
+        "name": "cc-flink-frank-ddl-sink-safe",
+        "file": "02_ddl_sink_safe.sql"
+      }
+    ],
+    "data": [
+      {
+        "name": "cc-flink-frank-proof-v3-retract-frankenstein",
+        "file": "05_proof_v3_retract_frankenstein.sql"
+      }
+    ],
+    "pipeline": [
+      {
+        "name": "cc-flink-frank-dml-buggy",
+        "file": "06_dml_buggy.sql"
+      },
+      {
+        "name": "cc-flink-frank-dml-safe",
+        "file": "07_dml_safe.sql"
+      }
+    ]
+  }
+}
