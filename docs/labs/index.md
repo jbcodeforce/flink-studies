@@ -41,7 +41,7 @@ Under code/flink-sql folder
 
 | Sample | Path | Description |
 |--------|------|-------------|
-| **Basic SQL (employees, dedup, aggregation)** | [flink-sql/00-basic-sql](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql/) | CSV employees demo: create table, deduplication (ROW_NUMBER), aggregation by department, streaming vs batch. Confluent Cloud: customers table, dedup, tombstone creation, snapshot query. Terraform in `cc-flink/terraform/`. |
+| **Basic SQL (employees, dedup, aggregation)** | [flink-sql/00-basic-sql](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql/) | CSV employees demo: create table, deduplication (ROW_NUMBER), aggregation by department, streaming vs batch. Customers dedup, tombstone and snapshot query, with Terraform, are in [02-deduplication/docs](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/02-deduplication/docs). |
 | **OSS / local Flink** | [flink-sql/00-basic-sql/oss-flink](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql/oss-flink/) | `create_customers.sql`, `create_orders.sql` for local Flink. |
 
 ### 1.2 Kafka & Connectors

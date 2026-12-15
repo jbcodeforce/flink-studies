@@ -44,7 +44,7 @@ The [Confluent Terraform Provider](https://docs.confluent.io/cloud/current/clust
 * [Configuration Examples](https://github.com/confluentinc/terraform-provider-confluent/tree/master/examples/configurations)
 * My projects using terraform:
     * [Deployment of CC infrastructure](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/cc-terraform)
-    * [Deployment 3 Flink statements in 00-basic-sql examples](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql/cc-flink/terraform) to an existing environment, Kafka cluster, and Flink compute pool. No resources are created except the three Flink statements.
+    * [Deployment 3 Flink statements in the 02-deduplication customers example](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/02-deduplication/docs/terraform-customers) to an existing environment, Kafka cluster, and Flink compute pool. No resources are created except the three Flink statements.
     * [flink-sql/10-windowing/grouping_messages](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/10-windowing/grouping_messages/terraform) creates the five Flink statements in dependency order
     * [deployment/ec2_tf](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/ec2_tf) to create a free-tier EC2 instance on AWS for Flink experiments
     * [Cdc with RDS, S3, TableFlow and Flink](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/cc-cdc-tx-demo/cccloud/IaC) AWS resources + Confluent environments and [flink statements as separate terraform](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/cc-cdc-tx-demo/cccloud/cc-flink-sql/terraform) using list of statements.

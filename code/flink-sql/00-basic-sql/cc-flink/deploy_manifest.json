@@ -1,26 +1,37 @@
 {
   "user_agent": "flink-studies-cc-basic-sql/0.1",
-  "deploy_all": ["ddl", "data", "pipeline"],
-  "undeploy_all": ["pipeline", "data"],
+  "deploy_all": [
+    "ddl",
+    "data",
+    "pipeline"
+  ],
+  "undeploy_all": [
+    "pipeline",
+    "data"
+  ],
   "drop_tables": [
     "employee_count",
     "employees"
   ],
-  "drop_statement_prefix": "cc-flink-drop",
+  "drop_statement_prefix": "cc-flink-basic-drop",
   "groups": {
     "ddl": [
-      {"name": "cc-flink-ddl-employees", "file": "ddl.employees.sql"}
+      {
+        "name": "cc-flink-basic-ddl-employees",
+        "file": "ddl.employees.sql"
+      }
     ],
     "data": [
-      {"name": "cc-flink-insert-employees", "file": "insert_employees.sql"}
+      {
+        "name": "cc-flink-basic-insert-employees",
+        "file": "insert_employees.sql"
+      }
     ],
     "pipeline": [
-      {"name": "cc-flink-dml-employee-count", "file": "dml.employee_count.sql"}
-    ],
-    "employees": [
-      {"name": "cc-flink-ddl-employees", "file": "ddl.employee.sql"},
-      {"name": "cc-flink-insert-employees", "file": "insert_employees.sql"},
-      {"name": "cc-flink-dml-employee-count", "file": "dml.employee_count.sql"}
+      {
+        "name": "cc-flink-basic-dml-employee-count",
+        "file": "dml.employee_count.sql"
+      }
     ]
   }
 }

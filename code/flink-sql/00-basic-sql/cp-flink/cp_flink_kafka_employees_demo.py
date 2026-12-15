@@ -3,7 +3,7 @@
 Deploy employee pipeline to Confluent Platform Flink (CMF) with Kafka topics/schemas.
 
 Kafka topics and schemas for employees and employee_count are created via kubectl apply
-(cp-flink/topics/*.yaml and cp-flink/schemas/*.yaml). DML (CTAS, inserts) and queries
+(topics/*.yaml and schemas/*.yaml in this folder). DML (CTAS, inserts) and queries
 run via CMF REST.
 
 Prerequisites: CP Flink running in Kubernetes (see deployment/k8s/cmf), port-forward to
@@ -21,8 +21,8 @@ import sys
 import time
 from pathlib import Path
 
-# Allow running from repo root, flink-sql, or 00-basic-sql (tools is under flink-sql)
-_flink_sql_root = Path(__file__).resolve().parent.parent
+# Make `tools` (code/flink-sql/tools) importable from any working directory
+_flink_sql_root = Path(__file__).resolve().parents[2]
 if str(_flink_sql_root) not in sys.path:
     sys.path.insert(0, str(_flink_sql_root))
 
@@ -70,7 +70,7 @@ def preflight(skip_kubectl: bool, no_port_forward: bool) -> str:
     return base_url
 
 
-CP_FLINK_DIR = SCRIPT_DIR / "cp-flink"
+CP_FLINK_DIR = SCRIPT_DIR
 
 # Order matters: ConfigMaps (schema content) first, then Schemas (reference ConfigMaps), then Topics.
 KAFKA_TABLE_YAMLS = [
@@ -258,7 +258,7 @@ def main() -> None:
     print("=== Creating Kafka database tables ===")
     create_kafka_database_tables(base_url)
     print("=== Running employee_count ===")
-    run_dml(base_url, "employee-count", "cp-flink/dml.employee_count.sql", delete_after=False)
+    run_dml(base_url, "employee-count", "dml.employee_count.sql", delete_after=False)
     print("=== Running snapshot query ===")
     rows = run_snapshot_query(
         base_url,
