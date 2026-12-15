@@ -19,7 +19,7 @@ class ProjectType(str, enum.Enum):
     e2edemo = "e2e"
     study = "study"
 
-class PlatformType(str, enum.Enum):
+class FlavorType(str, enum.Enum):
     ccf = "cc-flink"
     ccdbt = "cc-dbt"
     oss = "oss"
@@ -44,8 +44,8 @@ def init(
             ),
         ),
     ] = ProjectType.study,
-    platform : Annotated[
-        PlatformType,
+    flavor : Annotated[
+        FlavorType,
         typer.Option(
             help=(
                 "'cc-flink': project for cc-flink "
@@ -54,32 +54,32 @@ def init(
                 "'all': project for all flavor of flink."
             ),
         ),
-    ] = PlatformType.all,
+    ] = FlavorType.all,
 ) -> None:
     """
     Initialize one of the possible project/demo 
     """
     project_root.mkdir(parents=True, exist_ok=True)
 
-    match platform:
-        case PlatformType.all:
+    match flavor:
+        case FlavorType.all:
             _write(project_root / "oss" / ".gitkeep", "")
             _write(project_root / "cc-flink" / ".gitkeep", "")
             _write(project_root / "cp-flink" / ".gitkeep", "")
-        case PlatformType.oss:
+        case FlavorType.oss:
             _write(project_root / "oss" / ".gitkeep", "")
-        case PlatformType.ccf:
+        case FlavorType.ccf:
             _write(project_root / "cc-flink" / ".gitkeep", "")
-        case PlatformType.ccdbt:
+        case FlavorType.ccdbt:
             _write(project_root / "cc-dbt" / ".gitkeep", "")
-        case PlatformType.cpf:
+        case FlavorType.cpf:
             _write(project_root / "cp-flink" / ".gitkeep", "")
     if project_type == ProjectType.e2edemo:
         _write(project_root / "IaC" / ".gitkeep", "")
     _write(project_root / "docs" / ".gitkeep", "")
     _write(project_root / "README.md", "# ")
 
-    typer.echo(f"Project initialized at {project_root.resolve()} of type: {project_type} on {platform} platform")
+    typer.echo(f"Project initialized at {project_root.resolve()} of type: {project_type} on {flavor} flavor")
 
 if __name__ == "__main__":
     app()
