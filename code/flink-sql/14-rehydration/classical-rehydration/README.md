@@ -1,6 +1,6 @@
 # Classical Rehydration — SaaS Usage
 
-Rebuild current usage totals from an append-only event log, then continue incremental processing.
+Rebuild current usage totals (flink state) from an append-only event sink log, then continue incremental processing.
 
 ## Flavors
 
