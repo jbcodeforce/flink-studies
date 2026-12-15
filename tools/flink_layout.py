@@ -19,6 +19,7 @@ VARIANTS = ("cc-dbt",)
 RETIRED = {"cc": "cc-flink", "cccloud": "cc-flink", "oss": "oss-flink"}
 README_SECTIONS = ("Goal", "Status", "Implementation approach", "How to run", "How to validate")
 STATEMENT_PREFIX = "cc-flink-"
+DBT_PLACEHOLDER = "_noop"  # file entry the dbt-confluent manifest uses for models it deploys itself
 
 
 @dataclass(frozen=True)
@@ -128,7 +129,7 @@ def _check_cc(folder: Path) -> list[Issue]:
                 issues.append(Issue("error", _rel(manifest_path), f"{key} names group '{g}', which is not defined"))
     for g, statements in groups.items():
         for st in statements:
-            if not (folder / st.get("file", "")).is_file():
+            if st.get("file") != DBT_PLACEHOLDER and not (folder / st.get("file", "")).is_file():
                 issues.append(Issue("error", _rel(manifest_path), f"group '{g}' references missing file {st.get('file')}"))
             if folder.name == "cc-flink" and not str(st.get("name", "")).startswith(STATEMENT_PREFIX):
                 issues.append(Issue("error", _rel(manifest_path), f"statement '{st.get('name')}' must start with {STATEMENT_PREFIX}"))

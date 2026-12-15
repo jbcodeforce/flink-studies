@@ -102,3 +102,13 @@ def test_folder_without_flavor_or_sub_study_is_an_error(tmp_path):
     (tmp_path / "x").mkdir()
     (tmp_path / "x" / "README.md").write_text("# x")
     assert any("no Flavor folder" in str(i) for i in errors(tmp_path / "x"))
+
+
+def test_dbt_placeholder_file_entry_is_accepted(tmp_path):
+    study = tmp_path / "s"
+    fl.scaffold(study, ["cc-dbt"])
+    manifest = study / "cc-dbt" / "deploy_manifest.json"
+    data = json.loads(manifest.read_text())
+    data["groups"]["pipeline"] = [{"name": "dbt-employee-employees", "file": "_noop"}]
+    manifest.write_text(json.dumps(data))
+    assert errors(study) == []
