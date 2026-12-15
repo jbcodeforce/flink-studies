@@ -14,13 +14,13 @@ ride-sharing
 
 | Target | Path | Status |
 |--------|------|--------|
-| cccloud | `cccloud/` | Scaffold — customize |
+| cc-flink | `cc-flink/` | Scaffold — customize |
 | oss-flink | `oss-flink/` | Scaffold — customize |
 | cp-flink | `cp-flink/` | Scaffold — customize |
 
 ## Prerequisites
 
-- For **cccloud/**: Confluent Cloud credentials in `~/.confluent/.env` (see [code/flink-sql/tools/README.md](../../../code/flink-sql/tools/README.md))
+- For **cc-flink/**: Confluent Cloud credentials in `~/.confluent/.env` (see [code/flink-sql/tools/README.md](../../../code/flink-sql/tools/README.md))
 - For **oss-flink/**: Docker Compose v2
 - Python 3.11+ and [uv](https://github.com/astral-sh/uv) for producers under `python/`
 
@@ -30,7 +30,7 @@ Scaffolded by [assistants/jump_start_demo](../../assistants/jump_start_demo/). C
 
 ```bash
 # Confluent Cloud
-cd cccloud && make sync && make deploy-ddl && make deploy-pipeline
+cd cc-flink && make sync && make deploy-ddl && make deploy-pipeline
 
 # Local Docker
 cd oss-flink && docker compose up -d && ./scripts/run_demo.sh

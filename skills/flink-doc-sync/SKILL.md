@@ -62,7 +62,7 @@ The tool prints rich tables to the terminal — one per check — and exits with
 if any issues remain after fixes, `0` if clean.
 
 > **Fallback:** A stdlib-only version of the audit script also exists at
-> `.bob/skills/flink-doc-sync/doc_sync_audit.py` (no dependencies, markdown output).
+> `skills/flink-doc-sync/doc_sync_audit.py` (no dependencies, markdown output).
 > Use it when the `tools/` venv is not available.
 
 ---
@@ -143,7 +143,7 @@ These patterns account for the majority of historical issues in this repo:
 | Tool | Location | Use when |
 |------|----------|----------|
 | Rich Typer CLI | `tools/doc_sync.py` | Normal use — rich output, `--fix`, `--agent` |
-| Stdlib fallback | `.bob/skills/flink-doc-sync/doc_sync_audit.py` | No `uv`/venv available; CI/plain markdown output |
+| Stdlib fallback | `skills/flink-doc-sync/doc_sync_audit.py` | No `uv`/venv available; CI/plain markdown output |
 
 To add a new check to the CLI, add a `check_*()` function that returns `list[Issue]`
 and call `_render_issues()` in the `audit` command.

@@ -8,6 +8,10 @@ Run {{demo_name}} locally with Kafka and Flink via Docker Compose.
 
 Scaffold — compose brings up Kafka + Flink; customize SQL under `sql/` when added.
 
+## Implementation approach
+
+Docker Compose with Kafka and open source Flink; SQL submitted through the SQL client.
+
 ## Prerequisites
 
 - Docker Compose v2
@@ -20,6 +24,10 @@ docker compose up -d --build
 ```
 
 Kafka topic (auto-created): `{{kafka_topic}}`
+
+## How to validate
+
+Describe the queries or checks that prove the pipeline works.
 
 ## Troubleshooting
 

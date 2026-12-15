@@ -46,7 +46,7 @@ DEFAULT_TOPIC = os.getenv("KAFKA_TOPIC", "{{primary_topic}}")
 
 
 class {{entity_class}}(BaseModel):
-    """Value schema for ``{{primary_topic}}`` — align with cccloud/ddl.{{primary_entity}}.sql."""
+    """Value schema for ``{{primary_topic}}`` — align with cc-flink/ddl.{{primary_entity}}.sql."""
 
     {{primary_entity}}_id: str
     event_time: str

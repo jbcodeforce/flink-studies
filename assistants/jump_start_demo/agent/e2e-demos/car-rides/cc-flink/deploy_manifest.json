@@ -1,5 +1,5 @@
 {
-  "user_agent": "flink-studies-cccloud/0.1",
+  "user_agent": "flink-studies-cc-flink/0.1",
   "deploy_all": [
     "ddl",
     "pipeline"

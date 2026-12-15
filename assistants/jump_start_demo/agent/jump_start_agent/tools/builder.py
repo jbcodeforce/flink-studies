@@ -43,7 +43,7 @@ def _resolve_e2e_path(path: str) -> tuple[Path | None, str | None]:
     except ValueError:
         return None, (
             f"Path must be under {e2e_root}. Got {candidate}. "
-            "Use repo-relative paths like e2e-demos/<name>/ or e2e-demos/<name>/cccloud."
+            "Use repo-relative paths like e2e-demos/<name>/ or e2e-demos/<name>/cc-flink."
         )
     return candidate, None
 
@@ -61,7 +61,7 @@ def create_demo_tools():
         name: str,
         domain: str,
         topics: str,
-        targets: str = "cccloud,oss-flink",
+        targets: str = "cc-flink,oss-flink",
         entities: str = "",
         description: str = "",
         output_path: str = "",
@@ -73,7 +73,7 @@ def create_demo_tools():
             name: Demo slug (e.g. order-tracking)
             domain: Business domain (e.g. retail)
             topics: Comma-separated Kafka topic names
-            targets: Comma-separated deployment targets: cccloud, oss-flink, cp-flink
+            targets: Comma-separated deployment targets: cc-flink, oss-flink, cp-flink
             entities: Optional comma-separated table entity names (defaults from topics)
             description: Demo description for README
             output_path: Optional repo-relative path under e2e-demos/ (default: e2e-demos/<name>/)
@@ -109,14 +109,14 @@ def create_demo_tools():
         )
 
     @tool
-    def generate_deploy_manifest(cccloud_path: str, prefix: str = "") -> str:
-        """Generate deploy_manifest.json for a cccloud SQL folder.
+    def generate_deploy_manifest(cc_flink_path: str, prefix: str = "") -> str:
+        """Generate deploy_manifest.json for a cc-flink SQL folder.
 
         Args:
-            cccloud_path: Repo-relative path to cccloud/ folder (e2e-demos/<name>/cccloud)
+            cc_flink_path: Repo-relative path to cc-flink/ folder (e2e-demos/<name>/cc-flink)
             prefix: Optional statement name prefix (defaults to folder name)
         """
-        sql_dir, err = _resolve_e2e_path(cccloud_path)
+        sql_dir, err = _resolve_e2e_path(cc_flink_path)
         if err:
             return err
         if not sql_dir.is_dir():

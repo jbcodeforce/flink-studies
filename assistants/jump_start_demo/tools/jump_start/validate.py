@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+
+# Layout rules live once in tools/flink_layout.py (see AGENTS.md).
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools"))
+import flink_layout  # noqa: E402
 
 
 @dataclass
@@ -40,12 +45,15 @@ def validate_demo(demo_dir: Path) -> ValidationResult:
         result.issues.append(ValidationIssue("error", f"Demo directory not found: {demo_dir}"))
         return result
 
+    for issue in flink_layout.check(demo_dir):
+        result.issues.append(ValidationIssue(issue.level, f"{issue.where}: {issue.message}"))
+
     if not (demo_dir / "README.md").is_file():
         result.issues.append(ValidationIssue("error", "Missing root README.md"))
 
-    cc = demo_dir / "cccloud"
+    cc = demo_dir / "cc-flink"
     if cc.is_dir():
-        _validate_cccloud(cc, result)
+        _validate_cc_flink(cc, result)
 
     oss = demo_dir / "oss-flink"
     if oss.is_dir():
@@ -56,21 +64,21 @@ def validate_demo(demo_dir: Path) -> ValidationResult:
         if not (cp / "README.md").is_file():
             result.issues.append(ValidationIssue("warning", "cp-flink/ missing README.md"))
 
-    if not any((demo_dir / t).is_dir() for t in ("cccloud", "oss-flink", "cp-flink")):
+    if not any((demo_dir / t).is_dir() for t in ("cc-flink", "oss-flink", "cp-flink")):
         result.issues.append(
-            ValidationIssue("error", "No deployment folder (cccloud/, oss-flink/, or cp-flink/)")
+            ValidationIssue("error", "No deployment folder (cc-flink/, oss-flink/, or cp-flink/)")
         )
 
     return result
 
 
-def _validate_cccloud(cc: Path, result: ValidationResult) -> None:
+def _validate_cc_flink(cc: Path, result: ValidationResult) -> None:
     if not (cc / "README.md").is_file():
-        result.issues.append(ValidationIssue("error", "cccloud/ missing README.md"))
+        result.issues.append(ValidationIssue("error", "cc-flink/ missing README.md"))
 
     ddl_files = list(cc.glob("ddl.*.sql"))
     if not ddl_files:
-        result.issues.append(ValidationIssue("error", "cccloud/ has no ddl.*.sql files"))
+        result.issues.append(ValidationIssue("error", "cc-flink/ has no ddl.*.sql files"))
 
     for ddl in ddl_files:
         text = ddl.read_text(encoding="utf-8").lower()
@@ -91,7 +99,7 @@ def _validate_cccloud(cc: Path, result: ValidationResult) -> None:
         result.issues.append(
             ValidationIssue(
                 "warning",
-                "cccloud/ missing deploy_manifest.json — run: jump-start manifest --path .../cccloud",
+                "cc-flink/ missing deploy_manifest.json — run: jump-start manifest --path .../cc-flink",
             )
         )
 

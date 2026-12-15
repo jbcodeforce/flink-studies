@@ -11,7 +11,7 @@ from jump_start.templates import render_template
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_OUTPUT_PARENT = REPO_ROOT / "e2e-demos"
 
-VALID_TARGETS = frozenset({"cccloud", "oss-flink", "cp-flink"})
+VALID_TARGETS = frozenset({"cc-flink", "oss-flink", "cp-flink"})
 
 
 @dataclass
@@ -53,7 +53,7 @@ class DemoSpec:
     def template_values(self) -> dict[str, str]:
         rows = []
         target_paths = {
-            "cccloud": ("cccloud/", "Confluent Cloud Flink SQL"),
+            "cc-flink": ("cc-flink/", "Confluent Cloud Flink SQL"),
             "oss-flink": ("oss-flink/", "Local Docker (Kafka + Flink)"),
             "cp-flink": ("cp-flink/", "Confluent Platform Flink"),
         }
@@ -115,9 +115,9 @@ def scaffold_demo(spec: DemoSpec, *, overwrite: bool = False) -> Path:
     _write(demo_dir / "README.md", root_readme)
     created.append("README.md")
 
-    if "cccloud" in spec.targets:
-        _scaffold_cccloud(demo_dir, spec, values)
-        created.extend(_cccloud_paths())
+    if "cc-flink" in spec.targets:
+        _scaffold_cc_flink(demo_dir, spec, values)
+        created.extend(_cc_flink_paths())
 
     if "oss-flink" in spec.targets:
         _scaffold_oss_flink(demo_dir, spec, values)
@@ -137,12 +137,12 @@ def scaffold_demo(spec: DemoSpec, *, overwrite: bool = False) -> Path:
     return demo_dir
 
 
-def _cccloud_paths() -> list[str]:
+def _cc_flink_paths() -> list[str]:
     return [
-        "cccloud/README.md",
-        "cccloud/ddl.source.sql",
-        "cccloud/dml.pipeline.sql",
-        "cccloud/Makefile",
+        "cc-flink/README.md",
+        "cc-flink/ddl.source.sql",
+        "cc-flink/dml.pipeline.sql",
+        "cc-flink/Makefile",
     ]
 
 
@@ -154,15 +154,15 @@ def _oss_flink_paths() -> list[str]:
     ]
 
 
-def _scaffold_cccloud(demo_dir: Path, spec: DemoSpec, values: dict[str, str]) -> None:
-    cc = demo_dir / "cccloud"
+def _scaffold_cc_flink(demo_dir: Path, spec: DemoSpec, values: dict[str, str]) -> None:
+    cc = demo_dir / "cc-flink"
     entity = spec.primary_entity
     cc_values = {**values, "entity": entity, "table_name": entity}
 
-    _write(cc / "README.md", render_template("cccloud/README.md.tmpl", **cc_values))
-    _write(cc / f"ddl.{entity}.sql", render_template("cccloud/ddl.source.sql.tmpl", **cc_values))
-    _write(cc / "dml.pipeline.sql", render_template("cccloud/dml.pipeline.sql.tmpl", **cc_values))
-    _write(cc / "Makefile", render_template("cccloud/Makefile.tmpl", **cc_values))
+    _write(cc / "README.md", render_template("cc-flink/README.md.tmpl", **cc_values))
+    _write(cc / f"ddl.{entity}.sql", render_template("cc-flink/ddl.source.sql.tmpl", **cc_values))
+    _write(cc / "dml.pipeline.sql", render_template("cc-flink/dml.pipeline.sql.tmpl", **cc_values))
+    _write(cc / "Makefile", render_template("cc-flink/Makefile.tmpl", **cc_values))
 
 
 def _scaffold_oss_flink(demo_dir: Path, spec: DemoSpec, values: dict[str, str]) -> None:
@@ -186,9 +186,17 @@ Confluent Platform Flink deployment variant for `{values['demo_name']}`.
 
 WIP — scaffold stub only. Copy patterns from an existing `cp-flink/` demo under `e2e-demos/`.
 
+## Implementation approach
+
+Kubernetes with Confluent Platform for Apache Flink. Copy the layout of an existing `cp-flink/` demo.
+
 ## How to run
 
 1. Apply CP/K8s infrastructure (see `deployment/kubernetes/`).
 2. Deploy Flink SQL or Table API jobs from this folder once implemented.
+
+## How to validate
+
+Describe the queries or checks that prove the pipeline works.
 """
     _write(demo_dir / "cp-flink" / "README.md", content)

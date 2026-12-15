@@ -1,6 +1,6 @@
 # Confluent Cloud Flink SQL — critical rules
 
-Apply these rules when writing or editing SQL under `cccloud/`.
+Apply these rules when writing or editing SQL under `cc-flink/`.
 
 ## Never use
 

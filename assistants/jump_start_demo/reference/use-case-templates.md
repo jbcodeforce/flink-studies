@@ -40,12 +40,12 @@ Preset topic and entity patterns for common streaming demos. Pass topics to `jum
 # Fraud detection
 uv run jump-start init --name fraud-detection --domain finance \
   --topics transactions,fraud-alerts \
-  --targets cccloud,oss-flink
+  --targets cc-flink,oss-flink
 
 # IoT monitoring
 uv run jump-start init --name iot-monitoring --domain manufacturing \
   --topics sensor-readings,alerts \
-  --targets cccloud
+  --targets cc-flink
 ```
 
 After scaffold, customize DDL columns and DML logic for the specific business rules.

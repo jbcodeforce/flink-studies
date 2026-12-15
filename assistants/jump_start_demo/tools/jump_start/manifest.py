@@ -17,7 +17,7 @@ def generate_manifest(
     overwrite: bool = True,
     dry_run: bool = False,
 ) -> dict:
-    """Generate deploy_manifest.json for a cccloud SQL folder."""
+    """Generate deploy_manifest.json for a cc-flink SQL folder."""
     sql_dir = sql_dir.resolve()
     if not sql_dir.is_dir():
         raise NotADirectoryError(f"SQL directory not found: {sql_dir}")

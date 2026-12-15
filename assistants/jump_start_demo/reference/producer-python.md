@@ -17,7 +17,7 @@ The producer locates `cm_py_lib` by walking up to the flink-studies repo root (n
 ## Dependencies
 
 - `KafkaJSONProducer` — topic creation, Schema Registry JSON, Pydantic validation
-- Pydantic model in `produce_messages.py` — align fields with `cccloud/ddl.<entity>.sql`
+- Pydantic model in `produce_messages.py` — align fields with `cc-flink/ddl.<entity>.sql`
 
 ## Environment variables
 
@@ -57,4 +57,4 @@ export KAFKA_BOOTSTRAP_SERVERS=localhost:9092
 ## CC + json-registry Flink tables
 
 Keep `use_schema_registry=True` (default) so payloads match `'value.format' = 'json-registry'`
-in cccloud SQL.
+in cc-flink SQL.

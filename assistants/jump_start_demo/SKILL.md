@@ -7,7 +7,7 @@ description: Scaffolds foundational Flink e2e demo code for flink-studies — Co
 
 Scaffold foundational code for new demos under `e2e-demos/`. Combines structured artifact generation with repo-specific conventions.
 
-**Layout rules:** [.cursor/skills/e2e-demo-structure/SKILL.md](../../.cursor/skills/e2e-demo-structure/SKILL.md)
+**Layout rules:** [AGENTS.md](../../AGENTS.md)
 
 **Deep reference:** [assistants/jump_start_demo/reference/](reference/)
 
@@ -39,14 +39,14 @@ See [reference/confluent-flink-sql.md](reference/confluent-flink-sql.md).
 
 ### Deploy manifest
 
-Each `cccloud/` folder needs `deploy_manifest.json`. Generate via CLI — do not hand-author statement names.
+Each `cc-flink/` folder needs `deploy_manifest.json`. Generate via CLI — do not hand-author statement names.
 
 ### E2E demo layout
 
 ```
 e2e-demos/<demo-name>/
 ├── README.md
-├── cccloud/          # CC Flink SQL + Makefile + manifest
+├── cc-flink/          # CC Flink SQL + Makefile + manifest
 ├── oss-flink/        # docker-compose + scripts
 ├── cp-flink/         # optional stub
 └── python/           # shared producers
@@ -60,7 +60,7 @@ Gather:
 
 1. Business problem and domain (finance, retail, IoT, etc.)
 2. Key entities and Kafka topics
-3. Deployment targets: `cccloud`, `oss-flink`, and/or `cp-flink`
+3. Deployment targets: `cc-flink`, `oss-flink`, and/or `cp-flink`
 4. Success criteria (validation queries, expected outputs)
 
 Use [reference/use-case-templates.md](reference/use-case-templates.md) for common presets.
@@ -76,7 +76,7 @@ cd assistants/jump_start_demo/tools && uv sync
 uv run jump-start init \
   --name <slug> \
   --domain <domain> \
-  --targets cccloud,oss-flink \
+  --targets cc-flink,oss-flink \
   --topics topic-a,topic-b \
   --output ../../../e2e-demos/<slug>
 ```
@@ -85,11 +85,11 @@ Agno agent: call `scaffold_demo` with the same parameters.
 
 ### Phase 3: Customize SQL and manifest
 
-1. Edit `cccloud/ddl.*.sql` and `cccloud/dml.pipeline.sql` for business logic
+1. Edit `cc-flink/ddl.*.sql` and `cc-flink/dml.pipeline.sql` for business logic
 2. Regenerate manifest:
 
 ```bash
-uv run jump-start manifest --path ../../../e2e-demos/<slug>/cccloud
+uv run jump-start manifest --path ../../../e2e-demos/<slug>/cc-flink
 ```
 
 3. For local Docker, extend `oss-flink/` with SQL scripts if needed
@@ -108,7 +108,7 @@ Update README files with:
 
 ## Artifact tree by target
 
-### cccloud/
+### cc-flink/
 
 | File | Purpose |
 |------|---------|
@@ -146,14 +146,14 @@ Shell wrappers: `assistants/jump_start_demo/scripts/init_demo.sh`, `validate_dem
 ## Validation checklist
 
 - [ ] Root `README.md` with business goal and deployment links
-- [ ] `cccloud/`: at least one `ddl.*.sql` with `key.format` and `DISTRIBUTED BY` or `PRIMARY KEY`
-- [ ] `cccloud/`: `deploy_manifest.json` present
+- [ ] `cc-flink/`: at least one `ddl.*.sql` with `key.format` and `DISTRIBUTED BY` or `PRIMARY KEY`
+- [ ] `cc-flink/`: `deploy_manifest.json` present
 - [ ] `oss-flink/`: `docker-compose.yml` and `README.md`
 - [ ] `python/producers/` stub present
 - [ ] `jump-start validate` passes (warnings acceptable for WIP)
 - [ ] Deployment README documents test queries
 
-## Test query types (document in cccloud/README)
+## Test query types (document in cc-flink/README)
 
 1. **Raw stream:** `SELECT * FROM <source> LIMIT 10;`
 2. **Aggregated state:** `SELECT * FROM <sink> ORDER BY ... DESC;`

@@ -46,7 +46,7 @@ DEFAULT_TOPIC = os.getenv("KAFKA_TOPIC", "raw_rides")
 
 
 class Driver customer ride tripMetrics dailyRevenueRecord(BaseModel):
-    """Value schema for ``raw_rides`` — align with cccloud/ddl.driver customer ride trip_metrics daily_revenue.sql."""
+    """Value schema for ``raw_rides`` — align with cc-flink/ddl.driver customer ride trip_metrics daily_revenue.sql."""
 
     driver customer ride trip_metrics daily_revenue_id: str
     event_time: str

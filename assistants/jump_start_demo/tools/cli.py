@@ -34,10 +34,10 @@ def _cmd_init(args: argparse.Namespace) -> int:
 
     print(f"Created demo at {demo_dir}")
 
-    if "cccloud" in targets and args.manifest:
-        cc_dir = demo_dir / "cccloud"
+    if "cc-flink" in targets and args.manifest:
+        cc_dir = demo_dir / "cc-flink"
         try:
-            payload = generate_manifest_json(cc_dir, prefix=spec.name, overwrite=True)
+            payload = generate_manifest_json(cc_dir, prefix="cc-flink", overwrite=True)
             print(f"Generated {cc_dir / 'deploy_manifest.json'}")
             if args.verbose:
                 print(payload)
@@ -96,8 +96,8 @@ def main() -> None:
     init_p.add_argument("--domain", required=True, help="Business domain (e.g. retail)")
     init_p.add_argument(
         "--targets",
-        default="cccloud,oss-flink",
-        help="Comma-separated: cccloud, oss-flink, cp-flink",
+        default="cc-flink,oss-flink",
+        help="Comma-separated: cc-flink, oss-flink, cp-flink",
     )
     init_p.add_argument("--topics", required=True, help="Comma-separated Kafka topic names")
     init_p.add_argument("--entities", default="", help="Optional comma-separated table entity names")
@@ -113,9 +113,9 @@ def main() -> None:
     val_p.add_argument("--path", required=True, help="Path to demo root")
     val_p.set_defaults(func=_cmd_validate)
 
-    man_p = sub.add_parser("manifest", help="Generate deploy_manifest.json for cccloud folder")
-    man_p.add_argument("--path", required=True, help="Path to cccloud SQL folder")
-    man_p.add_argument("--prefix", default=None, help="Statement name prefix")
+    man_p = sub.add_parser("manifest", help="Generate deploy_manifest.json for cc-flink folder")
+    man_p.add_argument("--path", required=True, help="Path to cc-flink SQL folder")
+    man_p.add_argument("--prefix", default="cc-flink", help="Statement name prefix (layout rule: cc-flink-)")
     man_p.add_argument("--overwrite", action="store_true", default=True)
     man_p.add_argument("--dry-run", action="store_true")
     man_p.set_defaults(func=_cmd_manifest)

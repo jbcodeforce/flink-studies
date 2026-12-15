@@ -5,7 +5,7 @@ Runs three checks against the flink-studies docs/ folder and prints
 results as markdown tables to stdout.
 
 Usage (from repo root):
-    python .bob/skills/flink-doc-sync/doc_sync_audit.py
+    python skills/flink-doc-sync/doc_sync_audit.py
 """
 import os
 import re

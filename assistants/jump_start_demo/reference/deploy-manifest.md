@@ -1,19 +1,19 @@
 # Deploy manifest conventions
 
-Each `cccloud/` folder should include `deploy_manifest.json` for [code/flink-sql/tools/cc_deploy](../../../code/flink-sql/tools/cc_deploy/).
+Each `cc-flink/` folder should include `deploy_manifest.json` for [code/flink-sql/tools/cc_deploy](../../../code/flink-sql/tools/cc_deploy/).
 
 ## Generate manifest
 
 ```bash
 cd assistants/jump_start_demo/tools && uv sync
-uv run jump-start manifest --path ../../../e2e-demos/<demo>/cccloud
+uv run jump-start manifest --path ../../../e2e-demos/<demo>/cc-flink
 ```
 
 Or from flink-sql tools directly:
 
 ```bash
 cd code/flink-sql/tools
-uv run python -m cc_deploy.create_deploy_manifest --sql-dir ../../e2e-demos/<demo>/cccloud
+uv run python -m cc_deploy.create_deploy_manifest --sql-dir ../../e2e-demos/<demo>/cc-flink
 ```
 
 ## Manifest structure
@@ -33,7 +33,7 @@ uv run python -m cc_deploy.create_deploy_manifest --sql-dir ../../e2e-demos/<dem
 
 ## Deploy commands
 
-From `cccloud/` (Makefile delegates to shared tools):
+From `cc-flink/` (Makefile delegates to shared tools):
 
 ```bash
 make sync
