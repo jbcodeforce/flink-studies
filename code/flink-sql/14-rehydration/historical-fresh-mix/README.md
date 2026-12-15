@@ -2,6 +2,10 @@
 
 Combine bulk historical usage snapshots with a live event stream into one unified current-state view.
 
+## Flavors
+
+- [cc-flink](./cc-flink/): Confluent Cloud Flink SQL
+
 ## Pattern
 
 ```
@@ -14,13 +18,13 @@ Live rows override snapshot rows for the same `(user_id, product_id, feature_id)
 
 ## Kafka topics
 
-- `usage-snapshots` — bulk historical export
-- `usage-events` — live incremental usage
+- `usage_snapshots` — bulk historical export
+- `usage_events` — live incremental usage
 
 ## Deploy
 
 ```sh
-cd cccloud
+cd cc-flink
 make sync && make deploy-ddl && make deploy-pipeline
 ```
 
@@ -29,14 +33,14 @@ make sync && make deploy-ddl && make deploy-pipeline
 Load snapshots before live events:
 
 ```sh
-cd ../python && uv sync
 source ../../../../set_env.sh
+cd ../producers && uv sync
 
-# Bulk historical load (150 rows across 50 users x 3 products x 3 features)
-uv run producers/produce_usage_snapshots.py --count 150 --interval 0
+# Bulk historical load (450 rows = 50 users x 3 products x 3 features)
+uv run produce_usage_snapshots.py --count 450 --interval 0
 
 # Live updates for user_001 .. user_005 (overlap with snapshots)
-uv run producers/produce_usage_events.py --count 15
+uv run produce_usage_events.py --count 15
 ```
 
 ## Validation queries
@@ -59,8 +63,10 @@ ORDER BY usage_count DESC;
 -- Snapshot-only users (no live override)
 SELECT * FROM unified_user_usage
 WHERE source_type = 'snapshot'
-  AND user_id NOT IN (
-    SELECT user_id FROM unified_user_usage WHERE source_type = 'live'
+  AND user_id IN (
+    SELECT user_id FROM unified_user_usage
+    GROUP BY user_id
+    HAVING COUNT(CASE WHEN source_type = 'live' THEN 1 END) = 0
   )
 LIMIT 20;
 ```
@@ -75,9 +81,9 @@ LIMIT 20;
 
 | File | Purpose |
 |------|---------|
-| `cccloud/ddl.usage_snapshots.sql` | Historical bulk source |
-| `cccloud/ddl.usage_events.sql` | Live append source |
-| `cccloud/ddl.unified_user_usage.sql` | Unified upsert sink |
-| `cccloud/dml.mix_usage.sql` | UNION ALL + live-wins dedup pipeline |
-| `python/producers/produce_usage_snapshots.py` | Bulk snapshot producer |
-| `python/producers/produce_usage_events.py` | Live event producer |
+| `cc-flink/ddl.usage_snapshots.sql` | Historical bulk source |
+| `cc-flink/ddl.usage_events.sql` | Live append source |
+| `cc-flink/ddl.unified_user_usage.sql` | Unified upsert sink |
+| `cc-flink/dml.mix_usage.sql` | UNION ALL + live-wins dedup pipeline |
+| `producers/produce_usage_snapshots.py` | Bulk snapshot producer |
+| `producers/produce_usage_events.py` | Live event producer |

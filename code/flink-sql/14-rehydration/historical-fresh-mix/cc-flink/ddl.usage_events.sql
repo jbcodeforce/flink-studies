@@ -1,4 +1,4 @@
--- Append-only usage event log (topic: usage_events)
+-- Live incremental usage events (topic: usage_events)
 -- event_time STRING payload uses yyyy-MM-dd HH:mm:ss.SSS (UTC) for CAST below.
 CREATE TABLE IF NOT EXISTS usage_events (
     key STRING,

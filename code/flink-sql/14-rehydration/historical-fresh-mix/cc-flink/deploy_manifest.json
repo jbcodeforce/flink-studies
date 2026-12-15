@@ -1,5 +1,5 @@
 {
-  "user_agent": "flink-studies-cc/0.1",
+  "user_agent": "flink-studies-rehydration-mix/0.1",
   "deploy_all": [
     "ddl",
     "pipeline"
@@ -15,24 +15,24 @@
   "groups": {
     "ddl": [
       {
-        "name": "cc-ddl-unified-user-usage",
+        "name": "cc-flink-mix-ddl-unified-user-usage",
         "file": "ddl.unified_user_usage.sql"
       },
       {
-        "name": "cc-ddl-usage-events",
+        "name": "cc-flink-mix-ddl-usage-events",
         "file": "ddl.usage_events.sql"
       },
       {
-        "name": "cc-ddl-usage-snapshots",
+        "name": "cc-flink-mix-ddl-usage-snapshots",
         "file": "ddl.usage_snapshots.sql"
       }
     ],
     "pipeline": [
       {
-        "name": "cc-pipeline-mix-usage",
+        "name": "cc-flink-mix-pipeline-mix-usage",
         "file": "dml.mix_usage.sql"
       }
     ]
   },
-  "drop_statement_prefix": "cc-hf-drop"
+  "drop_statement_prefix": "cc-flink-mix-drop"
 }

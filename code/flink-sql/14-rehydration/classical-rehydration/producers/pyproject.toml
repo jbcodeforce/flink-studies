@@ -1,7 +1,7 @@
 [project]
-name = "historical-fresh-mix-producer"
+name = "classical-rehydration-producer"
 version = "0.1.0"
-description = "Kafka producer for historical-fresh-mix demo (uses cm_py_lib)"
+description = "Kafka producer for classical-rehydration demo (imports cm_py_lib from code/flink-sql)"
 requires-python = ">=3.11"
 dependencies = [
     "confluent-kafka[schema-registry]>=2.3.0",
@@ -9,6 +9,7 @@ dependencies = [
     "jsonschema>=4.0.0",
     "python-dotenv>=1.0.0",
     "orjson>=3.11.9",
+    "pyyaml>=6.0.5",
 ]
 
 [tool.uv]

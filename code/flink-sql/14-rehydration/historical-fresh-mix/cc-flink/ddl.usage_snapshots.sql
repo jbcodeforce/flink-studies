@@ -1,4 +1,4 @@
--- Historical bulk snapshot of SaaS usage (topic: usage-snapshots)
+-- Historical bulk snapshot of SaaS usage (topic: usage_snapshots)
 -- json-registry maps date-time JSON fields to STRING; cast before watermarking.
 CREATE TABLE IF NOT EXISTS usage_snapshots (
     key STRING,

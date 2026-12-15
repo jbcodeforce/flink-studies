@@ -9,7 +9,6 @@ CREATE TABLE IF NOT EXISTS user_usage_summary (
 ) DISTRIBUTED BY (user_id, product_id, feature_id) INTO 4 BUCKETS
 WITH (
     'changelog.mode' = 'upsert',
-    'scan.startup.mode' = 'earliest-offset',
     'kafka.cleanup-policy' = 'compact',
     'value.fields-include' = 'all',
     'key.format' = 'json-registry',

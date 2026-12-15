@@ -1,34 +1,31 @@
 #!/usr/bin/env python3
 """
-Produce live SaaS usage events for historical-fresh-mix (topic: usage-events).
+Produce historical SaaS usage snapshots for historical-fresh-mix (topic: usage_snapshots).
 
-Targets a subset of users that also appear in snapshot data so live rows
-override snapshot totals in unified_user_usage.
+Bulk load point-in-time usage totals before live events arrive.
 
 Usage::
 
-    cd python
+    cd producers
     uv sync
     source ../../../../set_env.sh
-    uv run producers/produce_usage_events.py --count 15
+    uv run produce_usage_snapshots.py --count 450 --interval 0
 """
 
 from __future__ import annotations
 
 import argparse
-import random
+import itertools
 import sys
 import time
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-# Overlap with produce_usage_snapshots.py user keys
-LIVE_USERS = ("user_001", "user_002", "user_003", "user_004", "user_005")
-PRODUCTS = ("analytics-pro", "workflow-hub")
+PRODUCTS = ("analytics-pro", "workflow-hub", "collab-suite")
 FEATURES = ("api-calls", "exports", "dashboards")
+SNAPSHOT_TS = "2025-06-01 00:00:00.000"
 
 
 def _flink_sql_root() -> Path:
@@ -44,15 +41,17 @@ def _flink_sql_root() -> Path:
 sys.path.insert(0, str(_flink_sql_root()))
 from cm_py_lib.kafka_json_producer import KafkaJSONProducer  # noqa: E402
 
-DEFAULT_TOPIC = "usage_events"
+DEFAULT_TOPIC = "usage_snapshots"
 
 
-class UsageEvent(BaseModel):
+class UsageSnapshot(BaseModel):
+    """Value schema for usage_snapshots — date-time fields are ISO-8601 strings in JSON."""
+
     key: str
     product_id: str
     feature_id: str
-    event_id: str
-    usage_count: int = Field(ge=1)
+    usage_count: int = Field(ge=0)
+    snapshot_ts: str
     event_time: str
 
 
@@ -61,25 +60,29 @@ def _now_flink_ts() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
 
 
-def generate_event(index: int) -> UsageEvent:
-    user = LIVE_USERS[index % len(LIVE_USERS)]
-    product = PRODUCTS[index % len(PRODUCTS)]
-    feature = FEATURES[index % len(FEATURES)]
-    return UsageEvent(
-        key=user,
-        product_id=product,
-        feature_id=feature,
-        event_id=f"live-{uuid.uuid4().hex[:12]}",
-        usage_count=random.randint(100, 500),
-        event_time=_now_flink_ts(),
+def _iter_combos(limit: int):
+    combos = itertools.product(
+        (f"user_{i:03d}" for i in range(1, 51)),
+        PRODUCTS,
+        FEATURES,
     )
+    for idx, (key, product_id, feature_id) in enumerate(combos):
+        if idx >= limit:
+            break
+        yield key, product_id, feature_id, idx
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Produce live SaaS usage events")
-    parser.add_argument("--count", "-c", type=int, default=15)
+    parser = argparse.ArgumentParser(description="Produce historical usage snapshots")
+    parser.add_argument(
+        "--count",
+        "-c",
+        type=int,
+        default=450,
+        help="Number of snapshot rows (max 450 = 50 users x 3 products x 3 features)",
+    )
     parser.add_argument("--topic", default=DEFAULT_TOPIC)
-    parser.add_argument("--interval", type=float, default=0.5)
+    parser.add_argument("--interval", type=float, default=0.0)
     parser.add_argument("--no-schema-registry", action="store_true")
     return parser.parse_args()
 
@@ -92,19 +95,28 @@ def main() -> None:
     producer = KafkaJSONProducer(
         topic_name=args.topic,
         use_schema_registry=not args.no_schema_registry,
-        model_class=UsageEvent,
+        model_class=UsageSnapshot,
     )
 
-    for i in range(args.count):
-        record = generate_event(i)
+    sent = 0
+    for user_id, product_id, feature_id, idx in _iter_combos(args.count):
+        record = UsageSnapshot(
+            key=user_id,
+            product_id=product_id,
+            feature_id=feature_id,
+            usage_count=10 + (idx % 90),
+            snapshot_ts=SNAPSHOT_TS,
+            event_time=_now_flink_ts(),
+        )
         if not producer.send_record(record.key, record):
-            print(f"Failed to send record {i + 1}/{args.count}")
+            print(f"Failed to send snapshot {sent + 1}/{args.count}")
             break
+        sent += 1
         print(
-            f"Queued {i + 1}/{args.count}: LIVE {record.key} "
+            f"Queued {sent}/{args.count}: SNAPSHOT {record.key} "
             f"{record.product_id}/{record.feature_id} count={record.usage_count}"
         )
-        if i < args.count - 1 and args.interval > 0:
+        if sent < args.count and args.interval > 0:
             time.sleep(args.interval)
 
     producer.flush_and_close()

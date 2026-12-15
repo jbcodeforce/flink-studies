@@ -2,7 +2,9 @@
 
 In Flink SQL building stateful processing, updating business logic means creating a version 2 and getting duplicates from the consumers point of view.
 
-![](../../../../docs/cookbook/diagrams/stateful_evolution.drawio.png)
+Flavors: [cc-flink](./cc-flink/) (status: patterns documented, SQL not yet runnable).
+
+![](../../../docs/cookbook/diagrams/stateful_evolution.drawio.png)
 
 To update business logic in Flink SQL without emitting duplicate historical records to downstream consumers, you can use three primary architectural patterns.
 
@@ -74,7 +76,7 @@ CREATE TABLE source_v2_live (
 ) WITH (
     'scan.startup.mode' = 'timestamp',
     'scan.startup.timestamp-millis' = '1758801600000', -- Exact Cutover Epoch MS
-    'format' = 'json.registry'
+    'format' = 'json-registry'
 );
 
 -- Calculate new state starting from V1 baseline
@@ -83,7 +85,7 @@ SELECT
     l.user_id,
     COALESCE(s.v1_accumulated_score, 0) + SUM(l.score_delta) AS updated_score
 FROM source_v2_live l
-LEFT JOIN v1_state_snapshot FOR SYSTEM-TIME AS OF l.event_time AS s
+LEFT JOIN v1_state_snapshot FOR SYSTEM_TIME AS OF l.event_time AS s
     ON l.user_id = s.user_id
 GROUP BY l.user_id, s.v1_accumulated_score;
 ```

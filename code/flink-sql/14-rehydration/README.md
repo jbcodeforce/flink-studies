@@ -1,5 +1,7 @@
 # Rehydration
 
+Group folder: each pattern below is its own Study with a `cc-flink/` folder, shared `producers/`, and a README.
+
 The rehydration pattern means rebuilding current state from an event log, CDC stream, or compacted Kafka topic, then resuming incremental processing. Confluent examples call out CDC rehydration as a common scenario, and also recommend compacted topics for current-state rehydration.
 
 **Domain:** SaaS product usage (users consuming features across a product catalog).
@@ -16,10 +18,12 @@ The rehydration pattern means rebuilding current state from an event log, CDC st
 Set Confluent Cloud credentials (see [code/flink-sql/tools/README.md](../tools/README.md)):
 
 ```sh
-source code/flink-sql/set_env.sh
+source code/set_env.sh
 ```
 
-Create Kafka topics `usage-events` and (for the mix demo) `usage-snapshots` in your environment, or let the Python producers create them.
+Create Kafka topics `usage_events` and (for the mix demo) `usage_snapshots` in your environment; the Flink `CREATE TABLE` statements also create them.
+
+Both demos define a `usage_events` table. Run `make drop-tables` in one demo's `cc/` folder before deploying the other.
 
 ## json-registry timestamps
 
@@ -39,11 +43,11 @@ Producers emit UTC strings as `yyyy-MM-dd HH:mm:ss.SSS` (e.g. `2026-06-29 23:51:
 ### Classical rehydration
 
 ```sh
-cd code/flink-sql/14-rehydration/classical-rehydration/cc
+cd code/flink-sql/14-rehydration/classical-rehydration/cc-flink
 make sync && make deploy-ddl && make deploy-pipeline
 
-cd ../python && uv sync
-uv run producers/produce_usage_events.py --count 30 --with-duplicates
+cd ../producers && uv sync
+uv run produce_usage_events.py --count 30 --with-duplicates
 ```
 
 ### Historical + fresh mix
@@ -51,12 +55,12 @@ uv run producers/produce_usage_events.py --count 30 --with-duplicates
 Load snapshots first, then live events:
 
 ```sh
-cd code/flink-sql/14-rehydration/historical-fresh-mix/cc
+cd code/flink-sql/14-rehydration/historical-fresh-mix/cc-flink
 make sync && make deploy-ddl && make deploy-pipeline
 
-cd ../python && uv sync
-uv run producers/produce_usage_snapshots.py --count 150 --interval 0
-uv run producers/produce_usage_events.py --count 15
+cd ../producers && uv sync
+uv run produce_usage_snapshots.py --count 450 --interval 0
+uv run produce_usage_events.py --count 15
 ```
 
 
@@ -74,6 +78,7 @@ See [historical-fresh-mix/README.md](historical-fresh-mix/README.md).
 
 ## Related patterns elsewhere in the repo
 
+- Changing a stateful statement without re-emitting history: [17-stateful-evolution](../17-stateful-evolution/README.md)
 - Append → upsert dedup: [05-changelog](../05-changelog/README.md)
 - CDC envelope dedup: [cdc-dedup-transform](../../../e2e-demos/cdc-dedup-transform/)
 - Materialized table `START_MODE`: [13-materialized-table](../13-materialized-table/README.md)

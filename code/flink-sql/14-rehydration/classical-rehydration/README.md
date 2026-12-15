@@ -2,6 +2,10 @@
 
 Rebuild current usage totals from an append-only event log, then continue incremental processing.
 
+## Flavors
+
+- [cc-flink](./cc-flink/): Confluent Cloud Flink SQL
+
 ## Pattern
 
 ```
@@ -17,17 +21,17 @@ Rehydration occurs when the pipeline reads from `earliest-offset`: the full even
 ## Deploy
 
 ```sh
-cd cc
+cd cc-flink
 make sync && make deploy-ddl && make deploy-pipeline
 ```
 
 ## Produce test data
 
 ```sh
-cd ../python && uv sync
 source ../../../../set_env.sh
-uv run producers/produce_usage_events.py --count 30
-uv run producers/produce_usage_events.py --count 10 --with-duplicates
+cd ../producers && uv sync
+uv run produce_usage_events.py --count 30
+uv run produce_usage_events.py --count 10 --with-duplicates
 ```
 
 The `--with-duplicates` flag replays some `event_id` values to demonstrate dedup before aggregation.
@@ -61,7 +65,7 @@ ORDER BY user_total DESC;
 
 | File | Purpose |
 |------|---------|
-| `cc/ddl.usage_events.sql` | Append source table (`key`, raw Kafka key, json-registry value) |
-| `cc/ddl.user_usage_summary.sql` | Upsert sink with compact policy |
-| `cc/dml.rehydrate_usage.sql` | Continuous rehydration pipeline |
-| `python/producers/produce_usage_events.py` | Test event producer |
+| `cc-flink/ddl.usage_events.sql` | Append source table (`key`, raw Kafka key, json-registry value) |
+| `cc-flink/ddl.user_usage_summary.sql` | Upsert sink with compact policy |
+| `cc-flink/dml.rehydrate_usage.sql` | Continuous rehydration pipeline |
+| `producers/produce_usage_events.py` | Test event producer |

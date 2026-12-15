@@ -12,6 +12,7 @@ WITH deduped_events AS (
             *,
             ROW_NUMBER() OVER (
                 PARTITION BY event_id
+                -- DESC keeps the latest copy per event_id: updating result, retracted by the SUM below
                 ORDER BY event_ts DESC
             ) AS row_num
         FROM usage_events

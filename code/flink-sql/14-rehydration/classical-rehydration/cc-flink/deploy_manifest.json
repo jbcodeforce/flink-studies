@@ -1,5 +1,5 @@
 {
-  "user_agent": "flink-studies-cccloud/0.1",
+  "user_agent": "flink-studies-rehydration-classical/0.1",
   "deploy_all": [
     "ddl",
     "pipeline"
@@ -14,20 +14,20 @@
   "groups": {
     "ddl": [
       {
-        "name": "cccloud-ddl-usage-events",
+        "name": "cc-flink-classical-ddl-usage-events",
         "file": "ddl.usage_events.sql"
       },
       {
-        "name": "cccloud-ddl-user-usage-summary",
+        "name": "cc-flink-classical-ddl-user-usage-summary",
         "file": "ddl.user_usage_summary.sql"
       }
     ],
     "pipeline": [
       {
-        "name": "cccloud-pipeline-rehydrate-usage",
+        "name": "cc-flink-classical-pipeline-rehydrate-usage",
         "file": "dml.rehydrate_usage.sql"
       }
     ]
   },
-  "drop_statement_prefix": "cccloud-drop"
+  "drop_statement_prefix": "cc-flink-classical-drop"
 }

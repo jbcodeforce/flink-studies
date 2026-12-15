@@ -1,4 +1,4 @@
--- Live incremental usage events (topic: usage-events)
+-- Append-only usage event log (topic: usage_events)
 -- event_time STRING payload uses yyyy-MM-dd HH:mm:ss.SSS (UTC) for CAST below.
 CREATE TABLE IF NOT EXISTS usage_events (
     key STRING,
@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS usage_events (
 ) DISTRIBUTED BY (key) INTO 4 BUCKETS
 WITH (
     'changelog.mode' = 'append',
+    'scan.startup.mode' = 'earliest-offset',
     'value.fields-include' = 'all',
     'value.format' = 'json-registry',
     'key.format' = 'raw'

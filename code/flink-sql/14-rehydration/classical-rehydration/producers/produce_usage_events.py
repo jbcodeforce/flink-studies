@@ -2,18 +2,18 @@
 """
 Produce SaaS usage events for classical-rehydration (topic: usage_events).
 
-Aligns with cc/ddl.usage_events.sql. Includes duplicate event_id replays
+Aligns with cc-flink/ddl.usage_events.sql. Includes duplicate event_id replays
 to demonstrate dedup before aggregation.
 
 Usage::
 
-    cd python
+    cd producers
     uv sync
     source ../../../../set_env.sh   # Confluent Cloud credentials
-    uv run producers/produce_usage_events.py --count 30
+    uv run produce_usage_events.py --count 30
 
     # Replay duplicates for the same event_id:
-    uv run producers/produce_usage_events.py --count 10 --with-duplicates
+    uv run produce_usage_events.py --count 10 --with-duplicates
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--with-duplicates",
         action="store_true",
-        help="Replay ~30%% of events with the same event_id (lower usage_count)",
+        help="Re-send every third event as an exact duplicate (same event_id and payload)",
     )
     parser.add_argument("--no-schema-registry", action="store_true")
     return parser.parse_args()
@@ -106,15 +106,14 @@ def main() -> None:
         model_class=UsageEvent,
     )
 
-    sent_ids: list[str] = []
+    sent: list[UsageEvent] = []
 
     for i in range(args.count):
-        replay_id = None
-        if args.with_duplicates and sent_ids and i % 3 == 0:
-            replay_id = random.choice(sent_ids)
-        record = generate_event(i, event_id=replay_id)
-        if replay_id is None:
-            sent_ids.append(record.event_id)
+        if args.with_duplicates and sent and i % 3 == 0:
+            record = random.choice(sent)
+        else:
+            record = generate_event(i)
+            sent.append(record)
 
         if not producer.send_record(record.key, record):
             print(f"Failed to send record {i + 1}/{args.count}")
