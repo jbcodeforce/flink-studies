@@ -6,7 +6,7 @@ Merge bulk historical usage snapshots with a live usage stream. Live rows take p
 
 ## Status
 
-Ready. Requires a Confluent Cloud environment with a Flink compute pool. Not yet run end to end after the `cc-flink` rename.
+Requires a Confluent Cloud environment with a Flink compute pool.
 
 ## Implementation approach
 

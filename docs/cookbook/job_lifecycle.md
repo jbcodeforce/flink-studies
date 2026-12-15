@@ -9,40 +9,39 @@ compiled: false
 # Job Lifecycle & State Management (App Owners + Platform)
 
 ???- info "Version"
-    Updated 12/08/2026 - restructure, improve new job life cycle section and upgrading
+    Updated 12/15/2026 - Fix typos and grammar
 
 ## 1- Deploying New Jobs
 
-This section addresses creating new Flink Job. 
+This section covers deploying new Flink jobs and applications.
 
 #### Context
 
-There two types of Jobs/Flink application to consider for deployment: 
+There are two main types of Flink applications to consider for deployment:
 
-* the java/python application (DataStream (Apache Flink) or TableAPI)
-* the SQL DDL/DML or the equivalent dbt model. 
+* Packaged Java/Python applications (DataStream API or Table API)
+* SQL DDL/DML statements or equivalent dbt models
 
-The deployment of those job will be different depending of the target platform
+The deployment process differs depending on the target platform:
 
 * Confluent Cloud for Flink
 * Confluent Managed Flink (CMF)
-* Apache Flink OSS
+* Open-source Apache Flink
 
-To get the foundations for the different examples used in this chapter we will use the following classical Flink pipeline structure:
+To provide context for the examples in this chapter, we use the following standard Flink pipeline structure:
 <figure markdown='span'>
 ![](./diagrams/raw-to-sink.drawio.png)
-<caption>Figure 1: example of pipeline</caption>
+<caption>Figure 1: Example pipeline structure</caption>
 </figure>
 
-1. A CDC connector is in place to create raw topics, and the deployment of such configuration is done via infrastructure as code and GitOps best practices
-1. A first level of Flink statements processes the raw data and creates silver layer. They read upsert/retract changelog and may create append or upsert changelog. Most of the time the logic is to do data extraction, transformation and filtering. Mostly stateless 
-1. The second processing is building dimensions or facts, consume from solver layer, and may include stateful processing like, joins, aggregates, time window, group by, or complex event processing.
-1. The right part of the diagram illustrates different consumers of the final sinks: upsert connector, idenmpotent and non-idempotent consumers.
+1. A CDC connector populates raw topics, deployed using Infrastructure as Code (IaC) and GitOps best practices.
+1. A first layer of Flink statements processes raw data into a silver layer. These statements read upsert/retract changelogs and emit append or upsert changelogs, performing extraction, transformation, and filtering (typically stateless).
+1. A second processing layer builds dimensions and facts by consuming from the silver layer, incorporating stateful operations such as joins, windowed aggregations, `GROUP BY`, or Complex Event Processing (CEP).
+1. Downstream consumers read from the final sinks: upsert connectors, idempotent consumers, and non-idempotent consumers.
 
-In this type of pipeline, the deployment of new jobs is done from **left to right**, as source tables for each statement need to be present to avoid deployment failure.
+In this pipeline architecture, new jobs are deployed from **left to right**, as source tables and upstream topics must exist before downstream statements can start.
 
-In the Apache Flink Datastream approach those streaming separation may be done in one application and the process it to package the application logic as a jar and then deploy the new job in replacement of the previous one. The internal construct may build statement set to publish to multiple output topics.
-
+In the Apache Flink DataStream approach, multiple pipeline stages can be combined into a single application. The application logic is packaged into a JAR and deployed to replace the previous version. The internal construct may use statement sets or multiple sinks to publish to several output topics.
 
 <figure markdown='span'>
 ![](./diagrams/java-raw-to-sink.drawio.png)
@@ -51,121 +50,114 @@ In the Apache Flink Datastream approach those streaming separation may be done i
 
 ### 1.1 Packaged Java or Python Application Deployment (OSS or CMF)
 
-> To be improved 12/08/2026
-
 #### Context
 
-The deployment of java packaging is the same between OpenSource and Confluent Managed Flink. So any existing DataStream application will run the same way.
+Packaged Java applications are deployed similarly in open-source Flink and Confluent Managed Flink (CMF). Existing DataStream applications run consistently across both environments.
 
-There is only yaml manifest to deploy the Flink application taking into account environment, as applications are grouped within environment.
+Applications are configured via YAML manifests and deployed within designated environments.
 
 #### Procedure
 
-1. Package the application as jar (for java) or zip for python based application
-1. Use CLIs or yaml manifest to do the deployment
+1. Package the application as a JAR (for Java) or ZIP archive (for Python).
+1. Deploy the package using the CLI or a Kubernetes/CMF YAML manifest.
 
-When the application is a TableAPI, running the application, will send the job to a remote job manager. So the deployment is done by running the application from the CI/CD process.
+For Table API applications, executing the application submits the job graph to a remote JobManager, typically orchestrated by a CI/CD pipeline.
 
 ### 1.2 SQL Query Deployment on Apache Flink or CMF
 
-> To be improved 12/08/2026
-
 #### Context
-Deploy a SQL, Java or Python application to Flink.
+Deploying SQL queries and pipelines to Apache Flink or CMF.
 
 #### Preconditions / Checklist
 
-* Access to Kafka cluster
-* RBAC set to deploy job
-* Package java application
-* Flink gateway deployed
-* Be sure to have access to the CMF REST end point: [could be localhost](http://localhost:8084/cmf/api/v1/environments)
-* An environment is defined. ([See this note](../coding/k8s-deploy.md/#4-create-an-environment-for-flink))
-* A Catalog is defined - [See this note](../coding/k8s-deploy.md/#5-define-a-sql-catalog), and [see example from this repository]()
+* Access to the Kafka cluster
+* Required RBAC permissions to deploy statements/jobs
+* Flink SQL Gateway deployed
+* Access to the CMF REST endpoint (e.g., `http://localhost:8084/cmf/api/v1/environments`)
+* A target environment is created (see [Create an Environment for Flink](../coding/k8s-deploy.md#4-create-an-environment-for-flink))
+* A SQL Catalog is defined (see [Define a SQL Catalog](../coding/k8s-deploy.md#5-define-a-sql-catalog))
 
 #### Procedure
 
-* Define a database - A database is created within a catalog and references a Kafka cluster. [See product documentation](https://docs.confluent.io/platform/current/flink/configure/catalog.html#create-a-database)
-
+* Define a database: Databases are created within a catalog and reference a Kafka cluster (see the [Confluent documentation on creating databases](https://docs.confluent.io/platform/current/flink/configure/catalog.html#create-a-database)).
 
 #### Gotchas
 
 * For end-to-end validation of CP Flink with the employee demo, see [code/flink-sql/00-basic-sql](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql#readme.md#confluent-platform-for-flink-on-kubernetes) and run `cp_flink_employees_demo.py`.
-
-* See the [how to guide - Resolve common query problems.](https://docs.confluent.io/cloud/current/flink/how-to-guides/resolve-common-query-problems.html)
+* See the how-to guide on [resolving common query problems](https://docs.confluent.io/cloud/current/flink/how-to-guides/resolve-common-query-problems.html).
 
 ## 3- Upgrading Jobs Safely
 
-Query evolution is a major project subject for any streaming processing. Once a Flink query is deployed and run 'forever', how to change it? to fix issue or adapt to schema changes. 
+Query evolution is a critical operational topic for any stream processing architecture. Once a Flink query is deployed and runs continuously, how do we update it to fix bugs or adapt to schema changes?
 
-Introduced in Flink 2.3, [Materialized Tables](../coding/flink-sql-3.md#materialized-tables) helps to manage tables in long term with easier development life cycle.
+Introduced in Flink 2.3, [Materialized Tables](../coding/flink-sql-3.md#materialized-tables) help manage tables over the long term with a simplified development lifecycle.
 
 ### Statement Evolution Context
 
-The general strategy for query evolution is to replace the existing statement and the corresponding tables it maintains with a new statement and new tables. The process is described in [this Confluent Cloud product documentation](https://docs.confluent.io/cloud/current/flink/concepts/schema-statement-evolution.html#query-evolution) and should be viewed within two folds depending of stateless or statefulness of the statement.
+The general strategy for query evolution is to replace the existing statement and its maintained tables with a new statement and new tables. The process is described in the [Confluent Cloud query evolution documentation](https://docs.confluent.io/cloud/current/flink/concepts/schema-statement-evolution.html#query-evolution) and follows two distinct patterns depending on whether the statement is stateless or stateful.
 
-By principles any Flink DAG code is immutable, so statement needs to be stopped and a new version started! This is not as simple as it may look, as there will be impacts to any non-idempotent consumers. 
+By design, any running Flink DAG is immutable, so the statement must be stopped and a new version started. This has direct implications for downstream consumers, especially non-idempotent ones.
 
-The Flink SQL statement has limited parts that are mutables:
+A Flink SQL statement has only a few mutable elements:
 
-* In Confluent Cloud the principal name and compute pool metadata are mutable when stopping and resuming the statement. 
-* Mutable primary key, watermark, column definition
-* Some table option: `ALTER TABLE SET()`
+* In Confluent Cloud, the principal name and compute pool assignment can be modified when stopping and resuming the statement.
+* In-place schema modifications (such as with Materialized Tables)
+* Selected table options via `ALTER TABLE SET (...)`
 
-Developers may stop and resume a statement using Console, CLI, API or even Terraform scripts.
+Developers can stop and resume statements using the Confluent Cloud Console, CLI, REST API, or Terraform.
 
-Here are example using confluent cli:
+Here is an example using the Confluent CLI:
 
 ```sh
 # $1 is the statement name
-confluent flink statement stop $1 --cloud $(CLOUD) --region $(REGION) 
+confluent flink statement stop $1 --cloud $(CLOUD) --region $(REGION)
 
-confluent flink statement resume $1 --cloud $(CLOUD) --region $(REGION) 
+confluent flink statement resume $1 --cloud $(CLOUD) --region $(REGION)
 ```
 
-When a SQL statement is started, it reads the source tables from the beginning (or any specified offset) and the operators, defined in the statement, build their internal states. 
+When a SQL statement starts, it reads source tables from the beginning (or specified offsets), and the operators defined in the statement build their internal state.
 
-Source operators use the latest schema version for key and value definitions at the time of deployment. References to configuration, user defined functions,... as part of the statement metadata are saved with checkpoints.  
+Source operators use the latest schema version for key and value definitions at the time of deployment. References to configuration, user-defined functions (UDFs), and metadata are persisted with checkpoints.
 
-Any modifications to those objects are not propagated to any running statements, which means that:
+Any subsequent modifications to these objects are not automatically propagated to running statements:
 
-* A change to the schema of the source topic is not picked up by the running statement that references the topic.
-* Same applies to other objects in the catalog like watermark, UDF etc.
+* A change to the schema of a source topic is not picked up by a running statement that references that topic.
+* The same applies to other objects in the catalog, such as watermarks or UDFs.
 
-One of the major contributor of Flink statement changes, is the source schema update: The Flink statement is joining multiple tables and the schema of those table may change. Let review the schema definition evolution best practices for Flink processing.
+One of the major drivers of Flink statement changes is upstream schema evolution: statements join multiple tables whose schemas may change over time. The following section reviews best practices for schema evolution in Flink pipelines.
 
 ### Schema compatibility
 
-Flink works best when consuming topics with FULL_TRANSITIVE compatibility mode, which allows addition or deletion of fields with default values only. Fields added are ignored by the running Flink Statement
+Flink works best when consuming topics configured with `FULL_TRANSITIVE` compatibility mode, which permits adding or removing fields as long as default values are defined. Newly added fields are ignored by running Flink statements until the statement is redeployed.
 
-The following table lists the schema compatibility types, with the Flink impacts:
+The following table lists schema compatibility types and their impacts on Flink:
 
 | Compatibility type | Change allowed | Flink impact |
 | --- | --- | --- |
-| **BACKWARD** | Delete fields, add optional field | Does not allow to replay from earliest |
-| **BACKWARD_TRANSITIVE** | Delete fields, add optional fields with default value.| Require all Statements reading from impacted topic to be updated prior to the schema change. |
-| **FORWARD** | Add fields, delete optional fields | Does not allow to replay from earliest |
-| **FORWARD_TRANSITIVE** | Add fields, delete optional fields | Does not allow to replay from earliest |
-| **FULL** | Add optional fields, delete optional fields | Does not allow to replay from earliest |
-| **FULL_TRANSITIVE** | Add optional fields, delete optional fields  | Reprocessing and bootstrapping is always possible: Statements do not need to be updated prior to compatible schema changes. Compatibility rules & migration rules can be used for incompatible changes. |
-| **NONE** | All changes accepted | Very risky. Does not allow to replay from earliest |
+| **BACKWARD** | Delete fields, add optional field | Does not allow replaying from earliest offsets |
+| **BACKWARD_TRANSITIVE** | Delete fields, add optional fields with default values | Requires all statements reading from the impacted topic to be updated prior to the schema change |
+| **FORWARD** | Add fields, delete optional fields | Does not allow replaying from earliest offsets |
+| **FORWARD_TRANSITIVE** | Add fields, delete optional fields | Does not allow replaying from earliest offsets |
+| **FULL** | Add optional fields, delete optional fields | Does not allow replaying from earliest offsets |
+| **FULL_TRANSITIVE** | Add optional fields, delete optional fields | Reprocessing and bootstrapping are always possible: statements do not need to be updated prior to compatible schema changes. Compatibility and migration rules can be used for incompatible changes |
+| **NONE** | All changes accepted | High risk. Does not allow replaying from earliest offsets |
 
-With FULL_TRANSITIVE, old data can be read with the new schema, and new data can also be read between the schemas X, X-1, and X-2. Which means in a pipeline, downstream Flink statements can read newly created schema, and will be able to replay messages from a previous schemas. Therefore, you can upgrade the producers and consumers independently.
+With `FULL_TRANSITIVE` compatibility, older data can be read using the new schema, and newer data can be read using older schema versions ($X$, $X-1$, $X-2$). In a streaming pipeline, downstream Flink statements can read data produced with newer schemas and replay historical messages from older schemas, allowing producers and consumers to be upgraded independently.
 
-Confluent Schema Registry supports Avro, Json or Protobuf, but Avro was designed to support schema evolution, so this is the preferred serialization mechanism to use.
+Confluent Schema Registry supports Avro, JSON Schema, and Protobuf. Because Apache Avro was specifically designed with schema evolution in mind, it is the recommended serialization format for Flink pipelines.
 
-* [See schema refactoring demonstration](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/07-schema-refactoring) in this repository.
-* The compatability best practices apply to table definition in Flink. 
-    * Define default value for optional field in DDL
+* See the [schema refactoring demonstration](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/07-schema-refactoring) in this repository.
+* These compatibility best practices also apply to table definitions in Flink:
+    * Define default values for optional fields in DDL:
         ```sql
         CREATE TABLE my_table (
             id BIGINT,
             raw_status STRING,
             -- Computed column acts as the column with a default value
             status AS COALESCE(raw_status, 'PENDING')
-        )
+        );
         ```
-    * Or in dbt model, the schema define the type and the SELECT part add the COALESCE
+    * In dbt models, the YAML schema defines column types while the `SELECT` query applies `COALESCE`:
         ```sql
         select
             id,
@@ -176,7 +168,7 @@ Confluent Schema Registry supports Avro, Json or Protobuf, but Avro was designed
 
 #### Schema evolution of a materialized table
 
-Just add the new column (total_distance) to the table definition, by using ALTER MATERIALIZED, and redefined the full table.
+To add a new column (such as `total_distance`) to a materialized table, use `CREATE OR ALTER MATERIALIZED TABLE` and specify the updated table definition and query:
 
 ```sql
 CREATE OR ALTER MATERIALIZED TABLE dim_car_rides (
@@ -186,7 +178,7 @@ CREATE OR ALTER MATERIALIZED TABLE dim_car_rides (
   total_fare DOUBLE,
   car_type STRING,
   event_ts TIMESTAMP_LTZ(3),
-  WATERMARK FOR event_ts AS event_ts - INTERVAL '5' MINUTES,
+  WATERMARK FOR event_ts AS event_ts - INTERVAL '5' MINUTE,
   PRIMARY KEY(driver_id) NOT ENFORCED
 )
   START_MODE = RESUME_OR_FROM_BEGINNING
@@ -199,46 +191,46 @@ CREATE OR ALTER MATERIALIZED TABLE dim_car_rides (
   FROM `raw_rides` group by driver_id, car_type;
 ```
 
-* By default the START_MODE is RESUME_OR_FROM_BEGINNING, if the query needs to rebuild state use FROM_BEGINNING.  [See all start mode supported](https://docs.confluent.io/cloud/current/flink/reference/statements/create-or-alter-materialized-table.html#start-mode).
-* [See product documentation](https://docs.confluent.io/cloud/current/flink/how-to-guides/evolve-streaming-pipeline.html)
+* By default, `START_MODE` is `RESUME_OR_FROM_BEGINNING`. If the query logic requires rebuilding state from historical data, use `FROM_BEGINNING` (see [supported start modes](https://docs.confluent.io/cloud/current/flink/reference/statements/create-or-alter-materialized-table.html#start-mode)).
+* See the [Confluent documentation on pipeline evolution](https://docs.confluent.io/cloud/current/flink/how-to-guides/evolve-streaming-pipeline.html).
 
 #### Handle multiple event types
 
-The [Confluent documentation](https://docs.confluent.io/cloud/current/flink/how-to-guides/multiple-event-types.html) presents how to support multiple event types in the same topic. This pattern adds risk to get frequent schema modifications and so statement evolution. To summarize this guide:
+The [Confluent documentation on multiple event types](https://docs.confluent.io/cloud/current/flink/how-to-guides/multiple-event-types.html) describes how to handle multiple record types in a single Kafka topic. Because this pattern increases the frequency of schema modifications and statement evolutions, consider the following rules:
 
-* The topic is using an envelop schema referencing existing schemas. 
-* When these schemas are registered in Schema Registry and used with the default TopicNameStrategy, Flink automatically infers the table structure
-* Flink supports union of types for example the eventDetails may be of two different types while contextInfo will be the same in all messages
+* The topic uses an envelope schema referencing sub-schemas.
+* When these schemas are registered in Schema Registry and use the default `TopicNameStrategy`, Flink automatically infers the table structure.
+* Flink supports union types (for example, `eventDetail` can hold several record types while `contextInfo` remains uniform across all messages):
     ```json
-     {
-        "type": "record",
-        "name": "AccountLifecycleEvent",
-        "namespace": "io.confluent.flink.multievent",
-        "fields": [
-            {
-            "name": "contextInfo",
-            "type": {
-                "type": "record",
-                "name": "EventContext",
-                "fields": [
-                { "name": "eventName", "type": "string" },
-                { "name": "correlationId", "type": "string" },
-                { "name": "sourceSystem", "type": "string" }
-                ]
-            }
-            },
-            {
-            "name": "eventDetail",
-            "type": [
-                "io.confluent.flink.multievent.DeviceSwapDetail",
-                "io.confluent.flink.multievent.SubscriptionDetail",
-                "io.confluent.flink.multievent.DeviceCloseDetail"
+    {
+      "type": "record",
+      "name": "AccountLifecycleEvent",
+      "namespace": "io.confluent.flink.multievent",
+      "fields": [
+        {
+          "name": "contextInfo",
+          "type": {
+            "type": "record",
+            "name": "EventContext",
+            "fields": [
+              { "name": "eventName", "type": "string" },
+              { "name": "correlationId", "type": "string" },
+              { "name": "sourceSystem", "type": "string" }
             ]
-            }
-        ]
+          }
+        },
+        {
+          "name": "eventDetail",
+          "type": [
+            "io.confluent.flink.multievent.DeviceSwapDetail",
+            "io.confluent.flink.multievent.SubscriptionDetail",
+            "io.confluent.flink.multievent.DeviceCloseDetail"
+          ]
         }
+      ]
+    }
     ```
-* The SQL to process the record will have condition on the eventDetail type:
+* The SQL query processes records by checking for non-null sub-records in the union:
     ```sql
     SELECT
         contextInfo.eventName,
@@ -246,15 +238,14 @@ The [Confluent documentation](https://docs.confluent.io/cloud/current/flink/how-
     FROM account_events
     WHERE eventDetail.DeviceSwapDetail IS NOT NULL;
     ```
-* For topics using RecordNameStrategy or TopicRecordNameStrategy, Flink initially infers a raw binary table.
-* [See multiple-event-type demonstration](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/07-1-multiple-event-types) in this repo.
+* For topics using `RecordNameStrategy` or `TopicRecordNameStrategy`, Flink initially infers a raw binary table.
+* See the [multiple-event-types demonstration](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/07-1-multiple-event-types) in this repository.
 
 ### 3.1- Stateless Flink Job Upgrade
 
 #### Context
 
-Use this when you need to deploy a new version of an existing job that does not have state. As seen [previously](#schema-evolution-of-a-materialized-table), we should consider different approaches due to the underlying table and the changelog mode.
-
+Use this procedure when deploying a new version of an existing stateless job. As described [above](#schema-evolution-of-a-materialized-table), the migration strategy depends on whether the sink is a standard streaming table or a materialized table, as well as its changelog mode.
 
 #### Materialized Table Evolution
 
@@ -263,24 +254,24 @@ Use this when you need to deploy a new version of an existing job that does not 
 <caption>Figure 3: Stateless Materialized Table Evolution Process</caption>
 </figure>
 
-1. The current/blue Materialized Table running, and having created the blue records from the resords of the sources
-1. Developers ALTER the Materialized Table amd CI/CD deploys a new version, at that time, the query engine processes the new green source records, and generates green records on the same topic. 
-1. Using RESUME_OR_FROM_BEGINNING, the flink source operators polling continues after the saved offsets. No duplicate. [See all start mode supported](https://docs.confluent.io/cloud/current/flink/reference/statements/create-or-alter-materialized-table.html#start-mode).
-1. Kafka consumer sees blue and green records. Green being the ones reflecting the changes done to the SQL logic
-1. Other downstream Flink statement may be modified too. Cascading the modification until reaching the leaves of any pipelines.
+1. The current (blue) Materialized Table is running, having processed historical source records into blue sink records.
+1. Developers execute `ALTER MATERIALIZED TABLE` (or CI/CD deploys the new version). The query engine processes new (green) source records and outputs green records into the same topic.
+1. With `RESUME_OR_FROM_BEGINNING`, Flink source operators continue reading from the saved offsets, avoiding duplicates.
+1. Kafka consumers read both blue and green records, with green records reflecting the updated SQL logic.
+1. Downstream Flink statements may be updated as well, cascading changes through to the pipeline endpoints.
 
 #### Streaming Table Evolution
 
-For ^^stateless streaming statement evolution^^ the figure below illustrates the process:
+For ^^stateless streaming statement evolution^^, the figure below illustrates the process:
 
 <figure markdown='span'>
 ![](./diagrams/stateless_evolution.drawio.png)
 <caption>Figure 4: Stateless Streaming Table Evolution Process</caption>
 </figure>
 
-1. The new statement version is deployed with a CTAS pattern and create a v2 table. It can process from a timestamp or an offset:
+1. The new statement version is deployed with a CTAS pattern creating a `v2` table. It can process from a timestamp or offset:
     ```sql
-     CREATE TABLE dim_orders_v2
+    CREATE TABLE dim_orders_v2 (
         order_id BIGINT NOT NULL,
         product_id BIGINT,
         quantity BIGINT,
@@ -288,42 +279,43 @@ For ^^stateless streaming statement evolution^^ the figure below illustrates the
         cust_name STRING,
         cust_dob STRING,
         cust_cat STRING,
-        PRIMARY KEY (order_id)
-        DISTRIBUTED INTO 10 BUCKETS
-        AS
-        SELECT
-        coalesce(o.order_id, -1 ) as order_id
+        PRIMARY KEY (order_id) NOT ENFORCED
+    )
+    DISTRIBUTED INTO 10 BUCKETS
+    AS
+    SELECT
+        coalesce(o.order_id, -1) as order_id,
         o.product_id,
         o.quantity,
         o.price,
         c.name as cust_name,
-        c.dob as cust_dob,               -- new 
-        c.category as cust_cat,          -- new
-        FROM orders as o /*+ OPTIONS('scan.startup.mode' = 'timestamp', 'scan.startup.timestamp-millis' = '1717763226336') */
-        JOIN customers as c /*+ OPTIONS('scan.startup.mode' = 'timestamp', 'scan.startup.timestamp-millis' = '1717763226336') */
-        ON o.customer_id = c.id;
+        c.dob as cust_dob,               -- new
+        c.category as cust_cat           -- new
+    FROM orders as o /*+ OPTIONS('scan.startup.mode' = 'timestamp', 'scan.startup.timestamp-millis' = '1717763226336') */
+    JOIN customers as c /*+ OPTIONS('scan.startup.mode' = 'timestamp', 'scan.startup.timestamp-millis' = '1717763226336') */
+    ON o.customer_id = c.id;
     ```
 
-    It runs to process the green and red records after the given timestamp or  partition/offset
+    The new statement processes green and red records produced after the specified timestamp or partition offset.
 
-1. Consumers are stopped. They have processed blue and green records from v1 table. They change the source table version (v2), and may consume from end of green, so need to know on which offset they were. And they are restarted from those offet or timestamp.
-1. The current/blue statement, version 1, is stopped, even if the flink statement has processed red records, they are not duplicate.
+1. Downstream consumers are stopped after processing blue and green records from `v1`. They are reconfigured to consume from `v2` starting from the offset or timestamp matching where `v1` stopped.
+1. The original (blue) statement (`v1`) is stopped. Once all consumers read from `v2`, `v1` and its underlying topic can be decommissioned.
 
-If consumers are idempotent then they can reconsume from v2, and will process the duplicate green records.
+If downstream consumers are idempotent, they can replay records from `v2` without side effects even if some records are duplicated during the transition.
 
-???+ info "Get statement offset and time"
-    For example using the CLI:
+???+ info "Get statement offset and timestamp"
+    Using the Confluent CLI:
     ```sh
     # Stop a running statement
-    confluent flink statement stop dbt-streamhouse-src-customers-35926e  --environment env-.... --cloud AWS --region us-west-2
+    confluent flink statement stop dbt-streamhouse-src-customers-35926e --environment env-.... --cloud AWS --region us-west-2
     # Get information
-    confluent flink statement describe dbt-streamhouse-src-customers-35926e  --environment env-... --cloud AWS --region us-west-2
+    confluent flink statement describe dbt-streamhouse-src-customers-35926e --environment env-... --cloud AWS --region us-west-2
     ```
 
-    we should get something like:
+    Sample output:
 
     ```sh
-    | Compute Pool             | lfcp-z | 
+    | Compute Pool             | lfcp-z |
     | Status                   | STOPPED  |
     | Status Detail            | This statement was stopped manually.
     | Latest Offsets           | cdc.public.customers=partition:5,offset:16;partition:4,offset:11;partition:3,offset:12;partition:2 |
@@ -331,22 +323,36 @@ If consumers are idempotent then they can reconsume from v2, and will process th
     ```
 
 ???+ info "Time window restart from a specific time"
-    Using time window, it may be relevant to restart from the beginning of the time window when the job was terminated. Which means using a `WHERE event_time > window_start_time_stamp` to get the records from the source table for an aligned time.
+    For windowed queries, it may be necessary to restart from the beginning of the time window in which the job terminated, filtering source records with `WHERE event_time >= window_start_timestamp` to align boundaries.
+
+
+    From timestamp as long: ([tool to change date](https://www.epochconverter.com/) to bigint)
+    ```sql
+    # ...
+    FROM usage_streams /*+ OPTIONS('scan.startup.mode' = 'timestamp',
+    'scan.startup.timestamp-millis' = '<long-value>' */
+    ```
 
 ???+ info "From partition/offset"
-    For offset, when getting the `status.latest_offsets` includes the lastest offset read for each partition. Note that reading from an offset is applicable only for stateless statements to ensure exactly-once delivery.
+    The `status.latest_offsets` field in the statement description provides the last offset read per partition. Reading from specific offsets is primarily suitable for stateless statements where state does not need to be reconstructed.
+
+    From offset
+    ```sql
+    # ...
+    FROM usage_streams /*+ OPTIONS('scan.startup.mode' = 'specific-offsets',
+    'scan.startup.specific-offsets' = 'partition:0,offset:42;partition:1,offset:300') */
+    ```
 
 #### Gotchas
 
-* Incompatible changes to keyed state serialization often only show up at restore time; always test in staging with a copy of prod state before running this recipe in production.
-* Materialized table does not keep state across evolutions. 
-
+* Incompatible changes to keyed state serialization often only show up at restore time; always test in staging with a copy of production state before running this recipe in production.
+* Materialized tables do not preserve state across structural schema evolutions that require recreating the table.
 
 ### 3.2- Stateful Flink Job Upgrade
 
 #### Context
 
-A flink pipeline has state per primary key, or time windows.
+Stateful Flink pipelines maintain operator state partitioned by primary key or accumulated over time windows.
 
 <figure markdown='span'>
 ![](./diagrams/stateful_ctx.drawio.png)
@@ -389,13 +395,20 @@ In open-source Flink, creating a savepoint or snapshot is the standard mechanism
 When state size or catch-up volume is large, consider running the new statement in a separate compute pool to avoid starving the existing job.
 
 ???+ info "Materialized Table"
-    As seen previously, the materialized table may be altered, and then when it has to build state, the START_MODE i set to FROM_BEGINNING. But as the sink table does NOT change, there is no v2, the consumers will get duplicates.
+    When a stateful materialized table is altered with `START_MODE = 'FROM_BEGINNING'`, state is rebuilt from history. Because the underlying sink table and topic remain the same (no `v2` table is created), downstream consumers will observe duplicate records during reprocessing.
 
     ![](./diagrams/stateful_MT_evolution.drawio.png)
 
-    1. ALTER MATERIALIZED TABLE - FROM_BEGINNING
-    1. The query engine rebuild state and regenerate new state
-    1. Consumers need to be idempotent and be able to reprocess duplicates
+    1. `ALTER MATERIALIZED TABLE ... START_MODE = FROM_BEGINNING`
+    1. The query engine rebuilds state and emits updated changelog records.
+    1. Consumers must be idempotent to handle reprocessed duplicate records.
+
+???- info "Rehydration pattern"
+    The approach is to use UNION from the sink upsert table of the first statement to be updated, with the new streaming records:
+
+    ![](./diagrams/rehydration.drawio.png)
+
+    Use offset or timestamp based startup mode for the streaming input tables.
 
 ## 4- Scaling Jobs
 
@@ -497,7 +510,7 @@ Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): ra
 
 === "Apache Flink / CP Flink"
 
-    In the Flink Web UI, open the Backpressure view and compare busy time and data skew across subtasks. Metric definitions are in [§2 Understanding the Flink UI](#2-understanding-the-flink-ui). Note which operator sits immediately upstream of the backpressured edge.
+    In the Flink Web UI, open the Backpressure view and compare busy time and data skew across subtasks. Metric definitions are in [§9 Understanding the Flink UI](#9-understanding-the-flink-ui). Note which operator sits immediately upstream of the backpressured edge.
 
 === "Confluent Cloud"
 
@@ -505,7 +518,7 @@ Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): ra
 
 1. Identify the hot key(s):
 
-    Count records by the candidate key over a recent window (full-history counts can mislead during catch-up):
+    Count records by candidate key over a recent window (full-history counts can mislead during catch-up):
 
     ```sql
     SELECT
@@ -531,7 +544,7 @@ Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): ra
         SELECT u.*, g.group_name
         FROM users_salted u
         JOIN groups_salted g
-          ON u.group_id = g.id AND u.salt_id = g.salt_id
+          ON u.group_id = g.id AND u.salt_id = g.salt_id;
         ```
 
         Lab scripts: [code/flink-sql/04-2-joins/data_skew](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/04-2-joins/data_skew).
@@ -567,7 +580,7 @@ Contrast with [§4.1](#41-recipe-scale-a-flink-job-to-handle-increased-load): ra
 ### 5.1- Recipe: Replaying Kafka topics from older offsets
 #### Context
 
-You need to recompute results for a historical period (for example, due to a bug or schema issue), typically from Kafka-based sources. Always assess whether state must be rebuilt from the earliest records or from a specific offset/timestamp, and ensure Kafka topic retention covers the entire backfill window.
+You need to recompute results for a historical period (for example, due to a bug or schema issue), typically from Kafka-based sources. Always assess whether state must be rebuilt from earliest records or from a specific offset/timestamp, and ensure Kafka topic retention covers the entire backfill window.
 
 #### Preconditions / Checklist
 * Kafka (or equivalent source) retains data for the desired backfill window.
@@ -604,7 +617,6 @@ You need to recompute results for a historical period (for example, due to a bug
                 'scan.startup.mode' = 'specific-offsets',
                 'scan.startup.specific-offsets'  = 'partition:0,offset:10;partition:1,offset:123'
             ) */;
-
         ```
 
     * Ensure the backfill job will not auto-reset to latest if it encounters errors.
@@ -629,7 +641,6 @@ You need to recompute results for a historical period (for example, due to a bug
 * If the backfill misbehaves (e.g., incorrect logic), stop the job and discard backfill outputs if isolated.
 * For shared sinks, execute a corrective cleanup step (e.g., delete or overwrite the affected time window).
 
-
 ## 6- Monitoring & Alerting
 
 ### Context
@@ -639,7 +650,6 @@ To monitor Apache Flink production jobs effectively, establish an observability 
 [Confluent Cloud Flink metrics](https://docs.confluent.io/cloud/current/flink/operate-and-deploy/monitor-statements.html) can be exported to [third-party tools](https://docs.confluent.io/cloud/current/monitoring/third-party-integration.html) such as Prometheus and Grafana ([see also the Metrics REST API](https://api.telemetry.confluent.cloud/docs/descriptors/datasets/cloud)).
 
 The [confluent-cloud-flink-workshop/flink-monitoring](https://github.com/confluentinc/confluent-cloud-flink-workshop/tree/master/flink-monitoring) repository includes a Grafana dashboard for Confluent Cloud for Apache Flink and a local Grafana + Prometheus setup runnable via Docker ([see deployment in this repository](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/cc-flink-monitoring)).
-
 
 #### Preconditions / Checklist
 
@@ -662,7 +672,6 @@ In general, monitor the following core dimensions:
 * **Latency / timeliness:** `current_input_watermark_milliseconds`, `current_output_watermark_milliseconds`, `max_input_lateness_milliseconds`
 * **Failures / health:** `io.confluent.flink/statement_status`
 * **TaskManager saturation:** Assess CPU usage %; scale when utilization exceeds 80%.
-
 
 === "Apache Flink"
     * **Checkpoint health** is the most reliable proxy for the overall stability and throughput capacity of a stateful Flink application:
@@ -691,7 +700,6 @@ In general, monitor the following core dimensions:
     | **cfu_minutes_consumed** | Cumulative CFU minutes consumed since the last measurement |
     | **backpressure_time_ms_per_second** | Milliseconds this task spent backpressured per second |
     | **busy_time_ms_per_second** | Milliseconds this task spent actively processing per second |
-
 
     Monitor statement status (`FAILED`, `PENDING`, `DEGRADED`). Some failures are recoverable automatically, while others require intervention:
 
@@ -805,9 +813,9 @@ You need access to:
     timestamp: long - unix timestamp
     record_id: long - incrementing record number
     user_id: long - for something to key by
-    cat_id: long – for something else to key by
-    group_id: long – for more to key by
-    payload: string – to make a record big or large.
+    cat_id: long - for something else to key by
+    group_id: long - for more to key by
+    payload: string - to make a record big or large.
     ```
 
     You can use `kafka-producer-perf-test.sh` (located in the `bin/` directory of your Kafka installation) to simulate load on a Kafka topic ([see Confluent Kafka producer hands-on guide](https://developer.confluent.io/courses/architecture/producer-hands-on)).
@@ -839,7 +847,7 @@ You need access to:
                         LAST_VALUE(CAST(`payload` AS VARCHAR))
                     ) AS `last_record`
                 FROM TABLE(
-                    TUMBLE(TABLE SourceTable, DESCRIPTOR(proc_time), INTERVAL '5' MINUTES)
+                    TUMBLE(TABLE SourceTable, DESCRIPTOR(proc_time), INTERVAL '5' MINUTE)
                 )
                 GROUP BY `user_id`, `window_start`, `window_end`;
         ```
@@ -1016,14 +1024,39 @@ If your configuration changes worsen performance:
 * Changes in upstream schema or data volume spikes can indirectly cause checkpoint issues (e.g., larger state, slower snapshots).
 * If using a shared object store, another concurrent workload may have altered storage performance characteristics.
 
-
 ### 8.3 State corruption or version mismatch
 #### Context
+
+When restoring a job from a checkpoint or savepoint fails due to incompatible state serializer changes, modified state data types, structural DAG alterations without state migration, or corrupted state backend files.
+
 #### Preconditions / Checklist
+
+* Access to JobManager and TaskManager logs.
+* URI and permissions to inspect savepoint and checkpoint storage.
+* Copy of the previous working application version / query definition.
+
 #### Inputs / Parameters
+
+* Error stack trace from JobManager (e.g., `StateMigrationException`, `IncompatibleSerializerException`, or `IOException`).
+* Target savepoint / checkpoint path.
+
 #### Procedure
+
+1. **Diagnose the failure type:**
+    * Incompatible schema / serializer: Occurs when a Java/Scala state POJO changed fields incompatibly or SQL operator state layout changed across major query rewrites.
+    * Corrupted storage metadata: Missing `_metadata` file or missing segment files on object storage.
+1. **Determine recovery path:**
+    * If the DAG or data model changed incompatibly: Re-deploy the query as a new version starting from earliest offsets (`scan.startup.mode = 'earliest-offset'`) to bootstrap clean state from source changelogs.
+    * If using open-source Flink with DataStream: Use the [State Processor API](https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/state_processor_api/) to read, transform, and write a compatible savepoint.
+    * If storage is transiently unavailable: Verify object store credentials and retry restoration from the last valid checkpoint.
+
 #### Rollback
+
+Revert to the previous application JAR or Flink SQL statement version and restore from the last verified compatible savepoint.
+
 #### Gotchas
+
+* Always test stateful upgrades and savepoint restoration in a staging environment using a production state snapshot before deploying to production.
 
 ### 8.4 Flink SQL debugging
 
@@ -1074,10 +1107,8 @@ The following tools and views help diagnose Flink SQL statement issues:
     State TTL: never
     ```
 
-
 * Metrics API
 * Snapshot queries for state inspection
-
 
 ## 9- Understanding the Flink UI
 
