@@ -16,3 +16,10 @@ Ready. K8s manifests at [../k8s/](../k8s/) (topics, PostgreSQL, pgadmin).
 ## How to run
 
 From **demo root**: start Colima/K8s, apply k8s manifests, deploy Flink job and Kafka Connect JDBC sink. See [../README.md](../README.md).
+
+## How to validate
+
+1. Send records on the two input topics (orders and shipments) and run the Flink join statement.
+2. Check the enriched orders in the output topic with a Kafka consumer.
+3. Check the connector: `curl http://localhost:8083/connectors/<name>/status` reports `RUNNING`.
+4. Query PostgreSQL (for example with pgadmin from [../k8s/](../k8s/)): the sink table holds one row per joined order. See [../README.md](../README.md).
