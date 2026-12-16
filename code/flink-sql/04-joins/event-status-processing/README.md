@@ -2,7 +2,7 @@
 
 Track CDC event status transitions — from `eventProcessed = false` to `eventProcessed = true` — using a self-join or aggregation on an `event_status` CDC topic.
 
-> **Status**: early-stage demo. The DDL is defined; pipeline SQL is a work-in-progress.
+> **Status**: WIP. Early-stage demo; the DDL is defined and the pipeline SQL is not finished.
 
 ## Problem
 

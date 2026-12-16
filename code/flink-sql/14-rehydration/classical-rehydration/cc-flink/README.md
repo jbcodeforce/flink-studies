@@ -6,7 +6,7 @@ Stream append usage events into a compact upsert summary table. Replay from the 
 
 ## Status
 
-12/14/2026 Ready. Requires a Confluent Cloud environment with a Flink compute pool. Not yet run end to end after the `cc-flink` rename.
+Ready (12/14/2026). Requires a Confluent Cloud environment with a Flink compute pool. Not yet run end to end after the `cc-flink` rename.
 
 ### Files
 

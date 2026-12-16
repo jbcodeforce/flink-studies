@@ -6,7 +6,7 @@ Run upstream [Apache Flink Agents](https://nightlies.apache.org/flink/flink-agen
 
 ## Status
 
-Requires manual Flink install ([deployment/product-tar/install-flink-local.sh](../../../deployment/product-tar/install-flink-local.sh)), `uv` env at demo root, and **oMLX** for the ReAct example.
+WIP. Requires manual Flink install ([deployment/product-tar/install-flink-local.sh](../../../deployment/product-tar/install-flink-local.sh)), `uv` env at demo root, and **oMLX** for the ReAct example.
 
 ## Implementation approach
 

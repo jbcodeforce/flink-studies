@@ -6,7 +6,7 @@ Run reefer-anomaly-detection locally with Kafka and Flink via Docker Compose.
 
 ## Status
 
-Scaffold — compose brings up Kafka + Flink; customize SQL under `sql/` when added.
+WIP. Scaffold: compose brings up Kafka + Flink; customize SQL under `sql/` when added.
 
 ## Implementation approach
 

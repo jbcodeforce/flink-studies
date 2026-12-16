@@ -19,7 +19,7 @@ Everything runs as pods in the namespace `confluent` of a local Colima Kubernete
 
 ## Status
 
-Working on the local cluster described below. What was run end to end is summarised in [Results observed](#results-observed). Not covered: `cc` or other deployment targets, multi-broker Kafka, TLS or authentication on Kafka, a production MongoDB, exactly-once delivery to MongoDB.
+WIP. Working on the local cluster described below. What was run end to end is summarised in [Results observed](#results-observed). Not covered: `cc` or other deployment targets, multi-broker Kafka, TLS or authentication on Kafka, a production MongoDB, exactly-once delivery to MongoDB.
 
 ## Implementation approach
 

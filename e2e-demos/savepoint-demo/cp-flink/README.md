@@ -6,7 +6,7 @@ Stop and restart a **stateful** Flink job using **savepoints**: trigger a savepo
 
 ## Status
 
-**Ready.** Confluent Platform on Minikube; Python event generator and Avro schema at demo root. Flink SQL runs via a SQL runner image (see [Dockerfile](../Dockerfile)); ensure `sql-scripts/` exists and matches the job (source table → aggregation).
+Ready. Confluent Platform on Minikube; Python event generator and Avro schema at demo root. Flink SQL runs via a SQL runner image (see [Dockerfile](../Dockerfile)); ensure `sql-scripts/` exists and matches the job (source table → aggregation).
 
 ## Implementation approach
 
