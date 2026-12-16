@@ -10,7 +10,7 @@ A CDC topic receives events with three relevant columns:
 
 - `eventId` — unique identifier for the event
 - `eventProcessed` — boolean that switches from `false` to `true` when the event is processed
-- `eventTime` — event timestamp
+- `event_timestamp` — event timestamp
 
 The goal is to detect events that have been processed and join them back to the original unprocessed event to compute processing latency, or to build a materialised view of current event state.
 
@@ -31,7 +31,7 @@ cc-flink/   Confluent Cloud Flink SQL (DDL, deploy manifest)
 ## Prerequisites
 
 1. Confluent Cloud environment with a Flink compute pool
-2. Deployment credentials in `../../../tools/`
+2. Credentials and environment IDs in `~/.confluent/.env`
 
 ## Run (Confluent Cloud)
 
@@ -50,10 +50,11 @@ make drop-tables
 CREATE TABLE event_status (
   eventId        STRING NOT NULL,
   eventProcessed BOOLEAN,
-  eventTime      TIMESTAMP_LTZ(3),
+  group_uid      STRING,
+  event_timestamp TIMESTAMP_LTZ(3),
   PRIMARY KEY (eventId) NOT ENFORCED
-) WITH (
-  'changelog.mode' = 'upsert',
+) ... WITH (
+  'changelog.mode' = 'append',
   ...
 );
 ```

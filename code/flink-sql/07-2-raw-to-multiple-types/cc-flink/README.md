@@ -8,7 +8,7 @@ Source producers register three incompatible JSON schemas as versions of `raw_ac
 
 ## Status
 
-Ready. Requires a Confluent Cloud environment with a Flink compute pool and Schema Registry. Not re-deployed since the study layout migration. The Makefile is still the legacy one that delegates to `../../tools`, and the folder holds a stray `dml.raw_to_account_events copy.sql` that the manifest does not use.
+Ready. Requires a Confluent Cloud environment with a Flink compute pool and Schema Registry. Not re-deployed since the study layout migration. The Makefile now includes `tools.mk`. `dml.raw_to_account_events_json.sql` is an alternative variant (parses a JSON string payload) that the manifest does not use.
 
 ## Implementation approach
 

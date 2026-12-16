@@ -6,7 +6,7 @@ Demonstrate generic event envelopes (subscription and deviceSwap), reference-tab
 
 ## Status
 
-Ready. Requires a Confluent Cloud environment with a Flink compute pool and Schema Registry. Not re-deployed since the study layout migration; the Makefile is still the legacy one that delegates to `../../../tools`.
+Ready. Requires a Confluent Cloud environment with a Flink compute pool and Schema Registry. Not re-deployed since the study layout migration; the Makefile now includes `tools.mk`.
 
 ## Implementation approach
 

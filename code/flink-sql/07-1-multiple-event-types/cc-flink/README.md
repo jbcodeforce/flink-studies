@@ -6,7 +6,7 @@ Demonstrate an Avro union `eventDetail` (DeviceSwap, Subscription, DeviceClose) 
 
 ## Status
 
-Ready. Requires a Confluent Cloud environment with a Flink compute pool and Schema Registry. Not re-deployed since the study layout migration; the `Makefile` is still the legacy one that delegates to `../../tools` instead of including `tools.mk`.
+Ready. Requires a Confluent Cloud environment with a Flink compute pool and Schema Registry. Not re-deployed since the study layout migration; the `Makefile` now includes `tools.mk`.
 
 ## Implementation approach
 

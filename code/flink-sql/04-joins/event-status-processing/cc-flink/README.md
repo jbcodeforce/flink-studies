@@ -6,7 +6,7 @@ Create the `event_status` CDC table used to detect `eventProcessed` transitions 
 
 ## Status
 
-WIP. Early stage: only the DDL exists and it does not deploy as written. `ddl.event_status.sql` lacks the leading `CREATE TABLE event_status (` line, has no comma between `value.format` and `key.format`, and ends with a stray `...);`. There is no pipeline SQL yet.
+WIP. Early stage: only the DDL exists and there is no pipeline SQL yet. The DDL syntax was repaired (missing `CREATE TABLE` line, missing comma, `WITH 1 BUCKETS` changed to `INTO 1 BUCKETS`) but it has not been deployed.
 
 ## Implementation approach
 
@@ -28,4 +28,4 @@ make drop-tables
 
 ## How to validate
 
-After fixing the DDL, `SHOW CREATE TABLE event_status;` must show the table with primary key `eventId`. No data validation is possible until pipeline SQL and seed data are added.
+`SHOW CREATE TABLE event_status;` must show the table with primary key `eventId`. No data validation is possible until pipeline SQL and seed data are added.

@@ -6,19 +6,20 @@ Enrich sensor readings with the per-tenant threshold rule active at reading time
 
 ## Status
 
-WIP, not deployable. `deploy_manifest.json` references `ddl.sensors.sql`, `ddl.sensor_rules.sql`, `dml.insert_sensor_rules.sql` and `dml.rule_match.sql`, none of which exist. The SQL stubs are only in [../README.md](../README.md).
+WIP. Requires a Confluent Cloud environment with a Flink compute pool and Schema Registry. All files named in the manifest exist; not redeployed since the layout migration.
 
 ## Implementation approach
 
-Planned files, taken from the manifest (statement names start with `rms-`):
+Deployed with `deploy_manifest.json` (groups `ddl`, `data`, `pipeline`) through `tools.mk`; statement names start with `rms-`.
 
-- `ddl.sensors.sql`: `sensors` source (Faker connector for testing); `ddl.sensor_rules.sql`: versioned rules keyed `(tenant_id, rule_id, parameter_id)`.
-- `dml.insert_sensor_rules.sql`: seed thresholds.
-- `dml.rule_match.sql`: `LEFT JOIN sensor_rules FOR SYSTEM TIME AS OF s.created_at`, with a `BELOW`, `ABOVE` or `OK` status.
+- `ddl.sensors.sql`: append-only `sensors` source with a 5 second watermark on `created_at`.
+- `ddl.sensor_rules.sql`: upsert `sensor_rules`, `PRIMARY KEY (tenant_id, parameter_id)`, watermark on `creation_date`.
+- `dml.insert_sensor_rules.sql`, `dml.insert_sensors.sql`: seed thresholds and readings.
+- `dml.rule_match.sql`: CTAS `sensor_rule_matches`, `LEFT JOIN sensor_rules FOR SYSTEM TIME AS OF s.created_at`, with a `BELOW`, `ABOVE` or `OK` status.
 
 ## How to run
 
-After the four files are added (credentials and environment IDs come from `~/.confluent/.env`):
+Credentials and environment IDs come from `~/.confluent/.env`:
 
 ```sh
 cd code/flink-sql/04-joins/rule-match-on-sensors/cc-flink
@@ -31,4 +32,4 @@ make drop-tables
 
 ## How to validate
 
-Run the rule-match query and check that readings below `low_threshold` show `BELOW`, readings above `high_threshold` show `ABOVE`, and a reading with no rule keeps NULL thresholds (left join). Nothing can be validated until the missing files exist.
+Run the rule-match query and check that readings below `low_threshold` show `BELOW`, readings above `high_threshold` show `ABOVE`, and a reading with no rule keeps NULL thresholds (left join). The seed data covers the `tenant_b` rule change: the reading at 11:00 uses the first rule version and the one at 13:00 the second.
