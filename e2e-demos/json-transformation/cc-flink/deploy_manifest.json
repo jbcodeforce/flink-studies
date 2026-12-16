@@ -1,0 +1,50 @@
+{
+  "user_agent": "flink-studies-json-transformation/0.1",
+  "deploy_all": [
+    "ddl",
+    "data",
+    "pipeline"
+  ],
+  "undeploy_all": [
+    "pipeline",
+    "data"
+  ],
+  "drop_tables": [
+    "order",
+    "raw",
+    "raw"
+  ],
+  "drop_statement_prefix": "jt-drop",
+  "groups": {
+    "ddl": [
+      {
+        "name": "jt-ddl-raw-orders",
+        "file": "ddl.raw_orders.sql"
+      },
+      {
+        "name": "jt-ddl-raw-jobs",
+        "file": "ddl.raw_jobs.sql"
+      },
+      {
+        "name": "jt-ddl-order-details",
+        "file": "ddl.order_details.sql"
+      }
+    ],
+    "data": [
+      {
+        "name": "jt-dml-insert-raw-jobs",
+        "file": "dml.insert_raw_jobs.sql"
+      },
+      {
+        "name": "jt-dml-insert-raw-orders",
+        "file": "dml.insert_raw_orders.sql"
+      }
+    ],
+    "pipeline": [
+      {
+        "name": "jt-dml-insert-order-details",
+        "file": "dml.insert.order_details.sql"
+      }
+    ]
+  }
+}

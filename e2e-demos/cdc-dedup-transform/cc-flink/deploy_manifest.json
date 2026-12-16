@@ -1,0 +1,64 @@
+{
+  "user_agent": "flink-studies-cdc-dedup-transform/0.1",
+  "deploy_all": [
+    "ddl",
+    "data",
+    "pipeline"
+  ],
+  "undeploy_all": [
+    "pipeline",
+    "data"
+  ],
+  "drop_tables": [
+    "fact_customers",
+    "dim_groups",
+    "src_customers",
+    "raw_error_table",
+    "qlik_cdc_output_table"
+  ],
+  "drop_statement_prefix": "cdt-drop",
+  "groups": {
+    "ddl": [
+      {
+        "name": "cdt-ddl-cdc-raw-table",
+        "file": "raw_topic_for_tests/ddl.cdc_raw_table.sql"
+      },
+      {
+        "name": "cdt-ddl-dql-for-raw-typed",
+        "file": "customers/src_customers/sql-scripts/ddl.dql_for_raw_typed.sql"
+      },
+      {
+        "name": "cdt-ddl-src-customers",
+        "file": "customers/src_customers/sql-scripts/ddl.src_customers.sql"
+      },
+      {
+        "name": "cdt-ddl-dim-groups",
+        "file": "customers/dim_groups/sql-scripts/ddl.dim_groups.sql"
+      },
+      {
+        "name": "cdt-ddl-fact-customers",
+        "file": "customers/fact_customers/sql-scripts/ddl.fact_customers.sql"
+      }
+    ],
+    "data": [
+      {
+        "name": "cdt-insert_raw_test_data",
+        "file": "raw_topic_for_tests/insert_raw_test_data.sql"
+      },
+      {
+        "name": "cdt-dml-dim-groups",
+        "file": "customers/dim_groups/sql-scripts/dml.dim_groups.sql"
+      }
+    ],
+    "pipeline": [
+      {
+        "name": "cdt-dml-src-customers",
+        "file": "customers/src_customers/sql-scripts/dml.src_customers.sql"
+      },
+      {
+        "name": "cdt-dml-fact-customers",
+        "file": "customers/fact_customers/sql-scripts/dml.fact_customers.sql"
+      }
+    ]
+  }
+}

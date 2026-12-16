@@ -1,0 +1,33 @@
+{
+  "user_agent": "flink-studies-perf-testing/0.1",
+  "deploy_all": [
+    "ddl",
+    "pipeline"
+  ],
+  "undeploy_all": [
+    "pipeline"
+  ],
+  "drop_tables": [
+    "perf_sink",
+    "perf_source"
+  ],
+  "drop_statement_prefix": "pt-drop",
+  "groups": {
+    "ddl": [
+      {
+        "name": "pt-ddl-perf-source",
+        "file": "ddl.perf_source.sql"
+      },
+      {
+        "name": "pt-ddl-perf-sink",
+        "file": "ddl.perf_sink.sql"
+      }
+    ],
+    "pipeline": [
+      {
+        "name": "pt-dml-passthrough",
+        "file": "dml.passthrough.sql"
+      }
+    ]
+  }
+}
