@@ -93,6 +93,8 @@ Use `changelog.mode = 'append'` — every rate tick is a new immutable row so th
 
 ## Run (Confluent Cloud)
 
+Flavor details: [cc-flink/README.md](./cc-flink/README.md).
+
 ```sh
 cd cc-flink
 
