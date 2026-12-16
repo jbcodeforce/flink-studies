@@ -38,4 +38,4 @@ Once SQL is added, validate the anomaly output by consuming its sink topic.
 
 ## Troubleshooting
 
-See [assistants/jump_start_demo/reference/local-docker.md](../../../assistants/jump_start_demo/reference/local-docker.md).
+See [tools/jump_start/reference/local-docker.md](../../../tools/jump_start/reference/local-docker.md).

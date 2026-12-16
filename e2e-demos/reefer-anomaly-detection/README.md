@@ -24,7 +24,7 @@ iot
 
 ## Quick start
 
-Scaffolded by [assistants/jump_start_demo](../../assistants/jump_start_demo/). Customize SQL, then deploy:
+Scaffolded by [tools/jump_start](../../tools/jump_start/). Customize SQL, then deploy:
 
 ```bash
 # Confluent Cloud
@@ -37,8 +37,7 @@ cd oss-flink && docker compose up -d && ./scripts/run_demo.sh
 ## Validation
 
 ```bash
-cd assistants/jump_start_demo/tools && uv sync
-uv run jump-start validate --path ../../../e2e-demos/reefer-anomaly-detection
+uv run --project tools jump-start validate --path ../e2e-demos/reefer-anomaly-detection
 ```
 
 ## What to customize

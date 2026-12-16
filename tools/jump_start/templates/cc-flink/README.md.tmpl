@@ -1,0 +1,43 @@
+# {{demo_title}} — Confluent Cloud
+
+## Goal
+
+Deploy Flink SQL on Confluent Cloud for the `{{primary_topic}}` stream and downstream processing.
+
+## Status
+
+Scaffold — ready for customization. DDL and pipeline stubs follow CC Flink SQL conventions.
+
+## Implementation approach
+
+- Flink SQL files in this folder (`ddl.*.sql`, `dml.*.sql`)
+- Deployment via [tools.mk](../../../tools.mk) (`deploy_manifest.json` + `make deploy-*`)
+
+## Prerequisites
+
+- Confluent Cloud environment with Flink compute pool
+- Credentials in `~/.confluent/.env` (see tools README)
+
+## How to run
+
+```bash
+make sync
+make deploy-ddl
+make deploy-pipeline
+
+# Teardown
+make undeploy
+make drop-tables
+```
+
+## How to validate
+
+After deploying and producing data:
+
+```sql
+SELECT * FROM {{table_name}} LIMIT 10;
+```
+
+## Troubleshooting
+
+See [tools/jump_start/reference/confluent-flink-sql.md](../../../tools/jump_start/reference/confluent-flink-sql.md).

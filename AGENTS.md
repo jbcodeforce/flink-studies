@@ -15,9 +15,9 @@ A body of knowledge on Apache Flink and Confluent Cloud data streaming: a publis
 | `code/{flink-java,table-api,dbt,iceberg,python,tools}` | Study code by API or tool | Study |
 | `e2e-demos/` | customer-facing pipelines, indexed in `e2e-demos/README.md` | End-to-end demo |
 | `deployment/` | Docker, K8s, Terraform, custom Flink image, CC CLI, monitoring, RBAC | Deployment recipe |
-| `assistants/` | km-agent, Flink gateway MCP, streaming-discovery, `jump_start_demo/` scaffolder | Assistant |
+| `assistants/` | km-agent, Flink gateway MCP, streaming-discovery | Assistant |
 | `skills/` | agent skills: `new-study`, `new-demo`, `check-layout`, `jump-start-demo`, `flink-doc-sync`; linked from `.claude/skills` and `.bob/skills` | Skill |
-| `tools/` | `demo_mgr_cli.py` (`new study`, `new demo`, `check`; rules in `flink_layout.py`), `flink_researcher.py` | Tool |
+| `tools/` | `demo_mgr_cli.py` (`new study`, `new demo`, `check`; rules in `flink_layout.py`), `jump_start/` (scaffolder & agent), `flink_researcher.py` | Tool |
 | `.context/` | scratch notes and agent-to-agent handoffs (gitignored) | - |
 
 ## Study and demo layout

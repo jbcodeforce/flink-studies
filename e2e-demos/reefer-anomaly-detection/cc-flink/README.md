@@ -40,7 +40,7 @@ SELECT * FROM reefer_sensor LIMIT 10;
 
 ## Troubleshooting
 
-See [assistants/jump_start_demo/reference/confluent-flink-sql.md](../../../assistants/jump_start_demo/reference/confluent-flink-sql.md).
+See [tools/jump_start/reference/confluent-flink-sql.md](../../../tools/jump_start/reference/confluent-flink-sql.md).
 
 ## How to validate
 

@@ -55,14 +55,13 @@ See [Local expert chat](../docs/assistants/local-expert-chat.md) for compile + i
 
 ## Jump Start Demo
 
-Scaffold new e2e demos (Confluent Cloud SQL, local Docker, producers) with [jump_start_demo/](jump_start_demo/):
+Scaffold new e2e demos (Confluent Cloud SQL, local Docker, producers) with `tools/jump_start` (see [tools/README.md](../tools/README.md)):
 
 ```bash
-cd assistants/jump_start_demo/tools && uv sync
-uv run jump-start init --name my-demo --domain retail --topics orders --targets cccloud,oss-flink
+uv run --project tools jump-start init --name my-demo --domain retail --topics orders --targets cc-flink,oss-flink
 ```
 
-See [jump_start_demo/SKILL.md](jump_start_demo/SKILL.md) for the agent workflow.
+See [skills/jump-start-demo/SKILL.md](../skills/jump-start-demo/SKILL.md) for the agent workflow.
 
 ## Other assistants
 

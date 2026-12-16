@@ -19,6 +19,9 @@ Those demonstrations were built with the help of LLM.
 
 Rebuild keyed usage totals by replaying the append-only event log from the earliest offset. Duplicate `event_id` values are deduplicated before aggregation. The sink table uses upsert changelog mode with compact cleanup policy for current-state storage.
 
+![](./classical-rehydration/docs/rehydration.drawio.png)
+
+
 * [Classical rehydration on Confluent Cloud](./classical-rehydration/cc-flink/README.md)
 * [Classical rehydration on Apache Flink](./classical-rehydration/oss-flink/README.md)
 
