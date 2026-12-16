@@ -55,3 +55,7 @@ Run from **demo root** (`e2e-demos/savepoint-demo/`). Prerequisites: Minikube (o
 11. **Validate:** Produce more events and confirm the sum continues from the previous value (no reset).
 
 For full API details and rollback/gotchas, see the cookbook [Backup/restore of state backend](../../docs/cookbook/cluster_mgt.md#31-backuprestore-of-state-backend).
+
+## How to validate
+
+Run Phase 3 end to end. The generator sends 1000 records with `value=2`, so the running sum is 2000 before the stop. After restoring from the savepoint, produce more events: the sum continues from 2000 (for example 2002 after one more record) instead of restarting from 0. A reset to 0 means the job did not restore the state.
