@@ -100,13 +100,7 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 | **dr-car-rides** | [`dr-car-rides/`](./dr-car-rides/) | Active/passive multi-region DR on Confluent Cloud: dual environments (Kafka + Schema Registry each), Cluster Linking, Schema Linking, Flink (stateless + driver agg), Tableflow/Glue, soft + promote failover, seq-based loss assessment. **Deployment:** `IaC/`, `flink-sql/`, `scripts/`, `python/`. Plan: [dr-demo-plan.md](./dr-car-rides/dr-demo-plan.md). Cookbook: [cluster_mgt §3](../docs/cookbook/cluster_mgt.md#3-disaster-recovery--multi-region-strategies). |
 | **savepoint-demo** | `savepoint-demo/` | Backup/restore of state via savepoints: trigger, stop, restart from savepoint. Aligns with [DR cookbook](../docs/cookbook/cluster_mgt.md#31-backuprestore-of-state-backend). **Deployment:** `cp-flink/`. k8s, Confluent Platform. |
 
-### 8.2 SQL Gateway
-
-| Demo | Path | Description |
-|------|------|-------------|
-| **sql-gateway-demo** | `sql-gateway-demo/` | Flink SQL Gateway: start cluster and gateway, CSV source, DML. **Deployment:** `oss-flink/` (local). |
-
-### 8.3 Flink Agents (AI)
+### 8.2 Flink Agents (AI)
 
 | Demo | Path | Description |
 |------|------|-------------|
@@ -149,7 +143,6 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 | **TableFlow / Iceberg** |  `dr-car-rides` |
 | **Disaster Recovery / Cluster Linking** | `dr-car-rides` (CC active/passive), `savepoint-demo` (CP savepoints) |
 | **Savepoints** | `savepoint-demo` |
-| **SQL Gateway** | `sql-gateway-demo` |
 | **Flink Agents** | `agentic-demo` |
 | **Time-based cutoff / proactive events** | `package-event-cutoff` |
 | **Flink Watermark** | `flink-watermark` |   

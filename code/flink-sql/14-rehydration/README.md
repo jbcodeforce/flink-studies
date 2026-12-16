@@ -6,12 +6,14 @@ The rehydration pattern means rebuilding current state from an event log, CDC st
 
 **Domain:** We use a SaaS product usage (users consuming features across a product catalog) as examples.
 
-## Demos
+## Demonstrations
 
 | Pattern | Folder | Summary |
 |---------|--------|---------|
 | Classical rehydration | [classical-rehydration/](classical-rehydration/) | Append `usage_events` log to dedup → aggregate → upsert `user_usage_summary` |
 | Historical + fresh mix | [historical-fresh-mix/](historical-fresh-mix/) | Bulk `usage_snapshots` UNION ALL live `usage_events` → `unified_user_usage` (live wins) |
+
+Those demonstrations were built with the help of LLM. 
 
 ### Classical Rehydratation
 
