@@ -6,7 +6,7 @@ Run the package morning cutoff demo (expected_delivery change, 11:30 cutoff, ETA
 
 ## Status
 
-Ready. Requires Confluent Cloud environment with Kafka cluster and Flink compute pool. Use case 3 (Compute ETA) requires the `estimate_delivery` UDF to be registered in the Flink catalog (see [../eta_udf/](../eta_udf/)).
+WIP, not run end to end in this layout. Requires Confluent Cloud environment with Kafka cluster and Flink compute pool. Use case 3 (Compute ETA) requires the `estimate_delivery` UDF to be registered in the Flink catalog (see [../eta_udf/](../eta_udf/)).
 
 ## Implementation approach
 
@@ -51,3 +51,9 @@ To provision or manage Confluent Cloud resources with Terraform, use `IaC/`:
 
 - Copy `IaC/terraform.tfvars.example` to `IaC/terraform.tfvars` and set your values.
 - Run `terraform init` and `terraform apply` from `IaC/`. Note: the current `flink.tf` may reference a different pipeline; the three use cases above are deployed via the shell scripts, not this Terraform.
+
+## How to validate
+
+Run the SQL in [../tests/](../tests/) (`validate_package_events_expected_ts_change_1.sql`, `validate_package_morning_output_1.sql`) in the Flink workspace after the pipelines produce output. Not yet run end to end.
+
+`deploy_manifest.json` (prefix `pec-`) deploys all five tables, the two test inserts and the four pipeline statements with `make deploy`, as an alternative to the `run_use_case_*.sh` scripts. `dml.compute_eta.sql` needs the `estimate_delivery` UDF registered first.

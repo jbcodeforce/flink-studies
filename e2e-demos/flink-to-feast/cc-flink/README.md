@@ -6,7 +6,7 @@ Push real-time windowed aggregation features to Feast online store; use Confluen
 
 ## Status
 
-Ready. Confluent Cloud Flink, ML_PREDICT, connections, models. Shared: feature_repo, kafka_consumer, model_serving at root.
+WIP, not run end to end in this layout. Confluent Cloud Flink, ML_PREDICT, connections, models. Shared: feature_repo, kafka_consumer, model_serving at root.
 
 ## Implementation approach
 
@@ -16,3 +16,9 @@ Ready. Confluent Cloud Flink, ML_PREDICT, connections, models. Shared: feature_r
 ## How to run
 
 From **demo root**: configure feature store, run Kafka consumer to push to online store, deploy model serving. Use CC Flink with ML_PREDICT for inference. See root [README.md](../README.md).
+
+## How to validate
+
+Check that the feature views in the Feast online store return the windowed aggregates (see [../feature_repo/test_workflow.py](../feature_repo/test_workflow.py)) and that `model_serving` answers a prediction request. Not yet run end to end.
+
+`deploy_manifest.json` (prefix `ff-`) has no statements: this demo ships no Flink SQL files, so `make deploy` is a no-op until DDL/DML are added.

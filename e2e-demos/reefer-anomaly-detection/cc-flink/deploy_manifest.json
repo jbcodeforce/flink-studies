@@ -1,5 +1,5 @@
 {
-  "user_agent": "flink-studies-cccloud/0.1",
+  "user_agent": "flink-studies-reefer-anomaly-detection/0.1",
   "deploy_all": [
     "ddl",
     "pipeline"
@@ -10,19 +10,19 @@
   "drop_tables": [
     "reefer_sensor"
   ],
+  "drop_statement_prefix": "rad-drop",
   "groups": {
     "ddl": [
       {
-        "name": "cccloud-ddl-reefer-sensor",
+        "name": "rad-ddl-reefer-sensor",
         "file": "ddl.reefer_sensor.sql"
       }
     ],
     "pipeline": [
       {
-        "name": "cccloud-pipeline-pipeline",
+        "name": "rad-dml-pipeline",
         "file": "dml.pipeline.sql"
       }
     ]
-  },
-  "drop_statement_prefix": "cccloud-drop"
+  }
 }

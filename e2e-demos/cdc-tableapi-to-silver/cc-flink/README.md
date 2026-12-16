@@ -6,7 +6,7 @@ Run the Debezium-mock pipeline (raw accounts/transactions → silver → dim_acc
 
 ## Status
 
-Ready. Confluent Cloud with Kafka and Flink compute pool (or local Kafka + Flink with schema registry).
+WIP, not run end to end in this layout. Confluent Cloud with Kafka and Flink compute pool (or local Kafka + Flink with schema registry).
 
 ## Implementation approach
 
@@ -16,3 +16,9 @@ Ready. Confluent Cloud with Kafka and Flink compute pool (or local Kafka + Flink
 ## How to run
 
 From **demo root**: apply DDL/DML in order (raw → silver → dim/fact) in Flink workspace or via CLI. Insert test data from raw_topic_for_tests, run run_tests.sh. See root [README.md](../README.md).
+
+## How to validate
+
+Run the SQL in [`tests/`](tests/) (`validate_dim_account_1.sql`, `validate_fct_transactions_1.sql`, listed in `tests/test_definitions.yaml`) in the Flink workspace, after the Table API job has populated `dim_account` and `fct_transactions`. Not yet run end to end.
+
+`deploy_manifest.json` (prefix `cts-`) deploys only the raw tables and test inserts from [../raw_topic_for_tests/](../raw_topic_for_tests/) (`make deploy`); the silver, dimension and fact layers are Table API code, not Flink SQL statements.
