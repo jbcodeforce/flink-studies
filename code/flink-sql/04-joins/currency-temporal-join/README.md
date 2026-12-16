@@ -2,6 +2,8 @@
 
 Convert trade notional amounts to a target currency using the FX rate that was **active at the moment the trade occurred** — not the rate at query time. This is the canonical use-case for Flink SQL's `FOR SYSTEM_TIME AS OF` temporal join.
 
+Flavors: [cc-flink](./cc-flink/) (Confluent Cloud).
+
 ## Business Problem
 
 A trading platform records FX trades with `notional_amount` in the base currency. A market-data feed publishes FX rate ticks on the `fx_rates` topic as each tick arrives. Downstream risk and P&L systems need each trade enriched with the exact rate at trade time — using today's rate produces incorrect historical valuations.

@@ -9,7 +9,7 @@ Data model is from Elasticpath pricing model. Which has explanation of the requi
 * **tpricelistassignment**: Price list assignment — central fact/bridge table.  Each row binds a price list (PRLISTDSCR_UID → tpricelist) to a catalog (CATALOG_UID → tcatalog) and a selling context (SELLING_CTX_UID → tsellingcontext).  When all three reference records are present AND the current event time falls within both `tpricelist.start_date/end_date` AND `tbaseamount.start_date/end_date`, the associated prices are "active" and must be projected to the output topic.
 * We need to add the productSku table.
 
-Those tables are implemented as DDL in cc-flink folder.
+Those tables are implemented as DDL in the [cc-flink](./cc-flink/) folder.
 
 * `kafka.retention.time = 0` (infinite) on all tables — these are dimension/reference tables; historical rows must never expire.
 

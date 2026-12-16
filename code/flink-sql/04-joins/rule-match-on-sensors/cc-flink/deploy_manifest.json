@@ -3,6 +3,7 @@
   "deploy_all": ["ddl", "data", "pipeline"],
   "undeploy_all": ["pipeline", "data"],
   "drop_tables": [
+    "sensor_rule_matches",
     "sensors",
     "sensor_rules"
   ],
@@ -13,7 +14,8 @@
       {"name": "rms-ddl-sensor-rules", "file": "ddl.sensor_rules.sql"}
     ],
     "data": [
-      {"name": "rms-data-insert-sensor-rules", "file": "dml.insert_sensor_rules.sql"}
+      {"name": "rms-data-insert-sensor-rules", "file": "dml.insert_sensor_rules.sql"},
+      {"name": "rms-data-insert-sensors",      "file": "dml.insert_sensors.sql"}
     ],
     "pipeline": [
       {"name": "rms-pipeline-rule-match", "file": "dml.rule_match.sql"}
