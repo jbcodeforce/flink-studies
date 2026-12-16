@@ -21,8 +21,8 @@ Confluent Cloud environment, Flink compute pool. Confluent CLI optional for Make
 
 ### Steps
 
-1. **Create raw CDC table and test data:** From `cccloud/raw_topic_for_tests/`, run DDL (`ddl.cdc_raw_table.sql`) in Flink Workspace or `make create_raw_table`, then insert test data (`insert_raw_test_data.sql` or `make insert_raw_data`).
-2. **Deploy pipeline:** Under `cccloud/customers/src_customers`, run DDL and DML (Makefile or Workspace). Then deploy `customers/dim_groups` and `customers/fact_customers` in order.
+1. **Create raw CDC table and test data:** From `cc-flink/raw_topic_for_tests/`, run DDL (`ddl.cdc_raw_table.sql`) in Flink Workspace or `make create_raw_table`, then insert test data (`insert_raw_test_data.sql` or `make insert_raw_data`).
+2. **Deploy pipeline:** Under `cc-flink/customers/src_customers`, run DDL and DML (Makefile or Workspace). Then deploy `customers/dim_groups` and `customers/fact_customers` in order.
 3. **Validate:** Run validation SQL from the `customers` subfolders or root README.
 
 Full pipeline logic and SQL examples: see root [README.md](../README.md).

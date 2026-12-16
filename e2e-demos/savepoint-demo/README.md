@@ -23,7 +23,7 @@ Demonstrate **savepoint-based backup and restore** of a stateful Flink applicati
 |-------------|----------------|--------------------------------------------------|
 | **CP Flink**| [cp-flink/](cp-flink/) | Confluent Platform Flink on Kubernetes (CMF). Minikube, Kafka, Schema Registry, Flink SQL runner; trigger savepoint via CMF API or CLI, restart from savepoint. |
 
-Only **cp-flink** is implemented. There is no `cccloud/` or `oss-flink/` for this demo.
+Only **cp-flink** is implemented. There is no `cc-flink/` or `oss-flink/` for this demo.
 
 ## Shared assets (demo root)
 

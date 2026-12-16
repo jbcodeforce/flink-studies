@@ -4,7 +4,7 @@ For each demonstration it should be easy to deploy, have a readme to explain the
 
 All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are relative to `e2e-demos/`.
 
-**Standard layout:** Demos expose one folder per Flavor: **`cc-flink/`** (Confluent Cloud, with `IaC/` for Terraform), **`cp-flink/`** (Confluent Platform Flink on K8s), **`oss-flink/`** (OSS Apache Flink). Each has a README with goal, status, implementation approach, how to run and how to validate. Rules: [AGENTS.md](../AGENTS.md); check a demo with `uv run --project tools tools/demo_mgr_cli.py check e2e-demos/<demo>`. Several demos below still use the older `cccloud/` name until they are migrated.
+**Standard layout:** Demos expose one folder per Flavor: **`cc-flink/`** (Confluent Cloud, with `IaC/` for Terraform), **`cp-flink/`** (Confluent Platform Flink on K8s), **`oss-flink/`** (OSS Apache Flink). Each has a README with goal, status, implementation approach, how to run and how to validate. Rules: [AGENTS.md](../AGENTS.md); check a demo with `uv run --project tools tools/demo_mgr_cli.py check e2e-demos/<demo>`.
 
 **New demos:** Scaffold foundational code with [assistants/jump_start_demo/](../assistants/jump_start_demo/) (`jump-start init`, Agno agent, or `assistants/jump_start_demo/SKILL.md`).
 
@@ -18,7 +18,7 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 
 | Demo | Path | Description |
 |------|------|-------------|
-| **cdc-dedup-transform** | `cdc-dedup-transform/` | Qlik Replicate CDC → Flink: raw CDC envelope, filter/dedup, DLQ, business validation, S3/Iceberg sink. **Deployment:** `cccloud/IaC/`, `cccloud/customers/`, `cccloud/raw_topic_for_tests/`. |
+| **cdc-dedup-transform** | `cdc-dedup-transform/` | Qlik Replicate CDC → Flink: raw CDC envelope, filter/dedup, DLQ, business validation, S3/Iceberg sink. **Deployment:** `cc-flink/IaC/`, `cc-flink/customers/`, `cc-flink/raw_topic_for_tests/`. |
 
 ### 1.3 PostgreSQL + Debezium on Kubernetes
 
@@ -30,7 +30,7 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 
 | Demo | Path | Description |
 |------|------|-------------|
-| **cdc-tableapi-to-silver** | `cdc-tableapi-to-silver/` | Mock Debezium envelope → silver → dim_account, fct_transactions. Red/green TDD with run_tests.sh. **Deployment:** `cccloud/`, `oss-flink/`. Shared: sources/, dimensions/, facts/. |
+| **cdc-tableapi-to-silver** | `cdc-tableapi-to-silver/` | Mock Debezium envelope → silver → dim_account, fct_transactions. Red/green TDD with run_tests.sh. **Deployment:** `cc-flink/`, `oss-flink/`. Shared: sources/, dimensions/, facts/. |
 
 ---
 
@@ -70,7 +70,7 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 
 | Demo | Path | Description |
 |------|------|-------------|
-| **flink-to-feast** | `flink-to-feast/` | Windowed aggregation → Feast online store; ML inference. **Deployment:** `cccloud/`. Shared: feature_repo/, kafka_consumer/, model_serving/, k8s/. |
+| **flink-to-feast** | `flink-to-feast/` | Windowed aggregation → Feast online store; ML inference. **Deployment:** `cc-flink/`. Shared: feature_repo/, kafka_consumer/, model_serving/, k8s/. |
 
 ---
 
@@ -87,7 +87,7 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 
 | Demo | Path | Description |
 |------|------|-------------|
-| **json-transformation** | `json-transformation/` | Truck rental: raw-orders + raw-jobs → nested OrderDetails (join). **Deployment:** `cccloud/` (Flink SQL), `cp-flink/` (Table API Java, K8s). Shared: src/producer/, src/schemas/. |
+| **json-transformation** | `json-transformation/` | Truck rental: raw-orders + raw-jobs → nested OrderDetails (join). **Deployment:** `cc-flink/` (Flink SQL), `cp-flink/` (Table API Java, K8s). Shared: src/producer/, src/schemas/. |
 
 ---
 
@@ -112,7 +112,7 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 
 | Demo | Path | Description |
 |------|------|-------------|
-| **package-event-cutoff** | [package-event-cutoff](./package-event-cutoff/) | Package morning cutoff (11:30): pass-through + proactive emit for no-event packages; ETA computation with UDF. **Deployment:** `cccloud/` (IaC, run_use_case_*.sh). Shared: sql-scripts/, tests/, eta_udf/. |
+| **package-event-cutoff** | [package-event-cutoff](./package-event-cutoff/) | Package morning cutoff (11:30): pass-through + proactive emit for no-event packages; ETA computation with UDF. **Deployment:** `cc-flink/` (IaC, run_use_case_*.sh). Shared: sql-scripts/, tests/, eta_udf/. |
 
 ## 10. Flink Watermark
 
@@ -136,10 +136,10 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 | **ML / feature store** | `flink-to-feast` |
 | **Sink to RDBMS** | `flink-to-sink-postgresql` |
 | **Sink to NoSQL (MongoDB)** | `flink-to-sink-mongodb` |
-| **Confluent Cloud** |  `json-transformation` (cccloud/), `cdc-dedup-transform` (cccloud/), `package-event-cutoff` (cccloud/) |
+| **Confluent Cloud** |  `json-transformation` (cc-flink/), `cdc-dedup-transform` (cc-flink/), `package-event-cutoff` (cc-flink/) |
 | **Confluent Platform / K8s** | `json-transformation` (cp-flink/), `dedup-demo` (cp-flink/), `external-lookup` (cp-flink/), `cdc-demo` (cp-flink/), `e-com-sale` (cp-flink/), `savepoint-demo` (cp-flink/), `flink-to-sink-mongodb` (cp-flink/) |
 | **OSS Flink** | `dedup-demo` (oss-flink/), `e-com-sale` (oss-flink/), `perf-testing` (oss-flink/), `cdc-tableapi-to-silver` (oss-flink/), `flink-to-sink-postgresql` (oss-flink/), `flink-to-sink-mongodb` (oss-flink/), `e2e-streaming-demo` (oss-flink/), `sql-gateway-demo` (oss-flink/), `agentic-demo` (oss-flink/) |
-| **Terraform / IaC** | `cdc-dedup-transform` (cccloud/IaC), `package-event-cutoff` (cccloud/IaC), `dr-car-rides` (IaC) |
+| **Terraform / IaC** | `cdc-dedup-transform` (cc-flink/IaC), `package-event-cutoff` (cc-flink/IaC), `dr-car-rides` (IaC) |
 | **TableFlow / Iceberg** |  `dr-car-rides` |
 | **Disaster Recovery / Cluster Linking** | `dr-car-rides` (CC active/passive), `savepoint-demo` (CP savepoints) |
 | **Savepoints** | `savepoint-demo` |

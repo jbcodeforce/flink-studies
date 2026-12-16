@@ -2,7 +2,7 @@
 
 ## Goal
 
-Run the truck rental JSON transformation (raw-orders + raw-jobs → nested OrderDetails) on Confluent Platform with Flink: Table API Java application or pure SQL, deployed via Kubernetes (CMF/CFK). Same business logic as the [cccloud/](../cccloud/) variant.
+Run the truck rental JSON transformation (raw-orders + raw-jobs → nested OrderDetails) on Confluent Platform with Flink: Table API Java application or pure SQL, deployed via Kubernetes (CMF/CFK). Same business logic as the [cc-flink/](../cc-flink/) variant.
 
 ## Status
 

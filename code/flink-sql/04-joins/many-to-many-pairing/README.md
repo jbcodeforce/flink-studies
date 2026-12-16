@@ -178,9 +178,9 @@ cc-flink/   Confluent Cloud Flink (deploy tooling + manifest)
   dml.rownumber_top1.sql         APPROACH 2 — top-1 dedup (updating changelog)
   dml.match_recognize.sql        APPROACH 3 — CEP sequential pairing (append)
   Makefile  deploy_manifest.json
-oss/        local Apache Flink SQL client (docker-compose) — same 3 queries
+oss-flink/        local Apache Flink SQL client (docker-compose) — same 3 queries
   ddl.project_events.sql         Kafka-backed source on the local broker
-  dml.*.sql                      identical queries; see oss/README.md
+  dml.*.sql                      identical queries; see oss-flink/README.md
   tests/insert_project_events.sql
 ```
 
@@ -226,7 +226,7 @@ When the source goes idle it emits a MAX watermark, flushing every pending match
 
 ## Run locally (OSS Apache Flink)
 
-No Confluent Cloud account needed — the same three queries run on a local Flink SQL client + Kafka broker via `../docker-compose.yaml`. See [`oss/README.md`](./oss/README.md).
+No Confluent Cloud account needed — the same three queries run on a local Flink SQL client + Kafka broker via `../docker-compose.yaml`. See [`oss-flink/README.md`](./oss-flink/README.md).
 
 ## Recommendation (production)
 
