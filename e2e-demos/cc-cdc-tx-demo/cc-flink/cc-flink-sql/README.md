@@ -179,7 +179,7 @@ The usecase to demonstrate is how to extract data from the after or before envel
 
     Looking at the records in the table we can see now a new customer added, and a `op=d` for a previously created customer, with after field in the envelop with the account_number with NULL other field.  
 
-    ![](../images/new_customers.png)
+    ![](../../images/new_customers.png)
 
 
 * At this stage we have 3 use cases: records loaded from the source table snapshot, new record added while the debezium connector is running, and delete an existing record.

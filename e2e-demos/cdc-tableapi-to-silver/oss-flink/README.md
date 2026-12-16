@@ -11,7 +11,7 @@ Ready. Local Kafka + Flink or OSS Flink on K8s.
 ## Implementation approach
 
 - **No IaC in this folder.** Shared SQL and Java at root; [../run_tests.sh](../run_tests.sh) for validation.
-- **Application logic:** [../sources/](../sources/), [../dimensions/](../dimensions/), [../facts/](../facts/), [../raw_topic_for_tests/](../raw_topic_for_tests/).
+- **Application logic:** [../table-api-java/](../table-api-java/), [../raw_topic_for_tests/](../raw_topic_for_tests/).
 
 ## How to run
 

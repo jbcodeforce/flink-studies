@@ -20,7 +20,7 @@ The Confluent Cloud (dbt) variant is in [../cc-flink](../cc-flink/README.md).
 
 ## How to run
 
-Prerequisites: a running Flink cluster and SQL client, see [deployment/](../../../deployment/).
+Prerequisites: a running Flink cluster and SQL client, see [deployment/](../../../../deployment/).
 
 1. In the SQL client run `three-events/ddl.temp_chg.sql` (after fixing the options, see Status).
 2. Run `three-events/tests/insert_temp_reading.sql`.

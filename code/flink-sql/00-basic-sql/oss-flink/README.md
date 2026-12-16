@@ -17,7 +17,7 @@ Filesystem source and sink connectors. `init_session.sql` sets the catalog and d
 Run the commands from the study root (`00-basic-sql`), where `data/employees.csv` lives.
 
 * The following job is a batch processing and uses a DDL to create a table matching the columns of a employee csv file. It uses Apache Flink file system source connector
-* [See the deployment readme](../../../deployment/product-tar/README.md) in this repository to get last Apache Flink OSS image and then start it. The script under [oss-flink](./oss-flink/start_flink_oss.sh) starts the cluster too.
+* [See the deployment readme](../../../../deployment/product-tar/README.md) in this repository to get last Apache Flink OSS image and then start it. The script under [oss-flink](./start_flink_oss.sh) starts the cluster too.
 * Once Flink cluster is started, run the Apache Flink SQL Client:
     ```sh
     # under deployment/product-tar

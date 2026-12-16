@@ -2,7 +2,7 @@
 
 ## Goal
 
-Stop and restart a **stateful** Flink job using **savepoints**: trigger a savepoint, stop the job, then start it from that savepoint so the running sum continues correctly. This illustrates the same workflow used for upgrades and for [backup/restore and active-passive DR](../../docs/cookbook/cluster_mgt.md#31-backuprestore-of-state-backend).
+Stop and restart a **stateful** Flink job using **savepoints**: trigger a savepoint, stop the job, then start it from that savepoint so the running sum continues correctly. This illustrates the same workflow used for upgrades and for [backup/restore and active-passive DR](../../../docs/cookbook/cluster_mgt.md#31-backuprestore-of-state-backend).
 
 ## Status
 
@@ -12,15 +12,15 @@ Stop and restart a **stateful** Flink job using **savepoints**: trigger a savepo
 
 - **No Terraform.** Kubernetes manifests and config at demo root: [config.yaml](../config.yaml), [orders-topic.yaml](../orders-topic.yaml), [event_definitions.py](../event_definitions.py), [events_generator.py](../events_generator.py), [avro/](../avro/).
 - **Flink:** CP Flink image + SQL runner (Dockerfile at root). Flink job is a stateful aggregation (sum of `value`); checkpoint/savepoint dir must be durable storage (e.g. S3 or PVC) for production; for Minikube, local or ephemeral storage can be used for demo.
-- **Savepoint lifecycle:** Trigger and restore via [CMF Savepoint API](https://docs.confluent.io/platform/current/flink/jobs/savepoints.html) (or Confluent CLI / Flink Kubernetes operator), as in the [cookbook procedure](../../docs/cookbook/cluster_mgt.md#procedure).
+- **Savepoint lifecycle:** Trigger and restore via [CMF Savepoint API](https://docs.confluent.io/platform/current/flink/jobs/savepoints.html) (or Confluent CLI / Flink Kubernetes operator), as in the [cookbook procedure](../../../docs/cookbook/cluster_mgt.md#procedure).
 
 ## How to run
 
-Run from **demo root** (`e2e-demos/savepoint-demo/`). Prerequisites: Minikube (or another K8s cluster), Confluent Platform operator and Flink operator installed (see [deployment/k8s/README.md](../../deployment/k8s/README.md)).
+Run from **demo root** (`e2e-demos/savepoint-demo/`). Prerequisites: Minikube (or another K8s cluster), Confluent Platform operator and Flink operator installed (see [deployment/k8s/README.md](../../../deployment/k8s/README.md)).
 
 ### Phase 1 – Infrastructure and topic
 
-1. Start Minikube and install Confluent Platform operator and Flink operator (see [deployment/k8s README and Makefile](../../deployment/k8s/README.md)).
+1. Start Minikube and install Confluent Platform operator and Flink operator (see [deployment/k8s README and Makefile](../../../deployment/k8s/README.md)).
 2. Create Kafka cluster and Schema Registry (same repo).
 3. Create the `orders` topic:
    ```sh
@@ -54,7 +54,7 @@ Run from **demo root** (`e2e-demos/savepoint-demo/`). Prerequisites: Minikube (o
 10. **Start from savepoint:** Start the same application with `startFromSavepoint` set to the savepoint path or CMF savepoint name/UID (e.g. `POST .../applications/{appName}/start?startFromSavepointUid={uid}`).
 11. **Validate:** Produce more events and confirm the sum continues from the previous value (no reset).
 
-For full API details and rollback/gotchas, see the cookbook [Backup/restore of state backend](../../docs/cookbook/cluster_mgt.md#31-backuprestore-of-state-backend).
+For full API details and rollback/gotchas, see the cookbook [Backup/restore of state backend](../../../docs/cookbook/cluster_mgt.md#31-backuprestore-of-state-backend).
 
 ## How to validate
 

@@ -11,7 +11,7 @@ WIP, not run end to end in this layout. Confluent Cloud with Kafka and Flink com
 ## Implementation approach
 
 - **No IaC in this folder.** Use Confluent Cloud UI or Terraform from [deployment/cc-terraform](../../../deployment/cc-terraform/)
-- **Application logic:** Shared at root: [../sources/](../sources/), [../dimensions/](../dimensions/), [../facts/](../facts/), [../raw_topic_for_tests/](../raw_topic_for_tests/). Run [../run_tests.sh](../run_tests.sh) for validation.
+- **Application logic:** [src/cdc_tableapi_to_silver/](src/cdc_tableapi_to_silver/); shared at root: [../table-api-java/](../table-api-java/), [../raw_topic_for_tests/](../raw_topic_for_tests/). Run [../run_tests.sh](../run_tests.sh) for validation.
 
 ## How to run
 

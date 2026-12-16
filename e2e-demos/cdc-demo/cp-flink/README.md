@@ -17,7 +17,7 @@ Ready. Requires Kubernetes with Confluent Platform (Kafka, Connect). Datasets an
 
 From the **demo root** (parent of this folder):
 
-1. Prerequisites: K8s cluster, Confluent Platform (see [../../deployment/k8s/](../../deployment/k8s/)).
+1. Prerequisites: K8s cluster, Confluent Platform (see [../../deployment/k8s/](../../../deployment/k8s/)).
 2. `make demo_setup` – PostgreSQL, tables, sample data.
 3. `make deploy_connect` – Kafka Connect, Debezium connector.
 4. `make demo_run` – Optional: load more data.

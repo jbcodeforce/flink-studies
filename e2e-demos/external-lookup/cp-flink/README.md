@@ -17,7 +17,7 @@ Ready. Requires Colima/K8s with Confluent Platform and Confluent Manager for Fli
 
 From the **demo root**:
 
-1. Prerequisites: Colima, Confluent Platform, CMF (see [../../deployment/k8s/](../../deployment/k8s/)). Run `make start_colima` if needed.
+1. Prerequisites: Colima, Confluent Platform, CMF (see [../../deployment/k8s/](../../../deployment/k8s/)). Run `make start_colima` if needed.
 2. `make prepare_demo` – Deploy DB, event-generator, Flink app, topics, catalog.
 3. `make run_demo` – Run the narrative/demo.
 
