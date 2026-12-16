@@ -1,18 +1,33 @@
-# Confluent Cloud — Multiple Event Types
+# Confluent Cloud: Multiple Event Types
 
 ## Goal
 
-Demonstrate Avro union `eventDetail` (DeviceSwap / Subscription / DeviceClose) on topic `account_events` and filter each branch in Flink SQL.
+Demonstrate an Avro union `eventDetail` (DeviceSwap, Subscription, DeviceClose) on topic `account_events` and filter each branch in Flink SQL.
 
-## Deploy order
+## Status
+
+Ready. Requires a Confluent Cloud environment with a Flink compute pool and Schema Registry. Not re-deployed since the study layout migration; the `Makefile` now includes `tools.mk`.
+
+## Implementation approach
+
+- `ddl.account_events.sql` creates the `account_events` table with the union-typed `eventDetail`.
+- `dml.insert_account_events.sql` inserts one event of each type.
+- Alternative data source: the Python producer in [../python](../python/) writes the same events with the Avro schemas in `../python/schemas/`.
+- `deploy_manifest.json` groups `ddl` and `data`; statement names start with `e071-`. Schema details are in [../README.md](../README.md).
+
+## How to run
+
+Credentials and environment IDs come from `~/.confluent/.env`.
 
 ```sh
+cd code/flink-sql/07-1-multiple-event-types/cc-flink
+
 make sync
 make deploy-ddl
 make deploy-data
 ```
 
-## Produce test data (alternative to INSERT)
+Alternative to the INSERT statements:
 
 ```sh
 cd ../python
@@ -21,7 +36,14 @@ source ../../set_env.sh
 uv run producers/produce_account_events.py
 ```
 
-## Test queries
+Undeploy:
+
+```sh
+make undeploy-data
+make drop-tables
+```
+
+## How to validate
 
 ```sql
 SHOW CREATE TABLE account_events;
@@ -36,15 +58,6 @@ SELECT * FROM account_events
 WHERE eventDetail.DeviceCloseDetail IS NOT NULL;
 ```
 
-See the expected results
+Each query must return only the events of its own type. Expected output:
 
 ![](../docs/071-results.png)
-
-## Undeploy
-
-```sh
-make undeploy-data
-make drop-tables
-```
-
-See [../README.md](../README.md) for schema details.

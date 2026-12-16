@@ -14,7 +14,7 @@ Ready. Requires a Confluent Cloud environment with a Flink compute pool.
 
 ## How to run
 
-Environment setup: [deployment/cc-terraform](../../../deployment/cc-terraform/) (Kafka cluster, Schema Registry, Flink compute pool). Credentials in `~/.confluent/.env` (see [tools/README.md](../tools/README.md)).
+Environment setup: [deployment/cc-terraform](../../../../deployment/cc-terraform/) (Kafka cluster, Schema Registry, Flink compute pool). Credentials in `~/.confluent/.env` (see [tools/README.md](../../tools/README.md)).
 
 Deploy from [`deploy_manifest.json`](deploy_manifest.json) using shared [cc_deploy](../tools/cc_deploy/) tools:
 

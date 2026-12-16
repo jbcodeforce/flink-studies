@@ -20,7 +20,7 @@ The statement does not restart from a savepoint.
 
 ## Status
 
-Validated 12/15/2026
+Ready. Validated 12/15/2026
 
 Needs Flink 2.3.x, Hadoop and Kafka from [deployment/product-tar](../../../../deployment/product-tar/README.md). 
 

@@ -237,7 +237,7 @@ export SCHEMA_REGISTRY_API_SECRET=
         FROM `raw_rides` group by driver_id, car_type;
     ```
 
-    See the [cc/dml.alter_dim-rides.sql](./cc/dml.alter_dim-rides.sql) final sql.
+    See the [cc-flink/dml.alter_dim-rides.sql](./cc-flink/dml.alter_dim-rides.sql) final sql.
 
     The following should display the new schema
     ```sh

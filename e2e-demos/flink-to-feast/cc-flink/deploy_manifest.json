@@ -1,0 +1,8 @@
+{
+  "user_agent": "flink-studies-flink-to-feast/0.1",
+  "deploy_all": [],
+  "undeploy_all": [],
+  "drop_tables": [],
+  "drop_statement_prefix": "ff-drop",
+  "groups": {}
+}

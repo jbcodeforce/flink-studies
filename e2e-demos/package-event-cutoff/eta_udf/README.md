@@ -7,7 +7,7 @@ Mock PyFlink table function for the compute_eta. The UDF takes `(current_locatio
 
 ## Status
 
-To finish!!!
+WIP. To finish!!!
 
 ## Usage
 

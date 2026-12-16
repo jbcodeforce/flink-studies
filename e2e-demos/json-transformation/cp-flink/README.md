@@ -2,7 +2,7 @@
 
 ## Goal
 
-Run the truck rental JSON transformation (raw-orders + raw-jobs → nested OrderDetails) on Confluent Platform with Flink: Table API Java application or pure SQL, deployed via Kubernetes (CMF/CFK). Same business logic as the [cccloud/](../cccloud/) variant.
+Run the truck rental JSON transformation (raw-orders + raw-jobs → nested OrderDetails) on Confluent Platform with Flink: Table API Java application or pure SQL, deployed via Kubernetes (CMF/CFK). Same business logic as the [cc-flink/](../cc-flink/) variant.
 
 ## Status
 
@@ -32,3 +32,9 @@ Ready. Requires Confluent Platform on Kubernetes (Colima or similar), Confluent 
 5. Cleanup: `make undeploy` from this folder; root Makefile for full teardown.
 
 See root [README.md](../README.md) for full flow, Flink SQL examples, and producer environment variables.
+
+## How to validate
+
+1. Produce test data with [../src/producer/](../src/producer/).
+2. In the Flink shell (`make start_flink_shell`) run `select * from order_details;`: each row is an order with its nested job and equipment rental details.
+3. The queries in `sqls/test_join_jobs_orders.sql` and `sqls/test.extract_equipment_rental_details.sql` check the join and the extraction separately. [../validate_json_schema.py](../validate_json_schema.py) checks produced messages against the schema.

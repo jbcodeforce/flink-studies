@@ -1,0 +1,37 @@
+{
+  "user_agent": "flink-studies-cdc-tableapi-to-silver/0.1",
+  "deploy_all": [
+    "ddl",
+    "data"
+  ],
+  "undeploy_all": [
+    "data"
+  ],
+  "drop_tables": [
+    "raw_transactions",
+    "raw_accounts"
+  ],
+  "drop_statement_prefix": "cts-drop",
+  "groups": {
+    "ddl": [
+      {
+        "name": "cts-ddl-raw-accounts",
+        "file": "../raw_topic_for_tests/ddl.raw_accounts.sql"
+      },
+      {
+        "name": "cts-ddl-raw-transactions",
+        "file": "../raw_topic_for_tests/ddl.raw_transactions.sql"
+      }
+    ],
+    "data": [
+      {
+        "name": "cts-insert_raw_accounts_1",
+        "file": "../raw_topic_for_tests/insert_raw_accounts_1.sql"
+      },
+      {
+        "name": "cts-insert_raw_transactions_1",
+        "file": "../raw_topic_for_tests/insert_raw_transactions_1.sql"
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "user_agent": "flink-studies-reefer-anomaly-detection/0.1",
+  "deploy_all": [
+    "ddl",
+    "pipeline"
+  ],
+  "undeploy_all": [
+    "pipeline"
+  ],
+  "drop_tables": [
+    "reefer_sensor"
+  ],
+  "drop_statement_prefix": "rad-drop",
+  "groups": {
+    "ddl": [
+      {
+        "name": "rad-ddl-reefer-sensor",
+        "file": "ddl.reefer_sensor.sql"
+      }
+    ],
+    "pipeline": [
+      {
+        "name": "rad-dml-pipeline",
+        "file": "dml.pipeline.sql"
+      }
+    ]
+  }
+}

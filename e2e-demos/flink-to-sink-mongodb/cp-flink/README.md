@@ -19,7 +19,13 @@ Everything runs as pods in the namespace `confluent` of a local Colima Kubernete
 
 ## Status
 
-Working on the local cluster described below. What was run end to end is summarised in [Results observed](#results-observed). Not covered: `cc` or other deployment targets, multi-broker Kafka, TLS or authentication on Kafka, a production MongoDB, exactly-once delivery to MongoDB.
+WIP. Working on the local cluster described below. What was run end to end is summarised in [Results observed](#results-observed). Not covered: `cc` or other deployment targets, multi-broker Kafka, TLS or authentication on Kafka, a production MongoDB, exactly-once delivery to MongoDB.
+
+## Implementation approach
+
+- **No Terraform.** Kubernetes manifests in `k8s/` (Kafka and topic through CFK, MongoDB StatefulSet, CMF `FlinkEnvironment` and `FlinkApplication`, order producer Job). The `Makefile` wraps every step (`make help`); the operators are installed once by hand (see How to run).
+- **Application logic:** Flink Table API Java job `KafkaMongoSinkJob` in `src/` (Maven, image `kafka-mongo-sink:0.1.0`), and a Python order producer in `producer/` (image `order-producer:0.1.0`).
+- **Credentials:** MongoDB password from `.env` (git-ignored) into the Secret `mongo-credentials`.
 
 ## Versions
 
@@ -131,6 +137,13 @@ make undeploy producer-delete
 make topic-delete
 make mongo-down            # deletes the volume and the Secret (not run during validation)
 ```
+
+## How to validate
+
+1. `make status` shows the FlinkApplication with `JOB STATUS RUNNING` and `LIFECYCLE STATE STABLE`, one JobManager and one TaskManager pod.
+2. Produce orders: `make producer-run RATE=1000 COUNT=20000`; `make producer-logs` ends with `failed` at 0.
+3. `make mongo-verify`: `orders_raw` holds 20,000 documents with 20,000 distinct `order_id`, and `customer_totals` holds 10 documents (one per customer, `_id` = `customer_id`) whose `order_count` sums to 20,000.
+4. After a failure and restore, `orders_raw` may hold duplicates while `customer_totals` stays exact (see [Delivery semantics](#delivery-semantics)). Reference runs are in [Results observed](#results-observed).
 
 ## What the job does
 

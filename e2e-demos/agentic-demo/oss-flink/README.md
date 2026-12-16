@@ -6,7 +6,7 @@ Run upstream [Apache Flink Agents](https://nightlies.apache.org/flink/flink-agen
 
 ## Status
 
-Requires manual Flink install ([deployment/product-tar/install-flink-local.sh](../../../deployment/product-tar/install-flink-local.sh)), `uv` env at demo root, and **oMLX** for the ReAct example.
+WIP. Requires manual Flink install ([deployment/product-tar/install-flink-local.sh](../../../deployment/product-tar/install-flink-local.sh)), `uv` env at demo root, and **oMLX** for the ReAct example.
 
 ## Implementation approach
 
@@ -52,15 +52,13 @@ From demo root with venv active:
 ./oss-flink/scripts/run_react.sh
 ```
 
-### Success criteria
+## How to validate
 
 - `validate_env.sh` exits 0.
 - Job submits without `ModuleNotFoundError: flink_agents` in TaskManager logs.
 - Client prints analysis output; ReAct fails predictably if Ollama is down.
 
-### Troubleshooting
-
-See [../README.md](../README.md#troubleshooting).
+Troubleshooting: see [../README.md](../README.md#troubleshooting).
 
 ## See also
 

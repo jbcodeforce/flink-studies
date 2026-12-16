@@ -6,7 +6,7 @@ Stream append usage events into a compact upsert summary table. Replay from the 
 
 ## Status
 
-12/14/2026 Ready. Requires a Confluent Cloud environment with a Flink compute pool. Not yet run end to end after the `cc-flink` rename.
+Ready (12/14/2026). Requires a Confluent Cloud environment with a Flink compute pool. Not yet run end to end after the `cc-flink` rename.
 
 ### Files
 
@@ -20,7 +20,7 @@ Stream append usage events into a compact upsert summary table. Replay from the 
 
 ## Prerequisites
 
-* For Confluent Cloud set the credentials (see [code/flink-sql/tools/README.md](../tools/README.md)):
+* For Confluent Cloud set the credentials (see [code/flink-sql/tools/README.md](../../../tools/README.md)):
 ```sh
 source ../../../../set_env.sh      # Confluent Cloud credentials
 ```
@@ -29,7 +29,7 @@ source ../../../../set_env.sh      # Confluent Cloud credentials
 
 - Flink SQL in this folder: `ddl.usage_events.sql` (append source, `earliest-offset`), `ddl.user_usage_summary.sql` (upsert sink, compact), `dml.rehydrate_usage.sql` (dedup by `event_id`, then `SUM`).
 - Deployed with `deploy_manifest.json` through `tools.mk`. Statement names start with `cc-flink-classical-`.
-- Test events come from [`../producers`](../producers/).
+- Test events come from [`./producers`](./producers/).
 
 
 ### json-registry timestamps

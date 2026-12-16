@@ -16,8 +16,8 @@
       {"name": "opj-ddl-enriched-orders", "file": "ddl.enriched_orders.sql"}
     ],
     "ddls": [
-      {"name": "opj-ddl-orders", "file": "ddl.orders.sql"},
-      {"name": "opj-ddl-products", "file": "ddl.products.sql"}
+      {"name": "opj-ddls-orders", "file": "ddl.orders.sql"},
+      {"name": "opj-ddls-products", "file": "ddl.products.sql"}
     ],
     "ddls_wm": [
       {"name": "opj-ddl-orders-wm", "file": "ddl.orders_wm.sql"},

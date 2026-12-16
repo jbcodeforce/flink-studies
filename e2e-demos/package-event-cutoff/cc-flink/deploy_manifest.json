@@ -1,0 +1,72 @@
+{
+  "user_agent": "flink-studies-package-event-cutoff/0.1",
+  "deploy_all": [
+    "ddl",
+    "data",
+    "pipeline"
+  ],
+  "undeploy_all": [
+    "pipeline",
+    "data"
+  ],
+  "drop_tables": [
+    "package_eta_history",
+    "enhanced_package_events",
+    "cutoff_triggers",
+    "last_expected_ts_package_events",
+    "package_events"
+  ],
+  "drop_statement_prefix": "pec-drop",
+  "groups": {
+    "ddl": [
+      {
+        "name": "pec-ddl-package-events",
+        "file": "../sql-scripts/ddl.package_events.sql"
+      },
+      {
+        "name": "pec-ddl-last-expected-ts-package-events",
+        "file": "../sql-scripts/ddl.last_expected_ts_package_events.sql"
+      },
+      {
+        "name": "pec-ddl-cutoff-triggers",
+        "file": "../sql-scripts/ddl.cutoff_triggers.sql"
+      },
+      {
+        "name": "pec-ddl-enhanced-package-events",
+        "file": "../sql-scripts/ddl.enhanced_package_events.sql"
+      },
+      {
+        "name": "pec-ddl-package-eta-history",
+        "file": "../sql-scripts/ddl.package_eta_history.sql"
+      }
+    ],
+    "data": [
+      {
+        "name": "pec-insert_package_events",
+        "file": "../tests/insert_package_events.sql"
+      },
+      {
+        "name": "pec-insert_cutoff_trigger",
+        "file": "../tests/insert_cutoff_trigger.sql"
+      }
+    ],
+    "pipeline": [
+      {
+        "name": "pec-dml-package-events-on-expected-ts-change",
+        "file": "../sql-scripts/dml.package_events_on_expected_ts_change.sql"
+      },
+      {
+        "name": "pec-dml-package-morning-cutoff",
+        "file": "../sql-scripts/dml.package_morning_cutoff.sql"
+      },
+      {
+        "name": "pec-dml-package-eta-history",
+        "file": "../sql-scripts/dml.package_eta_history.sql"
+      },
+      {
+        "name": "pec-dml-compute-eta",
+        "file": "../sql-scripts/dml.compute_eta.sql"
+      }
+    ]
+  }
+}

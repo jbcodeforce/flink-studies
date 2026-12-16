@@ -73,13 +73,13 @@ Stream-to-stream and dimension joins, group hierarchy, data skew, event status.
 
 | Asset | Code completion | Deployment status | Automation |
 |-------|------------------|-------------------|------------|
-| `cc/cc_s2s_*.sql`, `cc.customer_orders.sql`, `cc-3-avg-*.sql` | Complete | Confluent Cloud | Makefile (includes `common.mk`) |
-| `cc/Makefile` | Complete | Confluent Cloud | Confluent CLI |
-| `cc_inner_join_with_dedup/*.sql` | Complete | Confluent Cloud | Manual |
-| `data_skew/*.sql` | Complete | Local / Confluent Cloud | Manual |
-| `group_users/*.sql` | Complete | Confluent Cloud | Manual |
-| `event_status_processing/ddl.event_status.sql` | Complete | Confluent Cloud | Manual |
-| `rule_match_on_sensors/` | Stub/Docs | — | — |
+| `order-product-join/cc-flink/` | Complete | Confluent Cloud | Makefile (includes `common.mk`) |
+| `order-product-join/cc-flink/Makefile` | Complete | Confluent Cloud | Confluent CLI |
+| `inner-join-with-dedup/cc-flink/*.sql` | Complete | Confluent Cloud | Manual |
+| `data-skew/cc-flink/*.sql` | Complete | Local / Confluent Cloud | Manual |
+| `group-users/cc-flink/*.sql` | Complete | Confluent Cloud | Manual |
+| `event-status-processing/cc-flink/ddl.event_status.sql` | Complete | Confluent Cloud | Manual |
+| `rule-match-on-sensors/` | Stub/Docs | — | — |
 | `docker-compose.yaml` | Complete | Docker | Manual |
 
 ---
@@ -236,7 +236,7 @@ Quarkus app integrating Flink SQL (Table API / Java).
 
 | Asset | Code completion | Deployment status | Automation |
 |-------|------------------|-------------------|------------|
-| `common.mk` | Complete | Confluent Cloud | Used by 04-joins/cc, 05-changelog Makefiles |
+| `common.mk` | Complete | Confluent Cloud | Used by 04-joins/order-product-join, 05-changelog Makefiles |
 | `data/*.csv`, `data/cab_rides.txt` | Complete | — | — |
 
 
@@ -260,12 +260,12 @@ Apache Flink, Confluent Plaform for Flink or Confluent Cloud SQL demos and wheth
 | Member / provider CDC dimensions | [`03-nested-row/cc-flink-health`](03-nested-row/cc-flink-health/) | No |
 | Truck loads lookup join | [`03-nested-row/truck_loads`](03-nested-row/truck_loads/) | No |
 | **04-joins** | | |
-| Stream-to-stream joins (orders, products, shipments) | [`04-joins/cc`](04-joins/cc/) | Yes |
-| Inner join with dedup | [`04-joins/cc_inner_join_with_dedup`](04-joins/cc_inner_join_with_dedup/) | No |
-| Data skew / salted joins | [`04-joins/data_skew`](04-joins/data_skew/) | No |
-| Event status processing | [`04-joins/event_status_processing`](04-joins/event_status_processing/) | No |
-| Group hierarchy | [`04-joins/group_users`](04-joins/group_users/) | No |
-| Rule match on sensors | [`04-joins/rule_match_on_sensors`](04-joins/rule_match_on_sensors/) | N/A — docs stub |
+| Stream-to-stream joins (orders, products, shipments) | [`04-joins/order-product-join`](04-joins/order-product-join/) | Yes |
+| Inner join with dedup | [`04-joins/inner-join-with-dedup`](04-joins/inner-join-with-dedup/) | No |
+| Data skew / salted joins | [`04-joins/data-skew`](04-joins/data-skew/) | No |
+| Event status processing | [`04-joins/event-status-processing`](04-joins/event-status-processing/) | No |
+| Group hierarchy | [`04-joins/group-users`](04-joins/group-users/) | No |
+| Rule match on sensors | [`04-joins/rule-match-on-sensors`](04-joins/rule-match-on-sensors/) | N/A — docs stub |
 | **05-changelog** | | |
 | Append / upsert / retract modes | [`05-changelog`](05-changelog/) | No — Confluent CLI Makefile |
 | **07-schema-refactoring** | | |
@@ -273,7 +273,7 @@ Apache Flink, Confluent Plaform for Flink or Confluent Cloud SQL demos and wheth
 | **08-snapshot-external-query** | | |
 | Snapshot via external RDS | [`08-snapshot-external-query`](08-snapshot-external-query/) | N/A — Python connector, not statement deploy |
 | **09-temporal-joins** | | |
-| Orders with currency rates | [`09-temporal-joins/cc`](09-temporal-joins/cc/) | No |
+| Orders with currency rates | [`09-temporal-joins/cc-flink`](09-temporal-joins/cc-flink/) | No |
 | Local temporal joins | [`09-temporal-joins/local-flink`](09-temporal-joins/local-flink/) | N/A |
 | **10-windowing** | | |
 | Orders per minute | [`10-windowing/cc-flink`](10-windowing/cc-flink/) | No |

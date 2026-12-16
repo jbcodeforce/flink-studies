@@ -1,6 +1,6 @@
 # Flink SQL files (local gateway / reference)
 
-SQL equivalents of the sql-executor pipeline. Used as the source for [../../cccloud/](../../cccloud/) on Confluent Cloud.
+SQL equivalents of the sql-executor pipeline. Used as the source for [../../cc-flink/](../../cc-flink/) on Confluent Cloud.
 
 ## Files
 
@@ -21,4 +21,4 @@ export BOOTSTRAP_SERVERS=localhost:9092
 
 ## Confluent Cloud
 
-Use [../../cccloud/](../../cccloud/) (distributed-by-hash DDL for CC Flink).
+Use [../../cc-flink/](../../cc-flink/) (distributed-by-hash DDL for CC Flink).

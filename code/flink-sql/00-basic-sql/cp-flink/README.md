@@ -24,7 +24,7 @@ The SQL ddls are modified to use filesystems connectors and as CP Flink (2/2026)
 
 **Prerequisites**
 
-1. Start Kubernetes (e.g. [Orbstack](../../../deployment/k8s)) and deploy CP Flink (see [deployment/k8s/cmf](../../../deployment/k8s/cmf) and [k8s-deploy](../../../docs/coding/k8s-deploy)).
+1. Start Kubernetes (e.g. [Orbstack](../../../../deployment/k8s)) and deploy CP Flink (see [deployment/k8s/cmf](../../../../deployment/k8s/cmf) and [k8s-deploy](../../../../docs/coding/k8s-deploy)).
 2. Ensure pods are Running in the `confluent` namespace:
    ```sh
    kubectl get pods -n confluent
@@ -81,7 +81,7 @@ After port-forwarding Kafka, from `code/flink-sql` or `00-basic-sql`:
 uv run python 00-basic-sql/cp-flink/send_employees_to_kafka.py
 ```
 
-For the kraft cluster ([deployment/k8s/cfk/kraft-cluster.yaml](../../../deployment/k8s/cfk/kraft-cluster.yaml)) with listener on 9092, forward the same port:
+For the kraft cluster ([deployment/k8s/cfk/kraft-cluster.yaml](../../../../deployment/k8s/cfk/kraft-cluster.yaml)) with listener on 9092, forward the same port:
 
 ```sh
 kubectl port-forward svc/kafka 9092:9092 -n confluent

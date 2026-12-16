@@ -1,6 +1,8 @@
 # Complex Event Processing Examples
 
-Those samples use dbt for deployment on Confluent Cloud, and SQL client for Apache Flink.
+Those samples use dbt for deployment on Confluent Cloud ([cc-flink](./cc-flink/README.md)), and SQL client for Apache Flink.
+
+Flavors: [cc-flink](./cc-flink/) (Confluent Cloud, dbt) and [oss-flink](./oss-flink/) (SQL client).
 
 ## MATCH_RECOGNIZE
 

@@ -5,11 +5,13 @@ By default when the schema defines nullable columns flink propagates those colum
 1. Create records with SQL insert into, with a column (testresults) set to NULL. Validate a transformation passes the null to the sink table.
 2. Use a custom kafka producer to send records with a column present or not, assess Flink propagate a column with NULL.
 
+Flavors: [cc-flink](./cc-flink/) (Confluent Cloud).
+
 ## 1- Using Flink
 
 1. Create a raw_tickets json schema, topic, table using Flink, add NULL value and see propagation into a sink.
 
-* Run under cc-flink:
+* Run under [cc-flink](./cc-flink/README.md):
     ```sh
     make deploy
     ```
