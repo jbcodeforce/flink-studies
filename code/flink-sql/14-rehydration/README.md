@@ -1,29 +1,27 @@
 # Rehydration
 
-Group folder: each pattern below is its own Study with a `cc-flink/` folder, shared `producers/`, and a README.
+Each pattern below is its own Study with a `cc-flink/` folder, shared `producers/`, and a README.
 
 The rehydration pattern means rebuilding current state from an event log, CDC stream, or compacted Kafka topic, then resuming incremental processing. Confluent examples call out CDC rehydration as a common scenario, and also recommend compacted topics for current-state rehydration.
 
-**Domain:** SaaS product usage (users consuming features across a product catalog).
+**Domain:** We use a SaaS product usage (users consuming features across a product catalog) as examples.
 
 ## Demos
 
 | Pattern | Folder | Summary |
 |---------|--------|---------|
-| Classical rehydration | [classical-rehydration/](classical-rehydration/) | Append `usage_events` log → dedup → aggregate → upsert `user_usage_summary` |
+| Classical rehydration | [classical-rehydration/](classical-rehydration/) | Append `usage_events` log to dedup → aggregate → upsert `user_usage_summary` |
 | Historical + fresh mix | [historical-fresh-mix/](historical-fresh-mix/) | Bulk `usage_snapshots` UNION ALL live `usage_events` → `unified_user_usage` (live wins) |
 
 ## Prerequisites
 
-Set Confluent Cloud credentials (see [code/flink-sql/tools/README.md](../tools/README.md)):
-
+* For Confluent Cloud set the credentials (see [code/flink-sql/tools/README.md](../tools/README.md)):
 ```sh
 source code/set_env.sh
 ```
 
-Create Kafka topics `usage_events` and (for the mix demo) `usage_snapshots` in your environment; the Flink `CREATE TABLE` statements also create them.
+* For Apache Flink
 
-Both demos define a `usage_events` table. Run `make drop-tables` in one demo's `cc/` folder before deploying the other.
 
 ## json-registry timestamps
 

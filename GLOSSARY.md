@@ -36,6 +36,16 @@ _Avoid_: Fourth flavor
 Infrastructure as code or configuration that stands up a **Flavor**, locally or in a cloud.
 _Avoid_: Install script, setup
 
+### Tables
+
+**Catalog**:
+The service that tells Flink where a table's metadata lives and which tables exist. A Study on the open source **Flavor** uses an Iceberg Hadoop catalog on local files; a REST catalog such as Apache Polaris is the shared-service alternative.
+_Avoid_: Metastore
+
+**Sink table**:
+The keyed table a job continuously upserts into, holding the current state of the business, one row per primary key.
+_Avoid_: Output table, target table
+
 ### Architecture
 
 **Streamhouse**:

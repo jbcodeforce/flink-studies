@@ -9,8 +9,10 @@ compiled: false
 # Create Table SQL (DDLs)
 
 ???- Info "Updates"
+    Update 12/15/2026 More OSS Flink examples
+    Revised 12/06/24: grammar, typos
     Created 10/24, Updated 12/20/24
-    Revised 12/06/24
+
 
 This chapter offers a compilation of best practices for implementing Flink SQL solutions, applicable to local Flink open-source, the Confluent Platform for Flink or the Confluent Cloud for Flink.
 
@@ -65,7 +67,7 @@ Create table statements do not changes between managed services and standalone F
 [Apache Flink Create statements documentation.](https://nightlies.apache.org/flink/flink-docs-release-2.2/docs/dev/table/sql/create/)
 
 
-???+ tip "Create a table as another table by inserting all records (CTAS create table as select)"
+???+ tip "Create a table as another table by inserting all records (CTAS create table as select) (Kafka topics)"
     [CREATE TABLE AS SELECT](https://docs.confluent.io/cloud/current/flink/reference/statements/create-table.html#create-table-as-select-ctas) is used to create table and insert values in the same statement. It derives the physical column data types and names (from aliased columns), the changelog.mode (from involved tables, operations, and upsert keys), and the primary key.
     
     By using a primary key:
@@ -442,7 +444,40 @@ Create table statements do not changes between managed services and standalone F
 
 ### Flink SQL OSS - Confluent Platform for Flink 
 
-???+ tip "Create a table with csv file as persistence - Flink OSS"
+* By default, Flink uses an in-memory catalog (`default_catalog`), the catalog exits within the life of the client session. Table definitions are lost unless you use a persistent catalog (like Hive, JDBC, or Iceberg).
+
+* Apache Flink SQL statements can be in a unique file and executed with the client as:
+```sh
+$FLINK_HOME/bin/sql-client.sh -i init.sql -f create_tables.sql
+```
+
+* SQL Client can run in embbeded mode or connected to a gateway:
+```sh
+$FLINK_HOME/bin/sql-client.sh embedded
+# OR
+$FLINK_HOME/bin/sql-client.sh gateway --endpoint http://localhost:8084
+```
+
+* Define catalog, and execution environment via `init.sql`, in which we define catalog, database, views, functions, set some fundamental execution behavior.
+```sh
+$FLINK_HOME/bin/sql-client.sh gateway --endpoint http://localhost:8084 -i init.sql
+```
+
+???+ info "Use Iceberg hadoop to persist catalog"
+    Be sure iceberg-flink-runtime-<version>.jar and Hadoop common/client JARs (needed by the hadoop catalog type even for local files) are in Flink's lib/ directory (See [install install-iceberg-hive-lib.sh script](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/product-tar/install-iceberg-hive-lib.sh)).
+    
+    Define init.sql like for example:
+    ```sql
+    ```
+
+    And a create_sinks.sql to create tables to the iceberg catalog
+
+    Finally run the client with init and -f file
+    ```sh
+    sql-client.sh -i init.sql -f create_sinks.sql
+    ```
+
+???+ tip "Create a table with json file as persistence - Flink OSS"
     We need to use the file system connector.
 
     ```sql
@@ -456,6 +491,44 @@ Create table statements do not changes between managed services and standalone F
         'path' = '/tmp/users'
     );
     ```
+
+
+???+ question "How to load data from a csv file using filesystem connector using SQL - Flink OSS"
+    Enter the following statement in a SQL client session:
+
+    ```sql
+    SET execution.runtime-mode=BATCH;
+    ```
+    Create a table from the content of the file, mounted inside the container or accessible on local file system:
+
+    ```sql
+    CREATE TABLE employee_info (
+        emp_id INT,
+        name VARCHAR,
+        dept_id INT
+    ) WITH ( 
+        'connector' = 'filesystem',
+        'path' = '/home/flink-sql-demos/00-basic-sql/data/employees.csv',
+        'format' = 'csv'
+    );
+    ```
+
+    Show tables and list some elements within the table.
+    
+    ```sql
+    SHOW TABLES;
+
+    SELECT * from employee_info WHERE dept_id = 101;
+    ```
+
+    Show how the table is created:
+
+    ```sql
+    show create table orders;
+    ```
+
+    [See complete example in the readme](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql)
+
 
 
 ???+ question "How to consume from a Kafka topic to a SQL table? -- Flink OSS"
@@ -499,43 +572,6 @@ Create table statements do not changes between managed services and standalone F
         'value.avro-confluent.url' = 'http://schema-registry:8081'
     );
     ```
-
-???+ question "How to load data from a csv file using filesystem connector using SQL - Flink OSS"
-    Enter the following statement in a SQL client session:
-
-    ```sql
-    SET execution.runtime-mode=BATCH;
-    ```
-    Create a table from the content of the file, mounted inside the container or accessible on local file system:
-
-    ```sql
-    CREATE TABLE employee_info (
-        emp_id INT,
-        name VARCHAR,
-        dept_id INT
-    ) WITH ( 
-        'connector' = 'filesystem',
-        'path' = '/home/flink-sql-demos/00-basic-sql/data/employees.csv',
-        'format' = 'csv'
-    );
-    ```
-
-    Show tables and list some elements within the table.
-    
-    ```sql
-    SHOW TABLES;
-
-    SELECT * from employee_info WHERE dept_id = 101;
-    ```
-
-    Show how the table is created:
-
-    ```sql
-    show create table orders;
-    ```
-
-    [See complete example in the readme](https://github.com/jbcodeforce/flink-studies/tree/master/code/flink-sql/00-basic-sql)
-
 
 ???+ question "How to generate data using Flink Faker? (Flink OSS)"
     Create at table with records generated with [Flink faker](https://github.com/knaufk/flink-faker) connector using the [DataFaker expressions.](https://www.datafaker.net/documentation/expressions/). 

@@ -1,0 +1,14 @@
+key,product_id,feature_id,event_id,usage_count,event_time
+user-001,prod-analytics,feat-dashboard,evt-0001,5,2026-01-10 08:00:00.000
+user-001,prod-analytics,feat-export,evt-0002,2,2026-01-10 08:05:30.250
+user-002,prod-analytics,feat-dashboard,evt-0003,8,2026-01-10 08:12:10.500
+user-002,prod-streaming,feat-connector,evt-0004,3,2026-01-10 08:20:45.000
+user-003,prod-streaming,feat-connector,evt-0005,12,2026-01-10 08:31:00.125
+user-003,prod-streaming,feat-connector,evt-0005,12,2026-01-10 08:31:02.125
+user-001,prod-analytics,feat-dashboard,evt-0006,4,2026-01-10 09:02:15.750
+user-004,prod-ml,feat-training,evt-0007,1,2026-01-10 09:15:00.000
+user-004,prod-ml,feat-inference,evt-0008,20,2026-01-10 09:42:33.333
+user-002,prod-analytics,feat-dashboard,evt-0009,6,2026-01-10 10:00:00.999
+user-001,prod-analytics,feat-dashboard,evt-0010,10,2026-01-10 11:00:00.000
+user-005,prod-ml,feat-training,evt-0011,7,2026-01-10 11:30:00.000
+user-005,prod-ml,feat-training,evt-0011,7,2026-01-10 11:30:01.000

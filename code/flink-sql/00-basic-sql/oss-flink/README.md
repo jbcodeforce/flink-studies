@@ -2,7 +2,7 @@
 
 ## Goal
 
-Count employees per department with the Flink SQL client on a local open source cluster, in batch mode, from a CSV file.
+Count employees per department with the Flink SQL client on a local open source Flink cluster, in batch mode, from a CSV file.
 
 ## Status
 
@@ -21,7 +21,7 @@ Run the commands from the study root (`00-basic-sql`), where `data/employees.csv
 * Once Flink cluster is started, run the Apache Flink SQL Client:
     ```sh
     # under deployment/product-tar
-    export FLINK_HOME=$(pwd)/flink-2.1.1
+    export FLINK_HOME=$(pwd)/flink-2.3.1
     export PATH=$PATH:$FLINK_HOME/bin
     # Start the cluster
     $FLINK_HOME/bin/start-cluster.sh

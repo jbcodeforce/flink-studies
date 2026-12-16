@@ -5,6 +5,7 @@ Rebuild current usage totals (flink state) from an append-only event sink log, t
 ## Flavors
 
 - [cc-flink](./cc-flink/): Confluent Cloud Flink SQL
+- [oss-flink](./oss-flink/): Apache Flink OSS, upsert into an Apache Iceberg table on local files
 
 ## Pattern
 
