@@ -6,7 +6,7 @@ All end-to-end demonstrations under `e2e-demos/`, grouped by subject. Paths are 
 
 **Standard layout:** Demos expose one folder per Flavor: **`cc-flink/`** (Confluent Cloud, with `IaC/` for Terraform), **`cp-flink/`** (Confluent Platform Flink on K8s), **`oss-flink/`** (OSS Apache Flink). Each has a README with goal, status, implementation approach, how to run and how to validate. Rules: [AGENTS.md](../AGENTS.md); check a demo with `uv run --project tools tools/demo_mgr_cli.py check e2e-demos/<demo>`.
 
-**New demos:** Scaffold foundational code with `tools/jump_start/` (`jump-start init`, Agno agent, or [skills/jump-start-demo/SKILL.md](../skills/jump-start-demo/SKILL.md)).
+**New demos:** Scaffold foundational code with `tools/jump_start/` (`jump-start init`, Agno agent, or the [new-demo skill](../skills/new-demo/SKILL.md)).
 
 ## 1. CDC & Change Data Capture
 

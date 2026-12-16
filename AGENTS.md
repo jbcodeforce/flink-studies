@@ -16,8 +16,8 @@ A body of knowledge on Apache Flink and Confluent Cloud data streaming: a publis
 | `e2e-demos/` | customer-facing pipelines, indexed in `e2e-demos/README.md` | End-to-end demo |
 | `deployment/` | Docker, K8s, Terraform, custom Flink image, CC CLI, monitoring, RBAC | Deployment recipe |
 | `assistants/` | km-agent, Flink gateway MCP, streaming-discovery | Assistant |
-| `skills/` | agent skills: `new-study`, `new-demo`, `check-layout`, `jump-start-demo`, `flink-doc-sync`; linked from `.claude/skills` and `.bob/skills` | Skill |
-| `tools/` | `demo_mgr_cli.py` (`new study`, `new demo`, `check`; rules in `flink_layout.py`), `jump_start/` (scaffolder & agent), `flink_researcher.py` | Tool |
+| `skills/` | agent skills: `new-study`, `new-demo`, `check-layout`, `flink-doc-sync`; linked from `.claude/skills` and `.bob/skills` | Skill |
+| `tools/` | `demo_mgr_cli.py` (`new study`, `check`; rules in `flink_layout.py`), `jump_start/` (scaffolder & agent), `flink_researcher.py` | Tool |
 | `.context/` | scratch notes and agent-to-agent handoffs (gitignored) | - |
 
 ## Study and demo layout
@@ -39,7 +39,7 @@ NN-topic/                  Study (code/flink-sql/) or End-to-end demo (e2e-demos
 - IaC lives in one place per Flavor, `<flavor>/IaC/`. Two phases, both scripted and documented: apply IaC, then run the application steps (deploy statements, load data, validate).
 - Confluent Cloud `Makefile`: include `tools.mk` and nothing else, unless the Study needs an extra target. `deploy_manifest.json` groups: `ddl`, `data` (only when SQL inserts exist), `pipeline`; statement names are unique across the repository (Confluent Cloud rejects a name already used in the environment), so start them with a short per-study prefix such as `e071-`; `check` reports duplicates.
 - File names: `README.md` capitalized, `ddl.<table>.sql`, `dml.<name>.sql`, `tests/` for insert and validation SQL.
-- New folders come from `uv run --project tools tools/demo_mgr_cli.py new study|demo <path> --flavor <flavor>` (skills `new-study`, `new-demo`), so the **Skeleton** stays uniform. The root `e2e-demos/README.md` indexes every demo. The layout decision and its rejected alternatives: `docs/adr/0001-study-layout-with-one-folder-per-flavor.md`.
+- New Studies come from `uv run --project tools tools/demo_mgr_cli.py new study <path> --flavor <flavor>` (skill `new-study`) and End-to-end demos from `uv run --project tools jump-start init` (skill `new-demo`), so the **Skeleton** stays uniform. The root `e2e-demos/README.md` indexes every demo. The layout decision and its rejected alternatives: `docs/adr/0001-study-layout-with-one-folder-per-flavor.md`.
 
 ## Conventions
 

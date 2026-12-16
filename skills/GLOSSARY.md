@@ -21,7 +21,7 @@ _Avoid_: Bot, copilot
 ### Scaffolding
 
 **Skeleton**:
-The folder structure a **Tool** generates for a new Study or End-to-end demo, with one folder per requested Flavor and a README template in each.
+The folder structure a **Tool** generates for a new Study or End-to-end demo (`demo_mgr_cli new study`, `jump-start init`), with one folder per requested Flavor and a README template in each.
 _Avoid_: Boilerplate
 
 ## Relationships

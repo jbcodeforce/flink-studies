@@ -184,8 +184,8 @@ def _check_cc(folder: Path) -> list[Issue]:
     return issues
 
 
-def scaffold(path: Path, flavors: list[str], kind: str = "study", title: str | None = None) -> list[Path]:
-    """Create the Skeleton for a Study or End-to-end demo; return the created files."""
+def scaffold(path: Path, flavors: list[str], title: str | None = None) -> list[Path]:
+    """Create the Skeleton for a Study; return the created files."""
     path = path.resolve()
     if path.exists() and any(path.iterdir()):
         raise FileExistsError(f"{path} already exists and is not empty")
@@ -197,7 +197,7 @@ def scaffold(path: Path, flavors: list[str], kind: str = "study", title: str | N
     created: list[Path] = []
     title = title or path.name.replace("-", " ").replace("_", " ").title()
     links = "\n".join(f"- [{f}](./{f}/)" for f in flavors)
-    created.append(_write(path / "README.md", _root_readme(title, kind, links)))
+    created.append(_write(path / "README.md", _root_readme(title, links)))
     for flavor in flavors:
         folder = path / flavor
         created.append(_write(folder / "README.md", _flavor_readme(title, flavor)))
@@ -205,17 +205,13 @@ def scaffold(path: Path, flavors: list[str], kind: str = "study", title: str | N
             created.append(_write(folder / "deploy_manifest.json", _manifest()))
         if flavor == "cc-flink":
             created.append(_write(folder / "Makefile", _makefile(folder)))
-            if kind == "demo":
-                created.append(_write(folder / "IaC" / "README.md", "# IaC\n\nTerraform for this demo's Confluent Cloud environment.\n"))
     return created
 
 
-def _root_readme(title: str, kind: str, links: str) -> str:
-    what = "End-to-end demo" if kind == "demo" else "Study"
-    goal = "business problem solved and the pipeline" if kind == "demo" else "topic taught"
+def _root_readme(title: str, links: str) -> str:
     return f"""# {title}
 
-{what}: describe the {goal}.
+Study: describe the topic taught.
 
 ## Flavors
 

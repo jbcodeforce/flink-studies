@@ -19,14 +19,6 @@ def test_scaffolded_study_passes_check_after_readmes_filled(tmp_path):
     assert errors(study) == []
 
 
-def test_scaffold_demo_adds_iac_inside_cc_flink_only(tmp_path):
-    demo = tmp_path / "my-demo"
-    fl.scaffold(demo, ["cc-flink", "oss-flink"], kind="demo")
-    assert (demo / "cc-flink" / "IaC" / "README.md").is_file()
-    assert not (demo / "IaC").exists()
-    assert not (demo / "oss-flink" / "IaC").exists()
-
-
 def test_scaffold_refuses_unknown_flavor_and_non_empty_folder(tmp_path):
     with pytest.raises(ValueError):
         fl.scaffold(tmp_path / "a", ["cccloud"])
@@ -62,7 +54,7 @@ def test_missing_readme_section_is_an_error(tmp_path):
 
 def test_root_iac_is_an_error(tmp_path):
     study = tmp_path / "s"
-    fl.scaffold(study, ["cc-flink"], kind="demo")
+    fl.scaffold(study, ["cc-flink"])
     (study / "IaC").mkdir()
     assert any("IaC/ belongs inside cc-flink" in str(i) for i in errors(study))
 

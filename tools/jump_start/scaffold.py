@@ -145,6 +145,7 @@ def _cc_flink_paths() -> list[str]:
         "cc-flink/dml.pipeline.sql",
         "cc-flink/deploy_manifest.json",
         "cc-flink/Makefile",
+        "cc-flink/IaC/README.md",
     ]
 
 
@@ -181,6 +182,7 @@ def _scaffold_cc_flink(demo_dir: Path, spec: DemoSpec, values: dict[str, str]) -
     _write(cc / "dml.pipeline.sql", render_template("cc-flink/dml.pipeline.sql.tmpl", **cc_values))
     _write(cc / "deploy_manifest.json", _initial_manifest(entity, spec.name))
     _write(cc / "Makefile", render_template("cc-flink/Makefile.tmpl", **cc_values))
+    _write(cc / "IaC" / "README.md", "# IaC\n\nTerraform for this demo's Confluent Cloud environment.\n")
 
 
 def _scaffold_oss_flink(demo_dir: Path, spec: DemoSpec, values: dict[str, str]) -> None:

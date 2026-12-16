@@ -38,6 +38,7 @@ def test_scaffold_demo_creates_tree_and_passes_layout_check(tmp_path: Path):
     assert (demo_dir / "cc-flink" / "dml.pipeline.sql").is_file()
     assert (demo_dir / "cc-flink" / "deploy_manifest.json").is_file()
     assert (demo_dir / "cc-flink" / "Makefile").is_file()
+    assert (demo_dir / "cc-flink" / "IaC" / "README.md").is_file()
     assert (demo_dir / "oss-flink" / "docker-compose.yml").is_file()
     assert (demo_dir / "oss-flink" / "scripts" / "run_demo.sh").is_file()
     assert (demo_dir / "python" / "producers" / "produce_messages.py").is_file()

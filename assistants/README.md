@@ -61,7 +61,7 @@ Scaffold new e2e demos (Confluent Cloud SQL, local Docker, producers) with `tool
 uv run --project tools jump-start init --name my-demo --domain retail --topics orders --targets cc-flink,oss-flink
 ```
 
-See [skills/jump-start-demo/SKILL.md](../skills/jump-start-demo/SKILL.md) for the agent workflow.
+See [skills/new-demo/SKILL.md](../skills/new-demo/SKILL.md) for the agent workflow.
 
 ## Other assistants
 

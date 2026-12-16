@@ -1,7 +1,6 @@
-"""Create and check Studies and End-to-end demos against the repository layout.
+"""Create Studies and check Studies and End-to-end demos against the repository layout.
 
     uv run --project tools tools/demo_mgr_cli.py new study code/flink-sql/17-topic --flavor cc-flink --flavor oss-flink
-    uv run --project tools tools/demo_mgr_cli.py new demo e2e-demos/my-demo --flavor cc-flink
     uv run --project tools tools/demo_mgr_cli.py check code/flink-sql/14-rehydration
 
 The rules live in flink_layout.py; see AGENTS.md ("Study and demo layout").
@@ -28,9 +27,9 @@ FlavorOpt = Annotated[
 ]
 
 
-def _scaffold(path: Path, flavor: list[str], kind: str, title: Optional[str]) -> None:
+def _scaffold(path: Path, flavor: list[str], title: Optional[str]) -> None:
     try:
-        created = layout.scaffold(path, flavor, kind=kind, title=title)
+        created = layout.scaffold(path, flavor, title=title)
     except (ValueError, FileExistsError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1)
@@ -45,17 +44,7 @@ def new_study(
     title: Annotated[Optional[str], typer.Option(help="README title; defaults to the folder name")] = None,
 ) -> None:
     """Skeleton for a Study: root README plus one folder per Flavor."""
-    _scaffold(path, flavor, "study", title)
-
-
-@new.command("demo")
-def new_demo(
-    path: Annotated[Path, typer.Argument(help="Demo folder, e.g. e2e-demos/my-demo")],
-    flavor: FlavorOpt,
-    title: Annotated[Optional[str], typer.Option(help="README title; defaults to the folder name")] = None,
-) -> None:
-    """Skeleton for an End-to-end demo: like a Study, plus IaC/ inside cc-flink."""
-    _scaffold(path, flavor, "demo", title)
+    _scaffold(path, flavor, title)
 
 
 @app.command()

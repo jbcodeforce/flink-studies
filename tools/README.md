@@ -2,14 +2,11 @@
 
 ## Project manager CLI (`demo_mgr_cli.py`)
 
-Create and check Studies and End-to-end demos against the repository layout rules (`flink_layout.py`).
+Create Studies and check Studies and End-to-end demos against the repository layout rules (`flink_layout.py`).
 
 ```sh
 # Create a new Study skeleton
 uv run demo_mgr_cli.py new study code/flink-sql/17-topic --flavor cc-flink --flavor oss-flink
-
-# Create a new End-to-end demo skeleton
-uv run demo_mgr_cli.py new demo e2e-demos/my-demo --flavor cc-flink
 
 # Check layout compliance
 uv run demo_mgr_cli.py check code/flink-sql/14-rehydration
