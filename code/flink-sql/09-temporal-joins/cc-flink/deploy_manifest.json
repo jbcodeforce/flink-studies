@@ -1,0 +1,57 @@
+{
+  "user_agent": "flink-studies-cc-temporal-joins/0.1",
+  "deploy_all": [
+    "ddl",
+    "data",
+    "pipeline"
+  ],
+  "undeploy_all": [
+    "pipeline"
+  ],
+  "drop_tables": [
+    "orders_with_currency_rates",
+    "currency_rates",
+    "orders"
+  ],
+  "drop_statement_prefix": "d09-drop",
+  "groups": {
+    "ddl": [
+      {
+        "name": "d09-ddl-orders",
+        "file": "ddl.orders.sql"
+      },
+      {
+        "name": "d09-ddl-currency-rates",
+        "file": "ddl.currency_rates.sql"
+      },
+      {
+        "name": "d09-ddl-orders-with-curr-rate",
+        "file": "ddl.orders_with_curr_rate.sql"
+      }
+    ],
+    "data": [
+      {
+        "name": "d09-insert-orders",
+        "file": "insert_orders.sql"
+      }
+    ],
+    "rates-1": [
+      {
+        "name": "d09-insert-curr-rates-1",
+        "file": "insert_curr_rates_1.sql"
+      }
+    ],
+    "rates-2": [
+      {
+        "name": "d09-insert-curr-rates-2",
+        "file": "insert_curr_rates_2.sql"
+      }
+    ],
+    "pipeline": [
+      {
+        "name": "d09-dml-temp-join",
+        "file": "dml.temp_join.sql"
+      }
+    ]
+  }
+}

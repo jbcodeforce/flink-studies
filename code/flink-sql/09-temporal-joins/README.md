@@ -33,6 +33,9 @@ CREATE TABLE orders (
 ```
 
 ## Confluent Cloud for Flink
+
+Files and deployment targets: [cc-flink](./cc-flink/README.md). Local Flink: [local-flink](./local-flink/).
+
 ### Run the three DDLs
 
 * Run in Confluent Cloud Workspace the `ddl.orders.sql`, `ddl.currencu_rates.sql`, and the sink table: `ddl.orders_with_curr_rate.sql`

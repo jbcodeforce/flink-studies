@@ -29,9 +29,10 @@ See also the [OVER section in flink-sql-2.md]((https://jbcodeforce.github.io/fli
 
 ### Deploy on Confluent Cloud
 
-From this folder:
+From [cc-flink](./cc-flink/README.md):
 
 ```sh
+cd cc-flink
 make sync
 make deploy-ddl
 make deploy-data
