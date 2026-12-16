@@ -20,5 +20,5 @@ From **demo root**: apply DDL/DML in Flink SQL client or run the Table API job; 
 ## How to validate
 
 1. Wait 10 to 30 seconds after the pipeline runs so the raw rows reach `dim_account` and `fct_transactions`.
-2. Run [../run_tests.sh](../run_tests.sh). It uses the validation SQL `validate_dim_account_1.sql` and `validate_fct_transactions_1.sql` (the same files as in [../cccloud/tests/](../cccloud/tests/)). Set `FLINK_VALIDATE_CMD` to a command that executes a SQL file against your Flink cluster, for example through the SQL client.
+2. Run [../run_tests.sh](../run_tests.sh). It uses the validation SQL `validate_dim_account_1.sql` and `validate_fct_transactions_1.sql` (the same files as in [../cc-flink/tests/](../cc-flink/tests/)). Set `FLINK_VALIDATE_CMD` to a command that executes a SQL file against your Flink cluster, for example through the SQL client.
 3. Expected: `dim_account: PASS` and `fct_transactions: PASS`. Run it before deploying the pipeline to see both fail, then again after to see them pass.
