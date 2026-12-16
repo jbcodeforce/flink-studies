@@ -11,7 +11,7 @@ Flavors: [cc-flink](./cc-flink/) (Confluent Cloud).
 
 1. Create a raw_tickets json schema, topic, table using Flink, add NULL value and see propagation into a sink.
 
-* Run under cc-flink:
+* Run under [cc-flink](./cc-flink/README.md):
     ```sh
     make deploy
     ```
