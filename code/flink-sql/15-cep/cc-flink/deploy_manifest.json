@@ -1,0 +1,12 @@
+{
+  "user_agent": "dbt-confluent/cep/0.1",
+  "groups": {
+    "pipeline": [
+      {"name": "dbt-cep-temp-chg", "file": "_noop"}
+    ]
+  },
+  "deploy_all": ["pipeline"],
+  "undeploy_all": ["pipeline"],
+  "drop_tables": ["temp_chg"],
+  "drop_statement_prefix": "dbt-cep-drop"
+}

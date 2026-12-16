@@ -1,0 +1,14 @@
+{
+  "user_agent": "flink-studies-cc/external-lookup/0.1",
+  "deploy_all": ["ddl"],
+  "undeploy_all": [],
+  "drop_tables": [
+    "payment_events"
+  ],
+  "drop_statement_prefix": "el-drop",
+  "groups": {
+    "ddl": [
+      {"name": "el-ddl-payment-events", "file": "ddl.payment_events.sql"}
+    ]
+  }
+}

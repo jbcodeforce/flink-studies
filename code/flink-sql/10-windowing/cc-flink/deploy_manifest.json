@@ -1,0 +1,17 @@
+{
+  "user_agent": "flink-studies-cc/windowing/0.1",
+  "deploy_all": ["pipeline"],
+  "undeploy_all": ["pipeline"],
+  "drop_tables": [
+    "unique_orders"
+  ],
+  "drop_statement_prefix": "win-drop",
+  "groups": {
+    "pipeline": [
+      {"name": "win-pipeline-unique-orders", "file": "create_unique_oder.sql"}
+    ],
+    "query": [
+      {"name": "win-query-order-per-minute", "file": "order_per_minute.sql"}
+    ]
+  }
+}
