@@ -14,6 +14,18 @@ Requires a Confluent Cloud environment with a Flink compute pool.
 - Deployed with `deploy_manifest.json` through `tools.mk`. Statement names start with `cc-flink-mix-`.
 - Test data comes from [`../producers`](../producers/).
 
+### Files
+
+| File | Purpose |
+|------|---------|
+| `cc-flink/ddl.usage_snapshots.sql` | Historical bulk source |
+| `cc-flink/ddl.usage_events.sql` | Live append source |
+| `cc-flink/ddl.unified_user_usage.sql` | Unified upsert sink |
+| `cc-flink/dml.mix_usage.sql` | UNION ALL + live-wins dedup pipeline |
+| `producers/produce_usage_snapshots.py` | Bulk snapshot producer |
+| `producers/produce_usage_events.py` | Live event producer |
+
+
 ## How to run
 
 ```sh
@@ -28,6 +40,7 @@ uv run produce_usage_events.py --count 15                    # then live events
 ```
 
 Teardown: `make undeploy-pipeline && make drop-tables`. Both demos in this folder define `usage_events`, so drop tables before deploying the other one.
+
 
 ## How to validate
 

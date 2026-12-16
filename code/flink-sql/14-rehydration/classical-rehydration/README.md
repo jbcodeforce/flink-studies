@@ -4,8 +4,14 @@ Rebuild current usage totals (flink state) from an append-only event sink log, t
 
 ## Flavors
 
-- [cc-flink](./cc-flink/): Confluent Cloud Flink SQL
-- [oss-flink](./oss-flink/): Apache Flink OSS, upsert into an Apache Iceberg table on local files
+- [cc-flink](./cc-flink/README.md): Confluent Cloud Flink SQL
+- [oss-flink](./oss-flink/README.md): CSV read in one Apache Flink OSS catalog, append, then upsert into an Apache Iceberg table on local files
+ with Hadoop catalog.
+ 
+## TO DO
+
+* [ ] cp-flink flavor with CMF manifests
+* 
 
 ## Pattern
 
@@ -15,45 +21,12 @@ usage_events (append) → dedup by event_id → SUM(usage_count) → user_usage_
 
 Rehydration occurs when the pipeline reads from `earliest-offset`: the full event log replays into the upsert sink, reconstructing per-key totals.
 
-## Kafka topics
+### Confluent Cloud
+Use Kafka topics `usage_events` — append usage event log
 
-- `usage_events` — append usage event log
+### Apache Flink
+Use CSV files as input and then Iceberg tables as sink.
 
-## Deploy
-
-```sh
-cd cc-flink
-make sync && make deploy-ddl && make deploy-pipeline
-```
-
-## Produce test data
-
-```sh
-source ../../../../set_env.sh
-cd ../producers && uv sync
-uv run produce_usage_events.py --count 30
-uv run produce_usage_events.py --count 10 --with-duplicates
-```
-
-The `--with-duplicates` flag replays some `event_id` values to demonstrate dedup before aggregation.
-
-## Validation queries
-
-Run in Confluent Cloud Flink SQL:
-
-```sql
--- Raw append stream
-SELECT * FROM usage_events LIMIT 20;
-
--- Rehydrated current state
-SELECT * FROM user_usage_summary ORDER BY total_usage DESC;
-
--- Per-user rollup
-SELECT user_id, COUNT(*) AS feature_count, SUM(total_usage) AS user_total
-FROM user_usage_summary
-GROUP BY user_id
-ORDER BY user_total DESC;
-```
 
 ## Expected results
 
@@ -62,11 +35,3 @@ ORDER BY user_total DESC;
 - Duplicate `event_id` rows do not double-count in `total_usage`.
 - After stopping and redeploying the pipeline with `earliest-offset`, totals match a full replay of the log.
 
-## Files
-
-| File | Purpose |
-|------|---------|
-| `cc-flink/ddl.usage_events.sql` | Append source table (`key`, raw Kafka key, json-registry value) |
-| `cc-flink/ddl.user_usage_summary.sql` | Upsert sink with compact policy |
-| `cc-flink/dml.rehydrate_usage.sql` | Continuous rehydration pipeline |
-| `producers/produce_usage_events.py` | Test event producer |

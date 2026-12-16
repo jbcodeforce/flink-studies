@@ -5,14 +5,13 @@ Combine bulk historical usage snapshots with a live event stream into one unifie
 ## Flavors
 
 - [cc-flink](./cc-flink/): Confluent Cloud Flink SQL
+- [oss-flink](./oss-flink/): Apache Flink OSS, local Kafka, stop and resume an Iceberg upsert aggregate from its own snapshot and stored offsets
 
 ## Pattern
 
-```
-usage_snapshots (historical) ──┐
-                               ├── UNION ALL → ROW_NUMBER (live wins) → unified_user_usage (upsert)
-usage_events (live) ───────────┘
-```
+* When restarting the flink statement, the approach is to load state from sink table and continue from stream.
+
+![](./docs/rehydration.drawio.png)
 
 Live rows override snapshot rows for the same `(user_id, product_id, feature_id)` key. Users that only appear in snapshots retain snapshot totals.
 
@@ -21,12 +20,6 @@ Live rows override snapshot rows for the same `(user_id, product_id, feature_id)
 - `usage_snapshots` — bulk historical export
 - `usage_events` — live incremental usage
 
-## Deploy
-
-```sh
-cd cc-flink
-make sync && make deploy-ddl && make deploy-pipeline
-```
 
 ## Produce test data
 
@@ -77,13 +70,3 @@ LIMIT 20;
 - After live events: keys touched by live producers show `source_type = 'live'` with updated `usage_count` (typically 100–500 from the live producer).
 - Keys for `user_006` and above remain `source_type = 'snapshot'` with original snapshot counts (10–99 range).
 
-## Files
-
-| File | Purpose |
-|------|---------|
-| `cc-flink/ddl.usage_snapshots.sql` | Historical bulk source |
-| `cc-flink/ddl.usage_events.sql` | Live append source |
-| `cc-flink/ddl.unified_user_usage.sql` | Unified upsert sink |
-| `cc-flink/dml.mix_usage.sql` | UNION ALL + live-wins dedup pipeline |
-| `producers/produce_usage_snapshots.py` | Bulk snapshot producer |
-| `producers/produce_usage_events.py` | Live event producer |

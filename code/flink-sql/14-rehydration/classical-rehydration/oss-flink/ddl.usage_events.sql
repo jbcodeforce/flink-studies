@@ -1,8 +1,10 @@
 -- Append-only usage event log, read from a CSV file (bounded source).
 -- No WATERMARK: nothing here is event-time based, and the header row has a NULL event_ts.
--- TEMPORARY: the Iceberg catalog cannot hold a filesystem table.
+-- Lives in the in-memory default_catalog (lost when the session ends), not in the Iceberg catalog,
+-- which cannot hold a filesystem table. Fully qualified because init_session.sql already switched
+-- the current catalog to local_iceberg.
 -- ${EVENTS_CSV} is rendered by `make render`.
-CREATE TEMPORARY TABLE IF NOT EXISTS usage_events (
+CREATE TABLE IF NOT EXISTS default_catalog.default_database.usage_events (
     key STRING,
     product_id STRING,
     feature_id STRING,

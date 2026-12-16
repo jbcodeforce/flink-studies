@@ -17,7 +17,7 @@ WITH deduped_events AS (
                 -- DESC keeps the latest copy per event_id: updating result, retracted by the SUM below
                 ORDER BY event_ts DESC
             ) AS row_num
-        FROM usage_events
+        FROM default_catalog.default_database.usage_events
         -- drops the CSV header row, which fails to parse
         WHERE usage_count IS NOT NULL AND event_ts IS NOT NULL
     )
