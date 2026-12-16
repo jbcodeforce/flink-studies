@@ -10,8 +10,8 @@ CREATE MATERIALIZED TABLE mt_raw_rides (
     fare           DOUBLE,
     payment_type   STRING,
     rating         DOUBLE,
-    pickup_ts  TO_TIMESTAMP_LTZ(3),
-    dropoff_ts TO_TIMESTAMP_LTZ(3),
+    pickup_ts  TIMESTAMP_LTZ(3),
+    dropoff_ts TIMESTAMP_LTZ(3),
     PRIMARY KEY(ride_id) NOT ENFORCED,
     WATERMARK FOR pickup_ts AS pickup_ts - INTERVAL '5' MINUTES
 ) DISTRIBUTED BY (ride_id) INTO '1' BUCKETS

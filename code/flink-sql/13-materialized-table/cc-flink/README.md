@@ -6,7 +6,7 @@ Build a two-step materialized table pipeline on Confluent Cloud: `mt_raw_rides` 
 
 ## Status
 
-WIP. Requires a Confluent Cloud environment with a Flink compute pool, and a `raw_rides` topic fed by the producer. `ddl.mt_raw_rides.sql` declares columns as `pickup_ts TO_TIMESTAMP_LTZ(3)`, which is not a valid column type (should be `TIMESTAMP_LTZ(3)`); fix it before the first deploy. `dml.alter_dim-rides.sql` is an `CREATE OR ALTER` evolution step that is not in the manifest.
+WIP. Requires a Confluent Cloud environment with a Flink compute pool, and a `raw_rides` topic fed by the producer. The column types in `ddl.mt_raw_rides.sql` were corrected to `TIMESTAMP_LTZ(3)`; not yet redeployed. `dml.alter_dim-rides.sql` is a `CREATE OR ALTER` evolution step that is not in the manifest.
 
 ## Implementation approach
 
