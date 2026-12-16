@@ -6,7 +6,7 @@ Run the Qlik CDC pipeline on Confluent Cloud: raw CDC envelope → filter/dedup 
 
 ## Status
 
-Ready. Requires Confluent Cloud (Kafka, Schema Registry, Flink compute pool). Optional: Terraform in `IaC/` for provisioning.
+WIP, not run end to end in this layout. Requires Confluent Cloud (Kafka, Schema Registry, Flink compute pool). Optional: Terraform in `IaC/` for provisioning.
 
 ## Implementation approach
 
@@ -26,3 +26,9 @@ Confluent Cloud environment, Flink compute pool. Confluent CLI optional for Make
 3. **Validate:** Run validation SQL from the `customers` subfolders or root README.
 
 Full pipeline logic and SQL examples: see root [README.md](../README.md).
+
+## How to validate
+
+Query the output tables in the Flink workspace (`SELECT * FROM src_customers;`, `dim_groups`, `fact_customers`) and compare with the expected REFRESH/INSERT/UPDATE/DELETE handling in the root [README.md](../README.md). Not yet run end to end from `deploy_manifest.json`.
+
+The manifest (`deploy_manifest.json`, statement prefix `cdt-`) lists the DDL, test data and pipeline DML so `make deploy` / `make undeploy` work through `tools.mk`. The per-table Makefiles under `customers/` are legacy and depend on a `common.mk` that is not in the repository.

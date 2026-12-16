@@ -6,7 +6,7 @@ Run the truck rental JSON transformation (raw-orders + raw-jobs → nested Order
 
 ## Status
 
-Ready. Requires Confluent Cloud with Kafka and Flink compute pool (or Flink workspace). Producer for test data: use [../src/producer/](../src/producer/) or Confluent UI.
+WIP, not run end to end in this layout. Requires Confluent Cloud with Kafka and Flink compute pool (or Flink workspace). Producer for test data: use [../src/producer/](../src/producer/) or Confluent UI.
 
 ## Implementation approach
 
@@ -104,3 +104,9 @@ In the table view with: `select * from order_details` or with a json format:
     drop table raw_jobs
     drop table raw_orders
     ```
+
+## How to validate
+
+Run `select * from order_details` after the pipeline statement is running, and the check queries in this folder (`test_join_jobs_orders.sql`, `test.extract_equipment_rental_details.sql`, `test.insert_empty_order.sql`). Not yet run end to end from `deploy_manifest.json`.
+
+`deploy_manifest.json` (prefix `jt-`) deploys the three DDL files, the two raw inserts (group `data`) and `dml.insert.order_details.sql` (group `pipeline`) with `make deploy`. The exploratory `select_*` and `test.*` queries are not part of the manifest.

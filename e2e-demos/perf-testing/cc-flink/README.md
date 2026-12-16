@@ -4,6 +4,18 @@
 
 Run the same passthrough pipeline as [../flink-jobs/sql-executor](../flink-jobs/sql-executor/) using Flink SQL statements on Confluent Cloud for Flink (no Java JAR deploy).
 
+## Status
+
+WIP. Requires a Confluent Cloud environment with a Flink compute pool; not run end to end.
+
+## Implementation approach
+
+Flink SQL only: `ddl.perf_*.sql` and `dml.passthrough.sql` in this folder, deployed either with `deploy-statements.sh` or through `deploy_manifest.json` (prefix `pt-`) and `make deploy`. No IaC; the load producer lives at the demo root.
+
+## How to run
+
+Prerequisites and ordered steps are below: create the topics, deploy the SQL files in the order given, then generate load.
+
 ## Prerequisites
 
 - Confluent Cloud organization with a Kafka cluster and Flink compute pool
@@ -49,3 +61,7 @@ Validate with `validate.perf_output.sql` in the Flink workspace or `./scripts/va
 
 - [flink-statement-troubleshooting](https://github.com/jbcodeforce/flink-studies) research tooling may use this passthrough as a live fixture
 - Parent [README](../README.md) Phase 3
+
+## How to validate
+
+Run `validate.perf_output.sql` in the Flink workspace while the producer is sending, and check that `perf-output` receives the same record count as `perf-input`.
