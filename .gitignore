@@ -51,3 +51,5 @@ e2e-demos/cc-cdc-tx-demo/cc-flink-sql/staging/
 **/logs/
 **/.context/
 **/.container-data/
+.bob/plans/
+.claude/worktrees/
