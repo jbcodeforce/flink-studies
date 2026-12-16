@@ -104,19 +104,19 @@ Below is the results
 
 This demo currently supports:
 
-- **[Confluent Cloud](cccloud/)** – Run with Confluent CLI scripts and optional Terraform in `cccloud/IaC/`.
+- **[Confluent Cloud](cc-flink/)** – Run with Confluent CLI scripts and optional Terraform in `cc-flink/IaC/`.
 
 Other deployment targets (oss-flink, cp-flink) are not yet provided; see root [e2e-demos README](../README.md) for the standard layout.
 
 ## Running the demonstration
 
-### Confluent Cloud ([cccloud/](cccloud/))
+### Confluent Cloud ([cc-flink/](cc-flink/))
 
 1. Prerequisites: Confluent Cloud (Kafka, Flink compute pool) and `confluent` CLI.
-2. **Manual (Flink Workspace UI):** Copy-paste DDL/DML from `sql-scripts/` and `tests/` in order; see [cccloud/README.md](cccloud/README.md) for the sequence.
-3. **Automated (Confluent CLI):** From the `cccloud/` folder, set `FLINK_DATABASE`, `FLINK_COMPUTE_POOL`, `FLINK_ENVIRONMENT`, then run:
+2. **Manual (Flink Workspace UI):** Copy-paste DDL/DML from `sql-scripts/` and `tests/` in order; see [cc-flink/README.md](cc-flink/README.md) for the sequence.
+3. **Automated (Confluent CLI):** From the `cc-flink/` folder, set `FLINK_DATABASE`, `FLINK_COMPUTE_POOL`, `FLINK_ENVIRONMENT`, then run:
    - `./run_use_case_1.sh`
    - `./run_use_case_2.sh`
    - `./run_use_case_3.sh` (requires `estimate_delivery` UDF registered; run use case 1 first).
 
-Full details, prerequisites, and optional Terraform: [cccloud/README.md](cccloud/README.md).
+Full details, prerequisites, and optional Terraform: [cc-flink/README.md](cc-flink/README.md).

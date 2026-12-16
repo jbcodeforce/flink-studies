@@ -11,7 +11,7 @@ Architecture overview: [docs/arch.drawio.png](./docs/arch.drawio.png)
 ## Goals
 
 - Measure throughput (events/s) and latency (source → sink) for Flink jobs.
-- Compare Table API + SQL (`sql-executor`), DataStream (`datastream`), and Flink SQL (`flink-sql` / `cccloud`).
+- Compare Table API + SQL (`sql-executor`), DataStream (`datastream`), and Flink SQL (`flink-sql` / `cc-flink`).
 - Keep the data generator separate from Flink so rate and message size are tuned independently.
 
 ## Flink and platform versions
@@ -31,7 +31,7 @@ Align local clusters with [deployment/k8s/cmf](https://github.com/jbcodeforce/fl
 |-------|------|---------------|-------|----------|
 | 1 | [Phase 1 — Local](#phase-1--local) | `flink run` or CMF 2.2 | Any reachable bootstrap | Java JAR |
 | 2 | [oss-flink/](oss-flink/) · [cp-flink/](cp-flink/) | K8s FKO or CMF | In-cluster / port-forward | JAR in image |
-| 3 | [cccloud/](cccloud/) | Confluent Cloud for Flink | CC Kafka | SQL statements |
+| 3 | [cc-flink/](cc-flink/) | Confluent Cloud for Flink | CC Kafka | SQL statements |
 
 ## Environment variables
 
@@ -115,9 +115,9 @@ See [oss-flink/README.md](oss-flink/README.md) and [cp-flink/README.md](cp-flink
 
 ## Phase 3 — Confluent Cloud for Flink
 
-SQL-only path: [cccloud/](cccloud/) — DDL/DML for `perf_source` → `perf_sink`, plus optional `deploy-statements.sh`.
+SQL-only path: [cc-flink/](cc-flink/) — DDL/DML for `perf_source` → `perf_sink`, plus optional `deploy-statements.sh`.
 
-Use Phase 1 producer against CC Kafka bootstrap (SASL/SSL via standard Kafka client env). See [cccloud/README.md](cccloud/README.md).
+Use Phase 1 producer against CC Kafka bootstrap (SASL/SSL via standard Kafka client env). See [cc-flink/README.md](cc-flink/README.md).
 
 ---
 

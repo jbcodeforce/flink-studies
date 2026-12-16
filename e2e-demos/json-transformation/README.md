@@ -21,7 +21,7 @@ The jobs are related to a move `orders`, so the join key is the `OrderId`.
 
 This demo supports two deployment targets:
 
-- **[Confluent Cloud](cccloud/)** – Flink SQL only; deploy via Flink workspace or Confluent CLI. See [cccloud/README.md](cccloud/README.md).
+- **[Confluent Cloud](cc-flink/)** – Flink SQL only; deploy via Flink workspace or Confluent CLI. See [cc-flink/README.md](cc-flink/README.md).
 - **[Confluent Platform Flink](cp-flink/)** – Table API Java or SQL on K8s (CMF). See [cp-flink/README.md](cp-flink/README.md).
 
 Shared components: [src/producer/](src/producer/) (test data), [src/schemas/](src/schemas/) (JSON schemas).
@@ -405,7 +405,7 @@ The approach is to keep component in separate folder under `src`, with makefile 
 | **docs** | Some diagrams |
 | **src/producer** | Web App and CLI to produce demonstration records to the  `raw-orders` and `raw-jobs` | 
 | **src/schemas** | Json schema definitions to be deployed by schema registry |
-| **cccloud** | Flink SQL for Confluent Cloud; see [cccloud/README.md](cccloud/README.md). |
+| **cc-flink** | Flink SQL for Confluent Cloud; see [cc-flink/README.md](cc-flink/README.md). |
 
 The `cp-flink/k8s` folder includes the configuration to create schemas and topics for the raw input data: `jobs` and `orders` and the `order-details` topic and schema. When deploying to Kubernetes, the topic and schema are defined as config maps. The following diagram illustrates the relationships with those k8s elements:
 

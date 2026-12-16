@@ -4,7 +4,7 @@ This folder is to demonstrate preparing a time window feature to be pushed to Fe
 
 ## Deployment
 
-- **[cccloud/](cccloud/)** – Confluent Cloud Flink and ML_PREDICT. Shared: feature_repo/, kafka_consumer/, model_serving/, k8s/.
+- **[cc-flink/](cc-flink/)** – Confluent Cloud Flink and ML_PREDICT. Shared: feature_repo/, kafka_consumer/, model_serving/, k8s/.
 
 ## Architecture
 

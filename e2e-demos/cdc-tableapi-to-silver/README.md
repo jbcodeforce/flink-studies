@@ -39,7 +39,7 @@ Silver DML uses `IF(op = 'd', before.x, after.x)` and `source.ts_ms` for event t
 
 ## Deployment
 
-- **[cccloud/](cccloud/)** – Confluent Cloud Flink.
+- **[cc-flink/](cc-flink/)** – Confluent Cloud Flink.
 - **[oss-flink/](oss-flink/)** – OSS Flink / local Kafka + Flink.
 
 
@@ -58,7 +58,7 @@ The pipeline is implemented as a single Flink Table API job in Java. It creates 
 
 1. **Deploy RAW tables and test data** (Confluent Cloud Flink via REST API). From this demo root, with Confluent env vars set (see below):
    ```sh
-   # Under cccloud
+   # Under cc-flink
    uv sync
    uv run python cc_deploy_raw_data.py
    ```
@@ -102,7 +102,7 @@ The pipeline is implemented as a single Flink Table API job in Java. It creates 
 
 4. **Validate**: After the job is running, wait for processing (e.g. 10–30 seconds), then run the validation SQL under `tests/` (see *Run tests* below).
     ```sh
-    # Under cccloud
+    # Under cc-flink
     uv run python cc_run_validate_tests.py
     ```
 
@@ -123,7 +123,7 @@ The pipeline is implemented as a single Flink Table API job in Java. It creates 
 
 5. Clean up
     ```sh
-    # Under cccloud
+    # Under cc-flink
     uv run python cc_clean_all.py
     ```
 
