@@ -200,7 +200,7 @@ Under code/flink-sql folder
 
 ## 4. Local end-to-end demonstrations
 
-All demonstrations run on local Kubernetes (Confluent Platform or Apache Flink), Confluent Cloud, or OSS Flink. Each demo follows a standard layout: **cccloud/** (Confluent Cloud), **cp-flink/** (Confluent Platform on K8s), **oss-flink/** (OSS Apache Flink), with a README per folder for goal, status, approach, and how to run.
+All demonstrations run on local Kubernetes (Confluent Platform or Apache Flink), Confluent Cloud, or OSS Flink. Each demo follows a standard layout: **cc-flink/** (Confluent Cloud), **cp-flink/** (Confluent Platform on K8s), **oss-flink/** (OSS Apache Flink), with a README per folder for goal, status, approach, and how to run.
 
 See the [e2e-demos README](https://github.com/jbcodeforce/flink-studies/tree/master/e2e-demos/README.md) for the full index. The table below tracks refactoring status, supported environments, README update date, and automation to validate each demo.
 
@@ -215,7 +215,7 @@ Full Confluent Cloud demo: AWS RDS PostgreSQL or local PostgreSQL server → Deb
   <img src="https://raw.githubusercontent.com/jbcodeforce/streamhouse_c360_demo/main/docs/images/hero_streamhouse.svg" alt="streamhouse architecture" />
 </div>
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | ✓ | — | — | — | IaC, dbt, scripts |
 
@@ -223,7 +223,7 @@ Full Confluent Cloud demo: AWS RDS PostgreSQL or local PostgreSQL server → Deb
 
 Qlik Replicate CDC → Flink: raw CDC envelope (key, headers, data, beforeData), filter/dedup, extract by operation (REFRESH/INSERT/UPDATE/DELETE), DLQ, business validation, S3/Iceberg sink. Propagate DELETE to sink.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | ✓ | — | — | — | Partial (Makefiles per layer; no single validate) |
 
@@ -233,7 +233,7 @@ Qlik Replicate CDC → Flink: raw CDC envelope (key, headers, data, beforeData),
 
 PostgreSQL (CloudNativePG) + Debezium CDC on K8s → Kafka → Flink SQL. Tables: loan_applications, transactions. Debezium envelope, `message.key.columns`, Flink DDL. Makefile: demo_setup, deploy_connect, demo_run, deploy_flink, flink_sql_client.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | — | ✓ | — | — | Partial (make demo_setup / demo_run / demo_cleanup; no automated validation) |
 
@@ -243,7 +243,7 @@ PostgreSQL (CloudNativePG) + Debezium CDC on K8s → Kafka → Flink SQL. Tables
 
 Mock Debezium envelope processing: raw accounts and transactions as after and before field. Extract the schema from ROW as silver (src_accounts, src_transactions), then basic dim_account, and fact fct_transactions enriched with account informations. Python code to deploy statments, delete and drop tables and run validation SQLs, all based on the Confluent Cloud REST API (a simple version of shift_left tools).
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | ✓ | — | ✓ | — | In 3 scripts |
 
@@ -253,7 +253,7 @@ Mock Debezium envelope processing: raw accounts and transactions as after and be
 
 Deduplicate product events: Flink SQL (ROW_NUMBER dedup, upsert to src_products) or Flink Table API (Java, K8s). Python producer generates intentional duplicates.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | — | ✓ | ✓ | — | Partial (scripts/Makefile per variant; no single validate) |
 
@@ -265,7 +265,7 @@ As of now as the WITH part of each SQL will be different according to the target
 
 Real-time e-commerce: user actions, purchases, inventory. Flink job: revenue per minute, top products, low-inventory alerts, recommendations. Python simulator, K8s topics + Flink app (CMF or OSS).
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | — | ✓ | ✓ | — | Manual (make build / create_flink_app; no automated validation) |
 
@@ -276,7 +276,7 @@ Real-time e-commerce: user actions, purchases, inventory. Flink job: revenue per
 
 Payment events (Kafka) enriched by async lookup to external DB (claims). Flink left join; success → enriched-payments, failures → failed-payments. DuckDB + API, event-generator, Flink app on K8s (CMF).
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | — | ✓ | — | — | Partial (make prepare_demo / run_demo; no automated assertion) |
 
@@ -286,7 +286,7 @@ Payment events (Kafka) enriched by async lookup to external DB (claims). Flink l
 
 Real-time windowed aggregation → Feast online feature store; ML model consumes features. Confluent ML_PREDICT, feature_repo, kafka_consumer, model_serving.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | ✓ | — | — | — | Manual (multi-component; no single validate) |
 
@@ -294,7 +294,7 @@ Real-time windowed aggregation → Feast online feature store; ML model consumes
 
 ### 4.10 flink-to-sink-mongodb
 
- Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+ Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | — | ✓ | ✓ | — | Manual (`make` targets; verify counts with `make mongo-verify`) |
 
@@ -304,7 +304,7 @@ Real-time windowed aggregation → Feast online feature store; ML model consumes
 
 Flink joins two topics (e.g. orders + shipments) → output topic → Kafka JDBC Sink → PostgreSQL. Docker Compose or K8s.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | — | ✓ | ✓ | — | Manual (start stack, send data, verify in PG manually) |
 
@@ -314,7 +314,7 @@ Flink joins two topics (e.g. orders + shipments) → output topic → Kafka JDBC
 
 Truck rental: raw-orders + raw-jobs Kafka topics → Flink SQL or Table API → nested OrderDetails (EquipmentRentalDetails, MovingHelpDetails). Producer and schemas at root.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | ✓ | ✓ | — | — | Partial (Makefile deploy; no automated SQL validation) |
 
@@ -324,7 +324,7 @@ Truck rental: raw-orders + raw-jobs Kafka topics → Flink SQL or Table API → 
 
 Stop/restart stateful Flink job with savepoints. Producer writes (sequence_id, value=2) to Kafka; Flink SQL sums value. Minikube, Confluent Platform.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | — | ✓ | — | — | Manual (README steps; no scripted validate) |
 
@@ -334,7 +334,7 @@ Stop/restart stateful Flink job with savepoints. Producer writes (sequence_id, v
 
 Flink SQL Gateway: start cluster and gateway, create CSV source table, deploy DML, assess results. Local/OSS only.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | — | — | ✓ | — | Manual (no scripts) |
 
@@ -344,7 +344,7 @@ Flink SQL Gateway: start cluster and gateway, create CSV source table, deploy DM
 
 Package morning cutoff (11:30): emit only when expected_delivery changes; at cutoff, proactively emit for packages with no recent event; ETA computation with UDF. Shared sql-scripts, tests, eta_udf.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | ✓ | — | — | 03/03/2026 | Partial (run_use_case_1/2/3.sh; validate SQL exist but no single end-to-end script) |
 
@@ -354,7 +354,7 @@ Package morning cutoff (11:30): emit only when expected_delivery changes; at cut
 
 End-to-end performance assessment: configurable producer → Kafka → Flink job(s) (sql-executor, datastream, flink-sql). Flink **2.2.0**. Three phases: local scripts, K8s OSS/CMF, Confluent Cloud SQL.
 
-| Status | cccloud | cp-flink | oss-flink | Updated | Full automation |
+| Status | cc-flink | cp-flink | oss-flink | Updated | Full automation |
 |--------|---------|----------|-----------|---------|-----------------|
 | Ready | ✓ | ✓ | ✓ | 02/06/2026 | Partial (build-all + validate-run; K8s deploy scripts) |
 
