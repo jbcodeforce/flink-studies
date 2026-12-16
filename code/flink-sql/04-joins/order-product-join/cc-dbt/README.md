@@ -6,7 +6,7 @@ Run the left join that enriches `d04_orders` with `d04_products` as a dbt stream
 
 ## Status
 
-WIP. Requires a Confluent Cloud environment with a Flink compute pool and the `dbt-confluent` adapter. This is a variant of [../cc-flink](../cc-flink/), not a fourth Flavor. There is no `deploy_manifest.json`, and the model has not been run since the layout migration.
+WIP. Requires a Confluent Cloud environment with a Flink compute pool and the `dbt-confluent` adapter. This is a variant of [../cc-flink](../cc-flink/), not a fourth Flavor. `deploy_manifest.json` lists the dbt-managed statement with the `_noop` placeholder file, and the model has not been run since the layout migration.
 
 ## Implementation approach
 

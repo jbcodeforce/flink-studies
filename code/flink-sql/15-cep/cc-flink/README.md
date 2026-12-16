@@ -6,7 +6,7 @@ Detect the pattern "temperature above 51, then below 51, then above 51" per sens
 
 ## Status
 
-WIP. Requires a Confluent Cloud environment with a Flink compute pool and the `dbt-confluent` adapter. There is no `deploy_manifest.json` or Makefile, and no DDL or data for the source table `temperature_readings`: it must already exist. Not deployed since the move to `cc-flink/`.
+WIP. Requires a Confluent Cloud environment with a Flink compute pool and the `dbt-confluent` adapter. `deploy_manifest.json` lists the dbt-managed statement with the `_noop` placeholder file, and there is no DDL or data for the source table `temperature_readings`: it must already exist. Not deployed since the move to `cc-flink/`.
 
 ## Implementation approach
 
