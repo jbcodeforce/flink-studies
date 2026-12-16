@@ -22,11 +22,9 @@ Based on [Confluent's "Join a stream to a stream" tutorial](https://developer.co
 ## Layout
 
 ```
-cc-flink/    Confluent Cloud Flink SQL (DDL, DML, deploy manifest)
-cc-dbt/      dbt-confluent model for enriched_orders
+[cc-flink/](./cc-flink/)    Confluent Cloud Flink SQL (DDL, DML, deploy manifest)
+[cc-dbt/](./cc-dbt/)      dbt-confluent model for enriched_orders
 ```
-
-See [cc-flink/README.md](./cc-flink/README.md) and [cc-dbt/README.md](./cc-dbt/README.md).
 
 ## Prerequisites
 

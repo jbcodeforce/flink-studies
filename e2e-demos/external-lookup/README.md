@@ -8,7 +8,7 @@ The Database can be a simple postgresql or duckdb database. The processing is do
 
 ## Deployment
 
-This demo supports **Confluent Platform on K8s**. Flink app and K8s manifests are under **[cp-flink/](cp-flink/)**. Shared components: [database/](database/), [event-generator/](event-generator/). See [cp-flink/README.md](cp-flink/README.md).
+This demo supports **Confluent Platform on K8s**. Flink app and K8s manifests are under **[cp-flink/](cp-flink/)**. Shared components: [database/](database/), [event-generator/](event-generator/). See [cp-flink/README.md](cp-flink/README.md). A Confluent Cloud table definition is under **[cc-flink/](cc-flink/)**.
 
 ## TL;DR
 

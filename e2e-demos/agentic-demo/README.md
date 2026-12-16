@@ -14,7 +14,7 @@ Compare two agentic patterns on streaming data:
 | Target | Path | Status |
 |--------|------|--------|
 | oss-flink | [`oss-flink/`](oss-flink/) | Local Flink + PyFlink Agents (`flink-agents`, Ollama for ReAct) |
-| cccloud | — | Not in this folder; see [`code/flink-sql/12-ai-agents`](../../code/flink-sql/12-ai-agents/) |
+| cc-flink | — | Not in this folder; see [`code/flink-sql/12-ai-agents`](../../code/flink-sql/12-ai-agents/) |
 | cp-flink | — | Not done yet |
 
 ## Quick start

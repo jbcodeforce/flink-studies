@@ -1,0 +1,12 @@
+{
+  "user_agent": "dbt-confluent/order-product-join/0.1",
+  "groups": {
+    "pipeline": [
+      {"name": "dbt-cc-dbt-d04-enriched-orders", "file": "_noop"}
+    ]
+  },
+  "deploy_all": ["pipeline"],
+  "undeploy_all": ["pipeline"],
+  "drop_tables": ["d04_enriched_orders"],
+  "drop_statement_prefix": "dbt-cc-dbt-drop"
+}

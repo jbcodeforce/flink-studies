@@ -52,15 +52,13 @@ From demo root with venv active:
 ./oss-flink/scripts/run_react.sh
 ```
 
-### Success criteria
+## How to validate
 
 - `validate_env.sh` exits 0.
 - Job submits without `ModuleNotFoundError: flink_agents` in TaskManager logs.
 - Client prints analysis output; ReAct fails predictably if Ollama is down.
 
-### Troubleshooting
-
-See [../README.md](../README.md#troubleshooting).
+Troubleshooting: see [../README.md](../README.md#troubleshooting).
 
 ## See also
 

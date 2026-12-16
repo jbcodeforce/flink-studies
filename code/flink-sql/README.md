@@ -273,7 +273,7 @@ Apache Flink, Confluent Plaform for Flink or Confluent Cloud SQL demos and wheth
 | **08-snapshot-external-query** | | |
 | Snapshot via external RDS | [`08-snapshot-external-query`](08-snapshot-external-query/) | N/A — Python connector, not statement deploy |
 | **09-temporal-joins** | | |
-| Orders with currency rates | [`09-temporal-joins/cc`](09-temporal-joins/cc/) | No |
+| Orders with currency rates | [`09-temporal-joins/cc-flink`](09-temporal-joins/cc-flink/) | No |
 | Local temporal joins | [`09-temporal-joins/local-flink`](09-temporal-joins/local-flink/) | N/A |
 | **10-windowing** | | |
 | Orders per minute | [`10-windowing/cc-flink`](10-windowing/cc-flink/) | No |

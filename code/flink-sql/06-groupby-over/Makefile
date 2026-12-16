@@ -1,5 +1,5 @@
 # 06-groupby-over Confluent Cloud demo – deploy via shared flink-sql/tools.
-# Manifest: cc/deploy_manifest.json
+# Manifest: cc-flink/deploy_manifest.json
 # Run `make sync` once before first deploy.
 
 TOOLS := $(abspath ../tools)

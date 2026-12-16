@@ -100,7 +100,7 @@ FROM LatestSensorData
 GROUP BY device_id;
 ```
 
-[See ./cc/ddl.locf_last_val.sql](./cc/ddl.locf_last_val.sql)
+[See ./cc-flink/ddl.locf_last_val.sql](./cc-flink/ddl.locf_last_val.sql)
 
 Results look like:
 | device id | max last X | max last Y | max last angle | last max val |
@@ -113,7 +113,7 @@ Results look like:
 
 Get previous values from the same aggregation key using [LAG](https://docs.confluent.io/cloud/current/flink/reference/functions/aggregate-functions.html#flink-sql-lag-function).
 
-The [query defined in this doc](https://docs.confluent.io/cloud/current/flink/how-to-guides/compare-current-and-previous-values.html#step-2-view-aggregated-results) is also defined in [dml.previous_order_price.sql](./cc/dml.previous_order_price.sql)
+The [query defined in this doc](https://docs.confluent.io/cloud/current/flink/how-to-guides/compare-current-and-previous-values.html#step-2-view-aggregated-results) is also defined in [dml.previous_order_price.sql](./cc-flink/dml.previous_order_price.sql)
 
 and the results illustrate that each row keep previous price and order id per customer_id:
 
