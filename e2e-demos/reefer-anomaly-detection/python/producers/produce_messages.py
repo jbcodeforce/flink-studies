@@ -46,7 +46,7 @@ DEFAULT_TOPIC = os.getenv("KAFKA_TOPIC", "reefer-sensors")
 
 
 class ReeferSensorRecord(BaseModel):
-    """Value schema for ``reefer-sensors`` — align with cccloud/ddl.reefer_sensor.sql."""
+    """Value schema for ``reefer-sensors`` — align with cc-flink/ddl.reefer_sensor.sql."""
 
     reefer_sensor_id: str
     event_time: str
