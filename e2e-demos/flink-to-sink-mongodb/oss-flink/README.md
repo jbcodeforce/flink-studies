@@ -1,6 +1,18 @@
 # OSS Flink: Table API to MongoDB
 
-Container based stack with Apache Flink 1.20.5 (JobManager + TaskManager) and MongoDB 8.0. There is no Kafka: the job generates orders with the `datagen` connector.
+## Goal
+
+Write generated orders from a Flink Table API job to MongoDB with the Flink MongoDB connector: every order appended to `orders_raw` (insert mode) and per-customer totals upserted into `customer_totals`. Container based stack with Apache Flink 1.20.5 (JobManager + TaskManager) and MongoDB 8.0. There is no Kafka: the job generates orders with the `datagen` connector.
+
+## Status
+
+Ready. Runs with Docker Compose or Apple `container` on a laptop; no Confluent component is needed. The measurements in [Performance](#performance) come from this stack and are not comparable with the `cp-flink` variant, which uses another connector major version.
+
+## Implementation approach
+
+- **No Terraform.** `docker-compose.yaml` (or `start-containers.sh` for Apple `container`) starts Flink and MongoDB; the `Makefile` wraps build, submit and verify.
+- **Application logic:** Table API Java job `MongoSinkTableJob` in `table-api-java/` (Maven, jar mounted read-only at `/jobs`). Performance scripts in `perf/`.
+- **Credentials:** `MONGO_PASSWORD` in `.env` (git-ignored, created from `.env.example`).
 
 ## Versions
 
@@ -11,7 +23,7 @@ Container based stack with Apache Flink 1.20.5 (JobManager + TaskManager) and Mo
 | MongoDB | 8.0 | |
 | Java | 17 | |
 
-## Run it
+## How to run
 
 ### Apple Container
 Recall that: `container` runs every container inside its own lightweight virtual machine (VM). Rather than using a shared bridge network with automatic short-name resolution, it relies on vmnet and an embedded DNS service. Direct container-to-container communication is only supported on macOS 26 (Tahoe) and later. Every container receives its own dedicated IP address (`container inspect <name>`)
@@ -67,7 +79,7 @@ Ports are bound to `127.0.0.1` only. Credentials are read from `.env`, which is 
 3. `orders_raw`: MongoDB sink **without** a primary key. The connector works in **append** (insert) mode and MongoDB generates `_id`.
 4. Both inserts run as one job through a `StatementSet`. Checkpointing is enabled every 10 s because the sink flushes on checkpoint.
 
-## Expected result
+## How to validate
 
 After a few seconds, `make verify` or `make container-verify` shows:
 
