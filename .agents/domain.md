@@ -17,7 +17,7 @@ Single-context repo (most repos):
 ```
 /
 ├── GLOSSARY.md
-├── docs/adr/
+├── .agents/adr/
 │   ├── 0001-event-sourced-orders.md
 │   └── 0002-postgres-for-write-model.md
 └── src/
@@ -28,7 +28,7 @@ Multi-context repo (presence of `DOMAIN_MAP.md` at the root). The contexts sit w
 ```
 /
 ├── DOMAIN_MAP.md                      ← lists each context and links its GLOSSARY.md
-├── docs/adr/                          ← system-wide decisions
+├── .agents/adr/                          ← system-wide decisions
 └── <context-dir>/
     ├── GLOSSARY.md
     └── docs/adr/                      ← context-specific decisions

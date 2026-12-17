@@ -1,0 +1,79 @@
+# Reference topology. start-containers.sh is the Apple `container` translation: this file wins on any difference.
+# Credentials come from .env (copy .env.example).
+services:
+  object-store:
+    image: rustfs/rustfs:1.0.0
+    container_name: object-store
+    environment:
+      - RUSTFS_ACCESS_KEY=${S3_ACCESS_KEY:-admin}
+      - RUSTFS_SECRET_KEY=${S3_SECRET_KEY:-password}
+    ports:
+      - 9000:9000
+      - 9001:9001
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:9000/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [iceberg_net]
+  create-bucket:
+    image: rustfs/rustfs:1.0.0
+    container_name: create-bucket
+    depends_on:
+      object-store:
+        condition: service_healthy
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - >-
+        curl -sf -o /dev/null --aws-sigv4 aws:amz:${S3_REGION:-us-east-1}:s3 --user ${S3_ACCESS_KEY:-admin}:${S3_SECRET_KEY:-password}
+        --head http://object-store:9000/${S3_BUCKET:-warehouse} ||
+        curl -sSf --aws-sigv4 aws:amz:${S3_REGION:-us-east-1}:s3 --user ${S3_ACCESS_KEY:-admin}:${S3_SECRET_KEY:-password}
+        -X PUT http://object-store:9000/${S3_BUCKET:-warehouse}
+    networks: [iceberg_net]
+  polaris:
+    image: apache/polaris:1.9.1
+    container_name: polaris
+    depends_on: [create-bucket]
+    environment:
+      # In-memory persistence: the catalog is lost on `down`, run `make setup` after each `up`.
+      - POLARIS_BOOTSTRAP_CREDENTIALS=${POLARIS_REALM:-POLARIS},${POLARIS_ROOT_ID:-root},${POLARIS_ROOT_SECRET:-s3cr3t}
+      - AWS_ACCESS_KEY_ID=${S3_ACCESS_KEY:-admin}
+      - AWS_SECRET_ACCESS_KEY=${S3_SECRET_KEY:-password}
+      - AWS_REGION=${S3_REGION:-us-east-1}
+    ports:
+      - 8181:8181
+      - 8182:8182
+    networks: [iceberg_net]
+  jobmanager:
+    build: .
+    image: iceberg-flink:2.3.1
+    container_name: jobmanager
+    command: jobmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        parallelism.default: 1
+    ports:
+      - 8081:8081
+    volumes:
+      - ./output:/opt/output
+    networks: [iceberg_net]
+  taskmanager:
+    image: iceberg-flink:2.3.1
+    container_name: taskmanager
+    command: taskmanager
+    depends_on: [jobmanager]
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 8
+        taskmanager.memory.process.size: 3g
+        parallelism.default: 1
+    volumes:
+      - ./output:/opt/output
+    networks: [iceberg_net]
+networks:
+  iceberg_net:
