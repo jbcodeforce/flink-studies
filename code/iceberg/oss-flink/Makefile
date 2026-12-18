@@ -4,8 +4,10 @@
 RUNTIME ?= $(if $(and $(filter Darwin,$(shell uname)),$(shell command -v container 2>/dev/null)),container,compose)
 OUT     := output
 
+# `docker compose` plugin if present, else standalone docker-compose (e.g. Homebrew + Colima).
+COMPOSE ?= $(if $(shell docker compose version 2>/dev/null),docker compose,docker-compose)
 ifeq ($(RUNTIME),compose)
-EXEC := docker compose exec -T jobmanager
+EXEC := $(COMPOSE) exec -T jobmanager
 else
 EXEC := container exec jobmanager
 endif
@@ -23,17 +25,17 @@ AGGREGATE := ddl.agg_driver_stats ddl.agg_customer_stats dml.agg_driver_stats dm
 up:
 ifeq ($(RUNTIME),compose)
 	@mkdir -p $(OUT); test -f .env || cp .env.example .env
-	docker compose up -d --build
+	$(COMPOSE) up --build -d
 	@printf 'S3_ENDPOINT=http://object-store:9000\nPOLARIS_URI=http://polaris:8181\n' > $(OUT)/endpoints.env
-	@echo -n "waiting for Polaris and Flink"; \
-	for i in $$(seq 1 90); do curl -sf localhost:8182/q/health/ready >/dev/null && curl -sf localhost:8081/overview >/dev/null && { echo " ok"; exit 0; }; echo -n "."; sleep 2; done; echo " not ready"; exit 1
+	@printf "waiting for Polaris and Flink"; \
+	for i in $$(seq 1 90); do curl -sf localhost:8182/q/health/ready >/dev/null && curl -sf localhost:8081/overview >/dev/null && { echo " ok"; exit 0; }; printf "."; sleep 2; done; echo " not ready"; exit 1
 else
 	./start-containers.sh up
 endif
 
 down:
 ifeq ($(RUNTIME),compose)
-	docker compose down -v
+	$(COMPOSE) down -v
 else
 	./start-containers.sh down
 endif

@@ -14,20 +14,20 @@
   "groups": {
     "ddl": [
       {
-        "name": "cc-flink-classical-ddl-usage-events",
+        "name": "14-classical-ddl-usage-events",
         "file": "ddl.usage_events.sql"
       },
       {
-        "name": "cc-flink-classical-ddl-user-usage-summary",
+        "name": "14-classical-ddl-user-usage-summary",
         "file": "ddl.user_usage_summary.sql"
       }
     ],
     "pipeline": [
       {
-        "name": "cc-flink-classical-pipeline-rehydrate-usage",
+        "name": "14-classical-pipeline-rehydrate-usage",
         "file": "dml.rehydrate_usage.sql"
       }
     ]
   },
-  "drop_statement_prefix": "cc-flink-classical-drop"
+  "drop_statement_prefix": "14-classical-drop"
 }

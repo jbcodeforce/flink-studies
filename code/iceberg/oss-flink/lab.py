@@ -136,8 +136,8 @@ def s3_list(s, prefix):
         return re.findall(r"<Key>([^<]+)</Key>", resp.read().decode())
 
 
-def check(s):
-    base, catalog, ns = s["POLARIS_HOST_URI"], s["POLARIS_CATALOG"], s["POLARIS_NAMESPACE"]
+def check(settings):
+    base, catalog, ns = settings["POLARIS_HOST_URI"], settings["POLARIS_CATALOG"], settings["POLARIS_NAMESPACE"]
     env = dict(l.split("=", 1) for l in (OUT / "flink_svc.env").read_text().split())
     tok = token(base, env["FLINK_CLIENT_ID"], env["FLINK_CLIENT_SECRET"])
     _, body = call("GET", f"{base}/api/catalog/v1/{catalog}/namespaces/{ns}/tables", tok)
@@ -147,7 +147,7 @@ def check(s):
     print(f"{'PASS' if not missing else 'FAIL'} polaris lists {len(found & EXPECTED_TABLES)}/{len(EXPECTED_TABLES)} tables"
           + (f" (missing {sorted(missing)})" if missing else ""))
     failed |= bool(missing)
-    keys = s3_list(s, f"{catalog}/")
+    keys = s3_list(settings, f"{catalog}/")
     data = [k for k in keys if k.endswith(".parquet")]
     meta = [k for k in keys if k.endswith(".metadata.json")]
     ok = bool(data) and bool(meta)

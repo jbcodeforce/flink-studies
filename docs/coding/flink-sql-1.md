@@ -466,15 +466,50 @@ $FLINK_HOME/bin/sql-client.sh gateway --endpoint http://localhost:8084 -i init.s
 ???+ info "Use Iceberg hadoop to persist catalog"
     Be sure iceberg-flink-runtime-<version>.jar and Hadoop common/client JARs (needed by the hadoop catalog type even for local files) are in Flink's lib/ directory (See [install install-iceberg-hive-lib.sh script](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/product-tar/install-iceberg-hive-lib.sh)).
     
-    Define init.sql like for example:
+    Define init_session.sql like for example:
     ```sql
+    CREATE CATALOG local_iceberg WITH (
+        'type' = 'iceberg',
+        'catalog-type' = 'hadoop',
+        'warehouse' = 'file://${WAREHOUSE}'
+    );
+
+    USE CATALOG local_iceberg;
+    CREATE DATABASE IF NOT EXISTS usage;
+    USE usage;
     ```
 
     And a create_sinks.sql to create tables to the iceberg catalog
 
     Finally run the client with init and -f file
     ```sh
-    sql-client.sh -i init.sql -f create_sinks.sql
+    sql-client.sh -i init_session.sql -f create_sinks.sql
+    ```
+
+
+???+ info "Define a polaris catalog for Flink"
+    Be sure iceberg-flink-runtime-<version>.jar and Hadoop common/client JARs (needed by the hadoop catalog type even for local files) are in Flink's lib/ directory (See [install install-iceberg-hive-lib.sh script](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/product-tar/install-iceberg-hive-lib.sh)).
+    
+    Define init_session.sql like for example:
+    ```sql
+    CREATE CATALOG polaris WITH (
+        'type' = 'iceberg',
+        'catalog-type' = 'rest',
+        'uri' = '${POLARIS_URI}/api/catalog',
+        'warehouse' = '${POLARIS_CATALOG}',
+        'credential' = '${FLINK_CLIENT_ID}:${FLINK_CLIENT_SECRET}',
+        'scope' = 'PRINCIPAL_ROLE:ALL',
+        'io-impl' = 'org.apache.iceberg.aws.s3.S3FileIO',
+        's3.endpoint' = '${S3_ENDPOINT}',
+        's3.path-style-access' = 'true',
+        's3.access-key-id' = '${S3_ACCESS_KEY}',
+        's3.secret-access-key' = '${S3_SECRET_KEY}',
+        'client.region' = '${S3_REGION}'
+    );
+
+    USE CATALOG polaris;
+    CREATE DATABASE IF NOT EXISTS ${POLARIS_NAMESPACE};
+    USE ${POLARIS_NAMESPACE};
     ```
 
 ???+ tip "Create a table with json file as persistence - Flink OSS"
