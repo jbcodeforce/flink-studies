@@ -1,0 +1,29 @@
+{
+  "apiVersion": "cmf.confluent.io/v1",
+  "kind": "Environment",
+  "metadata": { "name": "basic-sql-env" },
+  "spec": {
+    "kubernetesNamespace": "confluent",
+    "flinkApplicationDefaults": {
+      "spec": {
+        "podTemplate": {
+          "apiVersion": "v1",
+          "kind": "Pod",
+          "metadata": { "name": "data-volume-template" },
+          "spec": {
+            "securityContext": { "runAsUser": 0 },
+            "containers": [
+              {
+                "name": "flink-main-container",
+                "volumeMounts": [ { "name": "data", "mountPath": "/data" } ]
+              }
+            ],
+            "volumes": [
+              { "name": "data", "persistentVolumeClaim": { "claimName": "basic-sql-data" } }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

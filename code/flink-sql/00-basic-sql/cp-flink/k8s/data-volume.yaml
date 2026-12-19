@@ -1,0 +1,29 @@
+# Host folder shared by Colima, exposed to the Flink pods as a volume.
+# DATA_DIR is replaced by the Makefile with the absolute path of the Study's data/ folder
+# (Colima mounts it writable at the same path inside the VM).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: basic-sql-data
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: DATA_DIR
+    type: Directory
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: basic-sql-data
+  namespace: confluent
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: basic-sql-data
+  resources:
+    requests:
+      storage: 1Gi

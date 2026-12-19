@@ -1,0 +1,7 @@
+{
+  "cc-flink-basic-ddl-employees": {
+    "deployed_at": "2026-12-18T21:49:52Z",
+    "sql_hash": "641f5063c4c55a5dae79a533564b79ce948f823ca71b28882523217b85e0c0a7",
+    "target": "env-yk3jm6|lfcp-11p88z|j9r-kafka"
+  }
+}

@@ -4,7 +4,7 @@ CREATE TABLE employees (
     dept_id INT
 ) WITH (
     'connector' = 'filesystem',
-    'path' = './data/employees.csv',
+    'path' = '../data/employees.csv',
     'format' = 'csv'
 );
 
@@ -14,7 +14,7 @@ CREATE TABLE department_counts (
     emp_count BIGINT NOT NULL
 ) WITH ( 
     'connector' = 'filesystem',
-    'path' = './data/dept_count',
+    'path' = '../data/dept_count',
     'format' = 'csv'
 );
 
@@ -31,3 +31,5 @@ with deduplicated_employees as (
     ) WHERE row_num = 1
 )
 select dept_id, count(*) as emp_count from deduplicated_employees group by dept_id;
+
+SELECT * FROM department_counts;

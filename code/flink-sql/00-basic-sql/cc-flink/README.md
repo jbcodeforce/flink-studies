@@ -6,7 +6,7 @@ Count employees per department with Flink SQL on Confluent Cloud, writing the re
 
 ## Status
 
-Ready. Requires a Confluent Cloud environment with a Flink compute pool.
+12/18/2026 ready. Requires a Confluent Cloud environment with a Flink compute pool.
 
 ## Implementation approach
 

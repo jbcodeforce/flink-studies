@@ -15,7 +15,7 @@
         "execution.checkpointing.interval": "60 s"
       },
       "computePoolName": "pool1",
-      "parallelism": 4,
+      "parallelism": 1,
       "stopped": false
     }
   }

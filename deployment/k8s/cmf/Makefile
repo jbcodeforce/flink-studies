@@ -1,11 +1,11 @@
 CFNT_NS=confluent
 FLCK_NS=confluent
 NS_LIST=$(FLCK_NS),el-demo,rental
-CMF_VERSION="~2.2.0"
+CMF_VERSION="~2.5.0"
 #CMF_VERSION="~2.0.0"
 CONFLUENT_CMF_URL=http://localhost:8084
 ENV_NAME=dev-env
-FKO_VERSION="~1.130.0"
+FKO_VERSION="~1.161.0"
 #FKO_VERSION="~1.120.0"
 CATALOG_NAME=dev-catalog
 DATABASE_NAME=kafka-db
@@ -69,7 +69,7 @@ update_helm_confluent_repo:
 	@helm repo update
 
 install_upgrade_fko:
-	@helm upgrade --install cp-flink-kubernetes-operator --version $(FKO_VERSION) \
+	@helm upgrade --install cp-flink-kubernetes-operator --version $(FKO_VERSION) --force-conflicts \
   confluentinc/flink-kubernetes-operator --set watchNamespaces="{$(NS_LIST)}"
 
 verify_fko:

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# colima-vm.sh
+# start_colima.sh
 #
 # Create (or recreate) a dedicated Colima VM with Kubernetes (k3s) for the cp-flink demo.
 # It uses its own Colima profile so that the existing "default" VM, and anything running in it
 # (for example the kind-flink-demo cluster), is never touched.
 #
-# Usage: ./scripts/colima-vm.sh [start|recreate|stop|delete|status]
+# Usage: ./start_colima.sh [start|recreate|stop|delete|status]
 #   start      Start the profile (create it if it does not exist). Default.
 #   recreate   Delete the profile, then create it again from scratch.
 #   stop       Stop the VM, keep its disk.
@@ -14,10 +14,13 @@
 #   status     Show the profile, the node and the kubectl context.
 #
 # Settings (environment variables):
-#   COLIMA_PROFILE=flink-mongo   profile name; the kubectl context becomes colima-<profile>
+#   COLIMA_PROFILE=j9r           profile name (default); the kubectl context becomes colima-<profile>
 #   VM_CPUS=8 VM_MEMORY=16 VM_DISK=60   CPUs, memory (GiB) and disk (GiB) of the VM
 #   VM_TYPE=vz                   vz, qemu or krunkit
+#   MOUNT_TYPE=virtiofs          virtiofs requires VM_TYPE=vz; use sshfs or 9p with qemu
 #   K8S_VERSION=                 k3s version (empty: the colima default)
+#   VM_MOUNTS=                   extra host folders to share with the VM, as colima --mount values,
+#                                space separated (for example "/path/to/data:w"); applied at VM creation
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
@@ -26,7 +29,9 @@ VM_CPUS="${VM_CPUS:-8}"
 VM_MEMORY="${VM_MEMORY:-16}"
 VM_DISK="${VM_DISK:-60}"
 VM_TYPE="${VM_TYPE:-vz}"
+MOUNT_TYPE="${MOUNT_TYPE:-virtiofs}"
 K8S_VERSION="${K8S_VERSION:-}"
+VM_MOUNTS="${VM_MOUNTS:-}"
 
 if [[ "$PROFILE" == "default" ]]; then
   echo "Refusing to manage the 'default' profile: it may hold other clusters. Set COLIMA_PROFILE." >&2
@@ -68,8 +73,9 @@ vm_delete() {
 
 vm_start() {
   local args=(start -p "$PROFILE" --cpus "$VM_CPUS" --memory "$VM_MEMORY" --disk "$VM_DISK"
-              --vm-type "$VM_TYPE" --runtime docker --kubernetes)
+              --vm-type "$VM_TYPE" --mount-type "$MOUNT_TYPE" --runtime docker --kubernetes --verbose)
   [[ -n "$K8S_VERSION" ]] && args+=(--kubernetes-version "$K8S_VERSION")
+  for m in $VM_MOUNTS; do args+=(--mount "$m"); done
 
   echo "==> Starting Colima profile '$PROFILE': ${VM_CPUS} CPUs, ${VM_MEMORY} GiB, ${VM_DISK} GiB disk, ${VM_TYPE}, k3s"
   colima "${args[@]}"

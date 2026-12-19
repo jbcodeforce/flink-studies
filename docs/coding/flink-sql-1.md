@@ -486,8 +486,48 @@ $FLINK_HOME/bin/sql-client.sh gateway --endpoint http://localhost:8084 -i init.s
     sql-client.sh -i init_session.sql -f create_sinks.sql
     ```
 
+???+ example "A taxi ride in Iceberg Table"
+    Flink talks to the Iceberg REST catalog, which stores metadata and MinIO stores table files under `s3://warehouse/`. For RustFS uses `s3.endpoint` = 'http://object-store:9000' (See [this docker-compose](https://github.com/jbcodeforce/flink-studies/blob/master/code/iceberg/oss-flink/docker-compose.yaml)). Runs those queries friom flink SQL client.
+    ```sql
+    CREATE CATALOG iceberg_catalog WITH (
+        'type'                 = 'iceberg',
+        'catalog-impl'         = 'org.apache.iceberg.rest.RESTCatalog',
+        'uri'                  = 'http://iceberg-rest:8181',
+        'warehouse'            = 's3://warehouse/',
+        'io-impl'              = 'org.apache.iceberg.aws.s3.S3FileIO',
+        's3.endpoint'          = 'http://minio:9000',
+        's3.access-key-id'     = 'admin',
+        's3.secret-access-key' = 'password',
+        's3.path-style-access' = 'true'
+    );
+    CREATE DATABASE IF NOT EXISTS iceberg_catalog.nyc;
 
-???+ info "Define a polaris catalog for Flink"
+    CREATE TABLE iceberg_catalog.nyc.taxis (
+            vendor_id BIGINT,
+            trip_id BIGINT,
+            trip_distance FLOAT,
+            fare_amount DOUBLE,
+            store_and_fwd_flag STRING,
+            PRIMARY KEY(`trip_id`) NOT ENFORCED
+    ) with ('format-version'='2', 'write.upsert.enabled'='true');
+    SET 'execution.checkpointing.interval' = '10s';
+    -- query
+    SET 'sql-client.execution.result-mode' = 'tableau';
+    SELECT * FROM iceberg_catalog.nyc.taxis;
+    -- Inspect Iceberg metadata (optional)
+    -- Snapshots
+    SELECT * FROM iceberg_catalog.nyc.`taxis$snapshots`;
+    -- Data files
+    SELECT content, file_path, file_format, record_count
+    FROM iceberg_catalog.nyc.`taxis$files`;
+    -- History
+    SELECT * FROM iceberg_catalog.nyc.`taxis$history`;
+    ```
+
+    - [See Iceberg Flink quickstart (documentation)](https://iceberg.apache.org/docs/latest/flink-quickstart/) — primary doc for catalog and inline table patterns.
+    - [Flink DDL for Iceberg](https://iceberg.apache.org/docs/latest/flink-ddl/)
+
+???+ info "Define a Apache Polaris catalog for Flink"
     Be sure iceberg-flink-runtime-<version>.jar and Hadoop common/client JARs (needed by the hadoop catalog type even for local files) are in Flink's lib/ directory (See [install install-iceberg-hive-lib.sh script](https://github.com/jbcodeforce/flink-studies/tree/master/deployment/product-tar/install-iceberg-hive-lib.sh)).
     
     Define init_session.sql like for example:

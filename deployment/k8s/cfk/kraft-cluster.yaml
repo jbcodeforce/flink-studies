@@ -6,7 +6,7 @@ metadata:
 spec:
   dataVolumeCapacity: 10Gi
   image:
-    application: docker.io/confluentinc/cp-server:8.1.0
+    application: docker.io/confluentinc/cp-server:8.4.1
     init: confluentinc/confluent-init-container:3.1.0
   replicas: 3
   dependencies:
@@ -37,7 +37,7 @@ metadata:
 spec:
   dataVolumeCapacity: 10Gi
   image:
-    application: confluentinc/cp-server:8.1.0
+    application: confluentinc/cp-server:8.4.1
     init: confluentinc/confluent-init-container:3.1.0
   replicas: 3  
   dependencies:
@@ -64,7 +64,7 @@ metadata:
 spec:
   replicas: 1
   image:
-    application: confluentinc/cp-enterprise-control-center-next-gen:3.1.0
+    application: confluentinc/cp-enterprise-control-center-next-gen:2.7.0
     init: confluentinc/confluent-init-container:3.1.0
   dataVolumeCapacity: 10Gi
   dependencies:
@@ -97,7 +97,7 @@ metadata:
 spec:
   replicas: 1
   image:
-    application: confluentinc/cp-schema-registry:8.1.0
+    application: confluentinc/cp-schema-registry:8.4.1
     init: confluentinc/confluent-init-container:3.1.0
   dependencies:
     kafka:
@@ -116,7 +116,7 @@ metadata:
 spec:
   replicas: 1
   image:
-    application: confluentinc/cp-kafka-rest:8.1.0
+    application: confluentinc/cp-kafka-rest:8.4.1
     init: confluentinc/confluent-init-container:3.1.0
   dependencies:
     schemaRegistry:

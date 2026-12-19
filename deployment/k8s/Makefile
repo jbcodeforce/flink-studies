@@ -37,7 +37,7 @@ stop_orbstack: ## Stop Orbstack Kubernetes cluster
 
 # ---------------------- Colima  ---------------------
 start_colima: 
-	@colima start --cpu 8 --memory 24 --kubernetes
+	@./start_colima.sh start
 	kubectl get ns
 
 stop_colima: 

@@ -1,0 +1,48 @@
+{
+    "name": "dev-env",
+    "kubernetesNamespace": "confluent",
+    "flinkApplicationDefaults": {
+        "spec": {
+            "flinkConfiguration": {
+                "taskmanager.numberOfTaskSlots": "2"
+            },
+            "jobManager": {
+                "resource": {
+                    "memory": "1024m",
+                    "cpu": 0.5
+                }
+            },
+            "taskManager": {
+                "resource": {
+                    "memory": "2048m",
+                    "cpu": "1.5"
+                }
+            }
+        }
+    },
+    "computePoolDefaults": {
+        "clusterSpec": {
+            "image": "confluentinc/cp-flink-sql:2.3-cmf2.5-cp3",
+            "flinkVersion": "v2_3",
+            "jobManager": {
+                "resource": {
+                    "memory": "1024m",
+                    "cpu": "1500m"
+                }
+            },
+            "taskManager": {
+                "resource": {
+                    "memory": "2048m",
+                    "cpu": "400m"
+                }
+            }
+        }
+    },
+    "statementDefaults": {
+        "detached": {
+            "flinkConfiguration": {
+                "state.backend.type": "rocksdb"
+            }
+        }
+    }
+}

@@ -22,12 +22,13 @@ metadata:
 spec:
   containers:
   - name: minio
-    image: quay.io/minio/minio:latest
-    command:
-    - /bin/bash
-    - -c
-    args: 
-    - minio server /data --console-address :9090
+    # quay.io/minio/minio and docker.io/minio/minio are no longer publicly pullable.
+    # The Chainguard image is distroless (no bash) and runs as UID 65532 by default.
+    image: cgr.dev/chainguard/minio:latest
+    securityContext:
+      runAsUser: 0 # the hostPath dir is root-owned; dev only
+    command: ["/usr/bin/minio"]
+    args: ["server", "/data", "--console-address", ":9090"]
     volumeMounts:
     - mountPath: /data
       name: localvolume # Corresponds to the `spec.volumes` Persistent Volume

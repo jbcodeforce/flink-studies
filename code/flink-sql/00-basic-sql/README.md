@@ -4,6 +4,8 @@ Count the number of employees per department from a CSV of 15 records, which con
 
 Based on the [Apache Flink 2.1 SQL getting started](https://nightlies.apache.org/flink/flink-docs-release-2.1/docs/dev/table/sql/gettingstarted/). Data: [data/employees.csv](./data/employees.csv).
 
+Reviewed: 12/18/2026
+
 ## Flavors
 
 - [oss-flink](./oss-flink/): local Apache Flink cluster with the SQL client, batch mode
@@ -32,7 +34,7 @@ A plain `SELECT dept_id, COUNT(*) AS employees_dept FROM employees GROUP BY dept
 ```
 dept_id   emp_count
     101           5
-    102           6
+    102           5
     103           4
     104           1
 ```

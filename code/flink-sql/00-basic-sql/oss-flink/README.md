@@ -2,11 +2,11 @@
 
 ## Goal
 
-Count employees per department with the Flink SQL client on a local open source Flink cluster, in batch mode, from a CSV file.
+Count employees per department with the Apache Flink SQL client on a local open source Flink cluster, in batch mode, from a CSV file.
 
 ## Status
 
-Ready. Needs the Flink distribution described in [deployment/product-tar](../../../../deployment/product-tar/README.md).
+Reviewed: 12/18/2026. Needs the Flink distribution described in [deployment/product-tar](../../../../deployment/product-tar/README.md).
 
 ## Implementation approach
 
@@ -14,30 +14,21 @@ Filesystem source and sink connectors. `init_session.sql` sets the catalog and d
 
 ## How to run
 
-Run the commands from the study root (`00-basic-sql`), where `data/employees.csv` lives.
+Run the commands from the `00-basic-sql/oss-flink` folder. The Flink Console is at [http://localhost:8081](http://localhost:8081)
 
-* The following job is a batch processing and uses a DDL to create a table matching the columns of a employee csv file. It uses Apache Flink file system source connector
-* [See the deployment readme](../../../../deployment/product-tar/README.md) in this repository to get last Apache Flink OSS image and then start it. The script under [oss-flink](./start_flink_oss.sh) starts the cluster too.
-* Once Flink cluster is started, run the Apache Flink SQL Client:
-    ```sh
-    # under deployment/product-tar
-    export FLINK_HOME=$(pwd)/flink-2.3.1
-    export PATH=$PATH:$FLINK_HOME/bin
-    # Start the cluster
-    $FLINK_HOME/bin/start-cluster.sh
-    # Then sql client in interactive mode
-    $FLINK_HOME/bin/sql-client.sh embedded -i ./oss-flink/init_session.sql
-    ```
+```sh
+make start
+make sql
+```
 
-    The above commands are in one shell: `./start_flink_oss.sh`
+Once in Flink SQL session you can do step by step as below or run the first_use_case.sql
 
-* Once connected set default catalog and db.
-
+### step by step
 ```sh
 show catalogs;
 use catalog j9r_catalog;
 show databases;
-use j9r_db
+use j9r_db;
 show tables;
 show functions;
 ```
@@ -52,7 +43,7 @@ CREATE TABLE employees (
     dept_id INT
 ) WITH (
     'connector' = 'filesystem',
-    'path' = './data/employees.csv',
+    'path' = '../data/employees.csv',
     'format' = 'csv'
 );
 ```
@@ -66,8 +57,7 @@ SELECT * from employees WHERE dept_id = 102;
 **Potential Error**:
 * "The jobGraphFileName field must not be omitted or be null." This could be done because of running different version between client and cluster.
 
-
-### Deduplication
+#### Deduplication
 
 The csv data has two employee_id = 10. It is possible to apply the standard Top-1 pattern to remove the last record:
 ```sql
@@ -82,9 +72,9 @@ select *  FROM (
 ) WHERE row_num = 1;
 ```
 
-Element 10 is present only one time.
+Element 10 is present only one time. The total number of persons should be 15.
 
-### Aggregation
+#### Aggregation
 
 Count the  number of employees per department, with this query:
 
@@ -97,7 +87,7 @@ The expected results are:
 dept_id       employees_dept
     104            1
     103            4
-    102            6
+    102            5
     101            5
 ```
 
@@ -121,21 +111,30 @@ CREATE TABLE department_counts (
     'format' = 'csv'
 );
 ```
-
-See [./oss-flink/first_use_case.sql](./oss-flink/first_use_case.sql) for the end to end solution.
-
 * Exit the shell
 
-* You can also run the employee count per department demonstration in one file, using a session cluster:
-  ```sh
-  $FLINK_HOME/bin/sql-client.sh -i ./oss-flink/init_session.sql -f ./oss-flink/first_use_case.sql
-  ```
+## First use case
 
-  The results are in tableau format with the log operation, the results are correct and visible in the `./data/dept_count` folder, as the SQL has a sink connector to filesystem.
-
-* When needed, terminate the cluster
+See [./first_use_case.sql](./first_use_case.sql) for the end to end solution.
+```sh
+make first_uc
 ```
-$FLINK_HOME/bin/stop-cluster.sh 
+
++---------+-----------+
+| dept_id | emp_count |
++---------+-----------+
+|     101 |         5 |
+|     102 |         5 |
+|     103 |         4 |
+|     104 |         1 |
++---------+-----------+
+4 rows in set (0.34 seconds)
+
+The results are in tableau format with the log operation, the results are correct and visible in the `../data/dept_count` folder, as the SQL has a sink connector to filesystem.
+
+## When needed, terminate the cluster
+```sh
+make stop
 ```
 
 ## How to validate

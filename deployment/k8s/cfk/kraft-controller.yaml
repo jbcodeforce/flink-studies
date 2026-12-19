@@ -6,7 +6,7 @@ metadata:
 spec:
   dataVolumeCapacity: 2G
   image:
-    application: confluentinc/cp-server:8.1.0
+    application: confluentinc/cp-server:8.4.1
     init: confluentinc/confluent-init-container:3.1.0
   replicas: 1
   clusterID: cp-demo-kafka-cluster1

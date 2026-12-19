@@ -1,0 +1,18 @@
+{
+  "apiVersion": "cmf.confluent.io/v1",
+  "kind": "Statement",
+  "metadata": { "name": "NAME" },
+  "spec": {
+    "statement": "SQL",
+    "properties": {
+      "sql.current-catalog": "CATALOG",
+      "sql.current-database": "DATABASE"
+    },
+    "flinkConfiguration": {
+      "execution.runtime-mode": "batch"
+    },
+    "computePoolName": "POOL",
+    "parallelism": 1,
+    "stopped": false
+  }
+}

@@ -32,9 +32,10 @@ nav:
       - SQL DML: coding/flink-sql-2.md
       - Materialized Tables: coding/flink-sql-3.md
       - Advanced Topic: coding/flink-sql-adv.md
-    - Java - Python:
+    - Java:
       - Table API: coding/table-api.md
       - DataStreams API: coding/datastream.md
+    - PyFlink: coding/pyflink.md
     - UDFs: coding/udf_sql.md
     - PTFs: coding/ptf.md
     - Deployment: 
