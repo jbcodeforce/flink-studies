@@ -54,7 +54,16 @@ public class SqlRunner {
         var script = FileUtils.readFileUtf8(new File(args[0]));
         var statements = parseStatements(script);
 
-        var tableEnv = TableEnvironment.create(new Configuration());
+        // SET statements are applied before the environment exists: the runtime mode
+        // (execution.runtime-mode = batch) is fixed when the TableEnvironment is created.
+        var configuration = new Configuration();
+        for (String statement : statements) {
+            Matcher setMatcher = SET_STATEMENT_PATTERN.matcher(statement.trim());
+            if (setMatcher.matches()) {
+                configuration.setString(setMatcher.group(1), setMatcher.group(2));
+            }
+        }
+        var tableEnv = TableEnvironment.create(configuration);
 
         for (String statement : statements) {
             Matcher setMatcher = SET_STATEMENT_PATTERN.matcher(statement.trim());

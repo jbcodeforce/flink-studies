@@ -1,0 +1,36 @@
+{
+  "apiVersion": "cmf.confluent.io/v1",
+  "kind": "FlinkApplication",
+  "metadata": { "name": "e000-employees-count" },
+  "spec": {
+    "image": "flink-sql-runner-basic:1.0.0",
+    "flinkVersion": "v1_19",
+    "serviceAccount": "flink",
+    "flinkConfiguration": { "taskmanager.numberOfTaskSlots": "1" },
+    "podTemplate": {
+      "spec": {
+        "securityContext": { "runAsUser": 0 },
+        "containers": [
+          {
+            "name": "flink-main-container",
+            "imagePullPolicy": "Never",
+            "volumeMounts": [ { "name": "data", "mountPath": "/data" } ]
+          }
+        ],
+        "volumes": [
+          { "name": "data", "persistentVolumeClaim": { "claimName": "basic-sql-data" } }
+        ]
+      }
+    },
+    "job": {
+      "jarURI": "local:///opt/flink/usrlib/sql-runner.jar",
+      "entryClass": "org.apache.flink.examples.SqlRunner",
+      "args": ["/opt/flink/usrlib/sql-scripts/first_use_case.sql"],
+      "parallelism": 1,
+      "state": "running",
+      "upgradeMode": "stateless"
+    },
+    "jobManager": { "resource": { "cpu": 0.5, "memory": "1024m" } },
+    "taskManager": { "resource": { "cpu": 1, "memory": "1024m" } }
+  }
+}

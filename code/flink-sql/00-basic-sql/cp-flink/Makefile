@@ -1,66 +1,66 @@
-# Employees per department on Confluent Platform for Flink (CMF) in Colima Kubernetes, as CMF Statements.
-# Typical run: make volume env pool deploy validate    (CMF port-forward must be running, see README)
+# Employees per department on Confluent Platform for Flink (CMF) in Colima Kubernetes,
+# as a FlinkApplication that runs first_use_case.sql with the SQL runner.
+# Typical run: make volume image env deploy wait validate    (CMF port-forward must be running, see README)
 KCTX        ?= colima-j9r
-CMF_URL     ?= http://localhost:8084
+NS          ?= confluent
 ENV_NAME    ?= basic-sql-env
-POOL        ?= pool1
-CATALOG     ?= dev-catalog
-DATABASE    ?= kafka-db
-POOL_SPEC   ?= ../../../../deployment/k8s/cmf/compute_pool.json
+APP_NAME    ?= e000-employees-count
+CMF_URL     ?= http://localhost:8084
+IMAGE       ?= flink-sql-runner-basic:1.0.0
+RUNNER_DIR  := $(abspath ../../../flink-java/sql-runner)
 DATA_DIR    := $(abspath ../data)
 K           := kubectl --context $(KCTX)
 API         := $(CMF_URL)/cmf/api/v1/environments/$(ENV_NAME)
-# Statement name = e000- + file name (dots and underscores become dashes); the prefix keeps names unique across Studies.
+JSON        := -H 'Content-Type: application/json'
 
-.PHONY: help volume env pool specs deploy status validate undeploy clean
+.PHONY: help check-context jar image volume env deploy wait status logs validate undeploy clean
 
 help:
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-10s %s\n", $$1, $$2}'
 
-volume: ## Create the hostPath PV and PVC that expose ../data as /data
-	@$(K) get nodes > /dev/null || { echo "cluster '$(KCTX)' not reachable"; exit 1; }
+check-context:
+	@$(K) get nodes > /dev/null || { echo "cluster '$(KCTX)' not reachable: start it (deployment/k8s/start_colima.sh) and install CMF"; exit 1; }
+
+jar: ## Build the SQL runner jar
+	cd $(RUNNER_DIR) && mvn -q clean package -DskipTests
+	mkdir -p build && cp $(RUNNER_DIR)/target/flink-sql-quarkus-*.jar build/sql-runner.jar
+
+# Built with the docker of the Colima profile, so k3s finds it without a registry (imagePullPolicy: Never).
+image: jar ## Build the Flink image with the runner and the SQL script
+	docker --context $(KCTX) build -t $(IMAGE) .
+
+volume: check-context ## Create the hostPath PV and PVC that expose ../data as /data
+	@[ -d "$(DATA_DIR)" ] || { echo "$(DATA_DIR) missing"; exit 1; }
 	sed 's#DATA_DIR#$(DATA_DIR)#' k8s/data-volume.yaml | $(K) apply -f -
 
-env: ## Create the CMF Environment (its pod template mounts the volume at /data)
+env: ## Create the CMF Environment if it does not exist
 	@curl -sf $(API) > /dev/null && echo "environment $(ENV_NAME) exists" || \
-	  curl -sf -X POST -H 'Content-Type: application/json' $(CMF_URL)/cmf/api/v1/environments -d @k8s/environment.json
+	  curl -sS --fail-with-body -X POST $(JSON) $(CMF_URL)/cmf/api/v1/environments -d @k8s/environment.json
 
-pool: ## Create the compute pool in the Environment
-	@curl -sf $(API)/compute-pools/$(POOL) > /dev/null && echo "pool $(POOL) exists" || \
-	  curl -sf -X POST -H 'Content-Type: application/json' $(API)/compute-pools -d @$(POOL_SPEC)
+deploy: ## Submit the FlinkApplication to CMF
+	curl -sS --fail-with-body -X POST $(JSON) $(API)/applications -d @k8s/flinkapplication.json | jq -c '.metadata.name'
 
-specs: ## Generate build/<statement>.json from the SQL files and k8s/statement.json
-	@mkdir -p build
-	@for f in $(STATEMENTS); do \
-	  n=$$(echo e000-$$f | tr '._' '--'); \
-	  jq --arg n "$$n" --rawfile sql $$f.sql --arg c $(CATALOG) --arg d $(DATABASE) --arg p $(POOL) \
-	    '.metadata.name=$$n | .spec.statement=($$sql|rtrimstr("\n")) | .spec.properties["sql.current-catalog"]=$$c | .spec.properties["sql.current-database"]=$$d | .spec.computePoolName=$$p' \
-	    k8s/statement.json > build/$$f.json; done
+# The job is a bounded batch job: it is done when the job state is FINISHED.
+wait: ## Wait until the job is FINISHED (fails on FAILED or after 5 minutes)
+	@for i in $$(seq 1 60); do \
+	  s=$$(curl -sf $(API)/applications/$(APP_NAME) | jq -r '.status.jobStatus.state // "PENDING"'); \
+	  echo "job state: $$s"; \
+	  [ "$$s" = FINISHED ] && exit 0; [ "$$s" = FAILED ] && exit 1; sleep 5; done; echo timeout; exit 1
 
-# DDL first, then the INSERT; each statement must COMPLETE before the next one is submitted.
-deploy: specs ## Submit the statements in order and wait for each one
-	@for f in $(STATEMENTS); do \
-	  n=$$(echo e000-$$f | tr '._' '--'); \
-	  echo "submit $$n"; \
-	  curl -sf -X POST -H 'Content-Type: application/json' $(API)/statements -d @build/$$f.json > /dev/null || { echo "submit failed"; exit 1; }; \
-	  for i in $$(seq 1 60); do \
-	    p=$$(curl -sf $(API)/statements/$$n | jq -r '.status.phase'); echo "  $$p"; \
-	    case $$p in COMPLETED) break;; FAILED|STOPPED) curl -s $(API)/statements/$$n | jq .status; exit 1;; esac; sleep 3; done; \
-	  [ "$$p" = COMPLETED ] || { echo "timeout waiting for $$n"; exit 1; }; done
+status: ## Show the application status
+	@curl -sf $(API)/applications/$(APP_NAME) | jq .status
 
-status: ## Phase of every statement
-	@for f in $(STATEMENTS); do n=$$(echo e000-$$f | tr '._' '--'); \
-	  echo "$$n: $$(curl -sf $(API)/statements/$$n | jq -r '.status.phase // "absent"')"; done
+logs: ## JobManager logs of the application
+	$(K) logs -n $(NS) -l app=$(APP_NAME),component=jobmanager --tail=200
 
 validate: ## Check ../data/dept_count: 101->5, 102->5, 103->4, 104->1
 	@mkdir -p build
 	@cat $(DATA_DIR)/dept_count/* 2>/dev/null | tr -d ' ' | awk -F, '{c[$$1]+=$$2} END {for (d in c) print d","c[d]}' | sort > build/actual.csv
 	@printf '101,5\n102,5\n103,4\n104,1\n' | diff - build/actual.csv && echo "PASS: department counts match"
 
-undeploy: ## Delete the statements (reverse order); the tables stay in the catalog until dropped
-	-@for f in dml.department_counts ddl.department_counts ddl.employees; do n=$$(echo e000-$$f | tr '._' '--'); \
-	  curl -s -X DELETE $(API)/statements/$$n > /dev/null && echo "deleted $$n"; done
+undeploy: ## Delete the FlinkApplication
+	-curl -s -X DELETE $(API)/applications/$(APP_NAME) -o /dev/null -w "delete application: %{http_code}\n"
 
-clean: undeploy ## Also remove the volume objects and build/ (the data stays)
+clean: undeploy ## Remove the application, the volume objects and build/ (the data stays)
 	-$(K) delete -f k8s/data-volume.yaml --ignore-not-found
 	rm -rf build

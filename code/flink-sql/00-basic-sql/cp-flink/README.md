@@ -6,22 +6,17 @@ Count employees per department from the same CSV as the other Flavors, on Flink 
 
 ## Status
 
-WIP, not yet run end to end: written while the Colima cluster was unavailable. Requires a Kubernetes cluster with CMF. Open points to confirm on a live cluster: that filesystem tables created in the CMF Kafka catalog are usable by the next statement, that the Environment pod template mounts `/data` in the statement pods, and that `execution.runtime-mode: batch` is accepted as a statement `flinkConfiguration`.
+WIP: not yet run end to end. Requires a Kubernetes cluster with CMF. Why not CMF Statements: tested on CMF 2.5, a Statement accepts one SQL statement only, and the Kafka catalog rejects any connector except `confluent`, so a Statement cannot read a CSV file. This Flavor runs the SQL as a script in a FlinkApplication instead. The Kafka variant on Statements is in [01-kafka-flink/cp-flink](../../01-kafka-flink/cp-flink/).
 
 ## Implementation approach
 
-Three CMF Statements, submitted in order and each waited to COMPLETED:
-
-| Statement | SQL |
-| --- | --- |
-| `e000-ddl-employees` | [ddl.employees.sql](./ddl.employees.sql), the CSV source |
-| `e000-ddl-department-counts` | [ddl.department_counts.sql](./ddl.department_counts.sql), the CSV sink |
-| `e000-dml-department-counts` | [dml.department_counts.sql](./dml.department_counts.sql), deduplicate then count; `INSERT OVERWRITE` so a rerun does not duplicate rows |
-
-- [k8s/statement.json](./k8s/statement.json) is the spec template (catalog, database, compute pool, batch mode). `make specs` fills it from each SQL file into `build/`.
+- [first_use_case.sql](./first_use_case.sql): the same statements as [oss-flink](../oss-flink/first_use_case.sql), with `/data` paths and `INSERT OVERWRITE`, so a rerun does not duplicate rows.
+- The SQL runner ([code/flink-java/sql-runner](../../../flink-java/sql-runner/)) executes the script. It applies the `SET` statements before it creates the table environment, which batch mode needs.
+- [Dockerfile](./Dockerfile): the Confluent `cp-flink` image (Flink 1.19) with the runner jar and the script, built in the Docker of the Colima profile so k3s uses it without a registry.
 - [k8s/data-volume.yaml](./k8s/data-volume.yaml): a hostPath volume on the Study's `data/` folder. Colima mounts that folder writable in the VM at the same path, so `/data` in the pods is the host's `../data`.
-- [k8s/environment.json](./k8s/environment.json): the CMF Environment whose pod template mounts that volume at `/data`. The pods run as root because the host mount is owned by the host user.
-- The paths are `/data/...`, otherwise the SQL matches [oss-flink](../oss-flink/first_use_case.sql). The Kafka variant of this Study is in [01-kafka-flink/cp-flink](../../01-kafka-flink/cp-flink/).
+- [k8s/flinkapplication.json](./k8s/flinkapplication.json): the FlinkApplication submitted to CMF; its pod template mounts the volume at `/data`. The pods run as root because the host mount is owned by the host user.
+- [k8s/environment.json](./k8s/environment.json): the CMF Environment `basic-sql-env`.
+- [Makefile](./Makefile): one target per step.
 
 ## How to run
 
@@ -31,19 +26,19 @@ Run the commands from the `00-basic-sql/cp-flink` folder.
    ```sh
    COLIMA_PROFILE=j9r VM_MOUNTS="$(cd .. && pwd)/data:w" ../../../../deployment/k8s/start_colima.sh start
    ```
-   Then follow [deployment/k8s/cmf](../../../../deployment/k8s/cmf/README.md) and create the Kafka catalog and database (`make create_kafka_catalog create_database` there).
+   Then follow [deployment/k8s/cmf](../../../../deployment/k8s/cmf/README.md).
 2. Port-forward CMF in another terminal:
    ```sh
    kubectl --context colima-j9r port-forward svc/cmf-service 8084:80 -n confluent
    ```
-3. Create the volume, Environment and compute pool, then deploy the statements:
+3. Build, deploy and wait:
    ```sh
-   make volume env pool deploy
+   make volume image env deploy wait
    ```
 
-Settings: `KCTX` (`colima-j9r`), `CMF_URL` (`http://localhost:8084`), `ENV_NAME` (`basic-sql-env`), `POOL` (`pool1`), `CATALOG` (`dev-catalog`), `DATABASE` (`kafka-db`). `make help` lists the targets and `make status` shows each statement phase.
+Settings: `KCTX` (`colima-j9r`), `CMF_URL` (`http://localhost:8084`), `ENV_NAME` (`basic-sql-env`), `NS` (`confluent`), `IMAGE`. `make help` lists the targets, `make status` shows the application status and `make logs` the JobManager log.
 
-Clean up with `make clean`: it deletes the statements and the volume objects and keeps the data. The tables stay in the catalog until dropped.
+Clean up with `make clean`: it deletes the application and the volume objects and keeps the data.
 
 ## How to validate
 
@@ -51,4 +46,4 @@ Clean up with `make clean`: it deletes the statements and the volume objects and
 make validate
 ```
 
-It reads `../data/dept_count/*` on the host and expects 101->5, 102->5, 103->4, 104->1. The result files are written by the Flink pods, so this proves the volume is shared both ways.
+It reads `../data/dept_count/*` on the host and expects 101->5, 102->5, 103->4, 104->1. The result files are written by the Flink pods, so this proves the volume is shared both ways. Delete stale files in `../data/dept_count/` first if the oss Flavor ran before, as its `INSERT` appends.
